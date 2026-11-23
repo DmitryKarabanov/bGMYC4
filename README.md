@@ -28,7 +28,7 @@ into marginal posterior probabilities of species limits and pairwise conspecific
 
 ---
 
-## What's new in 4.3.0
+## What's new in 4.3.1
 
 - **Fast post-processing.** `spec.probmat()` and `bgmyc.spec()` exploit the fact that the species
   partition is a deterministic function of *(tree, threshold)*: tip descendants are computed once
@@ -254,7 +254,7 @@ If you use `bGMYC4`, please cite:
   title  = {bGMYC4: Bayesian General Mixed Yule-Coalescent Model for Species Delimitation},
   author = {Karabanov, Dmitry},
   year   = {2026},
-  note   = {R package version 4.3.0},
+  note   = {R package version 4.3.1},
   url    = {https://github.com/DmitryKarabanov/bGMYC4}
 }
 ```

@@ -7,11 +7,11 @@ bibentry(
            comment = c(ORCID = "0000-0001-6008-7441"))
   ),
   year = "2026",
-  note = "R package version 4.3.0",
+  note = "R package version 4.3.1",
   url = "https://github.com/DmitryKarabanov/bGMYC4",
   textVersion = paste(
     "Karabanov D (2026). bGMYC4: Bayesian General Mixed Yule-Coalescent Model",
-    "for Species Delimitation. R package version 4.3.0.",
+    "for Species Delimitation. R package version 4.3.1.",
     "https://github.com/DmitryKarabanov/bGMYC4"
   )
 )

@@ -16,7 +16,7 @@ server) and does not reflect a problem with the package.
 ## Update notes
 
 This is an update to the existing CRAN package bGMYC4 (currently 4.1.6).
-Version 4.3.0 addresses reviewer comments: it introduces adaptive default
+Version 4.3.1 addresses reviewer comments: it introduces adaptive default
 priors, repairs `fix_ultrametric()`, fixes tip-order handling in
 `spec.probmat()`, strengthens input validation, and adds a `testthat` suite.
 All changes are backward compatible except that the default values of `t2`

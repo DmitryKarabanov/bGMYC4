@@ -1,4 +1,4 @@
-# bGMYC4 4.3.0
+# bGMYC4 4.3.1
 
 ## Breaking changes
 
