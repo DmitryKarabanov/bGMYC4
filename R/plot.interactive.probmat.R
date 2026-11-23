@@ -58,24 +58,27 @@ plot.interactive.probmat <- function(x, tree,
     colors <- c("#FFFFCC", "#FFEDA0", "#FED976", "#FEB24C", "#FD8D3C", "#FC4E2A", "#E31A1C")
   }
 
-  # === 3. Heatmap data ===
-  df <- expand.grid(row = rownames(orderedmat), col = colnames(orderedmat))
-  df$prob <- as.vector(orderedmat)
-  df$hover_text <- paste0(
-    "<b>", df$row, "</b> vs <b>", df$col, "</b><br>",
-    "Probability: ", round(df$prob, 3),
-    "<br>Interpretation: ",
-    ifelse(df$prob >= 0.95, "Same species (p>=0.95)",
-           ifelse(df$prob >= 0.90, "Likely same (p>=0.90)",
-                  ifelse(df$prob >= 0.50, "Uncertain (0.5-0.9)",
-                         ifelse(df$prob >= 0.05, "Likely different (p<0.5)",
-                                "Different species (p<0.05)"))))
-  )
-
+  # === 3. Heatmap data (matrix form: plotly heatmap requires 2D z) ===
+  rn <- rownames(orderedmat)
+  cn <- colnames(orderedmat)
+  grid <- expand.grid(row = rn, col = cn, stringsAsFactors = FALSE)
+  prob_vec <- as.vector(orderedmat)   # column-major order matches expand.grid
+  interp <- ifelse(prob_vec >= 0.95, "Same species (p>=0.95)",
+                   ifelse(prob_vec >= 0.90, "Likely same (0.9-0.95)",
+                          ifelse(prob_vec >= 0.50, "Uncertain (0.5-0.9)",
+                                 ifelse(prob_vec >= 0.05, "Likely different (0.05-0.5)",
+                                        "Different species (p<0.05)"))))
+  hover <- matrix(
+    paste0("<b>", grid$row, "</b> vs <b>", grid$col, "</b><br>",
+           "Probability: ", round(prob_vec, 3),
+           "<br>Interpretation: ", interp),
+    nrow = ntip, ncol = ntip)
+  
   # === 4. Build heatmap ===
   p <- plotly::plot_ly(
-    data = df, x = ~col, y = ~row, z = ~prob, type = "heatmap",
-    colors = colors, text = ~hover_text, hoverinfo = "text", showscale = TRUE,
+    x = cn, y = rn, z = orderedmat, type = "heatmap",
+    colors = colors, text = hover, hoverinfo = "text", showscale = TRUE,
+    zmin = 0, zmax = 1,
     width = width, height = height,
     hoverlabel = list(bgcolor = "white", font = list(color = "black"))
   )

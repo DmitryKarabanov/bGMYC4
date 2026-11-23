@@ -67,7 +67,7 @@ bgmyc.singlephy <-
     if (is.null(t2))    t2 <- NNodes
     if (is.null(start)) start <- c(max(1e-3, (py1 + py2) / 2),
                                    max(1e-3, (pc1 + pc2) / 2),
-                                   max(2, (max(2, t1) + min(t2, NNodes)) / 2))
+                                   round(max(2, (max(2, t1) + min(t2, NNodes)) / 2)))
     
     message("You are running bGMYC on a single phylogenetic tree.\n")
     message("This tree contains ", length(phylo$tip.label), " tips.\n")

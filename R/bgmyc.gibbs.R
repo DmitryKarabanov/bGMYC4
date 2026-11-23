@@ -28,7 +28,12 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
                         likelihood, prior) {
   NNodes <- data$tree$Nnode
   p <- length(start)
-
+  
+  ## The threshold is an integer number of types, the fractional start is rounded..
+  if (start[3] != round(start[3])) {
+    warning("start[3] is not an integer; rounding to the nearest threshold.")
+    start[3] <- round(start[3])
+  }
   ## Input check: it does not change the results in correct runs.
   if (m < 1 || burnin < 0 || burnin >= m || thinning < 1)
     stop("Need mcmc >= 1, 0 <= burnin < mcmc, thinning >= 1.")
@@ -69,7 +74,7 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
   mover <- function(j, th) {
     if (j == 1) return(rgamma(1, shape = scale[1], rate = scale[1]/th[1]))
     if (j == 2) return(rgamma(1, shape = scale[2], rate = scale[2]/th[2]))
-    round(th[3] + rnorm(1) * scale[3])   # симметричное предложение, Hastings = 1
+    round(th[3] + rnorm(1) * scale[3])   # Hastings = 1
   }
 
   step <- max(1L, round(m/10))           # protection against %% 0 in short circuits
@@ -91,8 +96,8 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
         }
         acc <- exp(f1 - f0)
       }
-      if (!is.finite(acc)) acc <- 0
-      if (acc > 1) acc <- 1
+      if (is.nan(acc)) acc <- 0   # NaN (0 * Inf) -> reject
+      if (acc > 1) acc <- 1       # +Inf -> 1 = accept
 
       u <- runif(1) < acc
       if (u) { th0 <- th1; f0 <- f1 }

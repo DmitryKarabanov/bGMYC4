@@ -45,7 +45,7 @@ bgmyc.chains <- function(phylo, mcmc, burnin, thinning,
   if (is.null(t2))    t2 <- NNodes
   if (is.null(start)) start <- c(max(1e-3, (py1 + py2) / 2),
                                  max(1e-3, (pc1 + pc2) / 2),
-                                 max(2, (max(2, t1) + min(t2, NNodes)) / 2))
+                                 round(max(2, (max(2, t1) + min(t2, NNodes)) / 2)))
   th_lo <- max(2, t1); th_hi <- min(t2, NNodes)
   if (th_lo > th_hi) stop("Empty threshold range after clamping to [2, Nnode].")
 
