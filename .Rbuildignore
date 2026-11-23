@@ -21,3 +21,6 @@
 ^\.claude$
 ^Meta$
 ^.*\.csv$
+^bGMYC4_.*[.]tar[.]gz$
+^bGMYC4[.]Rcheck$
+^bGMYC4_.*\.tar\.gz$
