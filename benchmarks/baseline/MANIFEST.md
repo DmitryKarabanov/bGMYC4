@@ -28,6 +28,15 @@
 Батчи 15.7-18.3 мин; полный прогон 134.3 мин (40 млн итераций).
 Параллельная эффективность ~60% (гибридные ядра i9).
 
+## Покрытие тестами
+Общее покрытие: 45.74%.
+Добавлены: test-bgmyc-point.R, test-bgmyc-multiphylo.R, test-postproc-invariants.R.
+bgmyc.point 0 -> 100 %; bgmyc.multiphylo 0 -> 89.8 %;
+bgmyc.spec 77.2 -> 87.3 %; spec.probmat 88.2 -> 97.1 %.
+Без тестов остаются: bgmyc.chains, bgmyc.summary, checkrates,
+gmyc.5parameter.lik и все plot.* — не блокируют 1.1.
+Артефакты: coverage.rds, zero_coverage.csv.
+
 ### Диагностика
 Настройка на дереве N1, 4 цепи: R-hat py 1.000, pc 1.002, t 1.001.
 Acceptance (медианы по 800): py 0.738, pc 0.164, t 0.315.
