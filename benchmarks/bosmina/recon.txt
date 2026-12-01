@@ -1,0 +1,16 @@
+Матрица: 604 × 657
+Алфавит: a c g t
+Неоднозначностей на последовательность: медиана 0, максимум 0; полностью чистых: 604 из 604
+Уникальных гаплотипов (буквы): 222
+Распределение размеров гаплотипов (размер:сколько): 1:122 2:44 3:20 4:8 5:6 6:5 7:1 8:2 9:4 10:1 13:2 14:2 15:1 16:1 18:1 29:1 41:1
+Полностью чистых позиций: 657 из 657
+Гаплотипов по чистым позициям: 222
+Только в FASTA: 262; только в дереве: 262
+Примеры только в FASTA: ANDEA005N22|B_cf_korineki|Colombia|BOLD_AFG1465 | ANDEA006N22|B_cf_korineki|Colombia|BOLD_AFG1465 | ANDEA007N22|B_cf_korineki|Colombia|BOLD_AFG1465 | ANDEA008N22|B_cf_korineki|Colombia|BOLD_AFG1465
+Примеры только в дереве: ANDEA005N22_B_cf_korineki_Colombia_BOLD_AFG1465 | ANDEA006N22_B_cf_korineki_Colombia_BOLD_AFG1465 | ANDEA007N22_B_cf_korineki_Colombia_BOLD_AFG1465 | ANDEA008N22_B_cf_korineki_Colombia_BOLD_AFG1465
+Заголовки FASTA как есть: >_KU315494_Bosminopsis_deitersi | >ANDEA005N22|B_cf_korineki|Colombia|BOLD_AFG1465 | >ANDEA006N22|B_cf_korineki|Colombia|BOLD_AFG1465
+После нормализации совпадают: TRUE
+Дубли меток: FASTA 0, дерево 0
+Строк tree: 1001
+Первые имена: tree STATE_0 [&lnP=-346451.94003638625,joint= | tree STATE_10000 [&lnP=-114337.31784499566,jo
+Последнее имя: tree STATE_10000000 [&lnP=-17179.308604959006
