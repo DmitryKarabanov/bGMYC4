@@ -9,7 +9,6 @@
 *.tar.gz
 bGMYC4_check*/
 bGMYC4_check*.log
-
 # Temporary / export files
 bGMYC_full_probs.csv
 bGMYC_interactive_heatmap.html
@@ -18,33 +17,11 @@ Delimitation_*.csv
 benchmarks/bosmina/*.rds
 benchmarks/bosmina/haplotypes.csv
 benchmarks/bosmina/label_map.csv
-
 # Documentation build
 doc/
 Meta/
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
-.Rproj.user
+
+# Baseline (step 0.2): Bosmina-derived snapshots stay local; B1 + timings public
+benchmarks/baseline/*.rds
+!benchmarks/baseline/B1_east10.rds
+!benchmarks/baseline/timings.csv
