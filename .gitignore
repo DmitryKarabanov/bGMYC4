@@ -15,6 +15,9 @@ bGMYC_full_probs.csv
 bGMYC_interactive_heatmap.html
 Delimitation_*.csv
 *.csv
+benchmarks/bosmina/*.rds
+benchmarks/bosmina/haplotypes.csv
+benchmarks/bosmina/label_map.csv
 
 # Documentation build
 doc/
