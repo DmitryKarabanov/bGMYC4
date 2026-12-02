@@ -1,0 +1,14 @@
+line profiling: sample.interval=10000
+#File 1: C:/GEN/bGMYC4/benchmarks/profiling/profile_03.R
+"mover" "bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"likelihood" "bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"likelihood" "bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"likelihood" "bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"dgamma" "bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"dgamma" "bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"dunif" "prior" "bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"likelihood" "bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"likelihood" "bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 
+"bGMYC4::bgmyc.gibbs" 1#48 "withCallingHandlers" "suppressMessages" 1#48 "gibbs" 1#71 "eval" "eval" "withVisible" "source" 

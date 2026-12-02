@@ -25,3 +25,8 @@ Meta/
 benchmarks/baseline/*.rds
 !benchmarks/baseline/B1_east10.rds
 !benchmarks/baseline/timings.csv
+
+# Profiling (step 0.3)
+!benchmarks/profiling/timings_03.csv
+benchmarks/profiling/*.rds
+!benchmarks/profiling/*.csv

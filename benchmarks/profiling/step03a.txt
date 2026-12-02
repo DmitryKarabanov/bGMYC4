@@ -1,0 +1,66 @@
+H6: typeof(body(bgmyc.lik)) = language ; bgmyc.gibbs = language  (bytecode => cmpfun даст ноль)
+── east10_10: 10 типсов, Nnode=9; dataprep 0.02 с; scale=3/5/1; start=0.75/1/6
+   MCMC 200: 0 с; на итерацию 0 мс; вызовов lik/итерацию 2.94
+   checkrates(200 выборок): 0 с
+   H5: порог 4: числитель коалесценции = 6, Юла = 3 — параметры в них не входят (константы на порог)
+   профиль по функциям (total.time, с):
+     "bGMYC4::bgmyc.gibbs"  0.12
+     "eval"  0.12
+     "gibbs"  0.12
+     "source"  0.12
+     "suppressMessages"  0.12
+     "withCallingHandlers"  0.12
+     "withVisible"  0.12
+     profile_03.R#48  0.12
+── east10_50: 50 типсов, Nnode=49; dataprep 0.02 с; scale=3/5/2; start=0.75/1/26
+   MCMC 200: 0.01 с; на итерацию 0.05 мс; вызовов lik/итерацию 2.85
+   checkrates(200 выборок): 0.02 с
+   H5: порог 24: числитель коалесценции = 26, Юла = 23 — параметры в них не входят (константы на порог)
+   профиль по функциям (total.time, с):
+     "eval"  0.18
+     "source"  0.18
+     "withCallingHandlers"  0.18
+     "withVisible"  0.18
+     "bGMYC4::bgmyc.gibbs"  0.17
+     "gibbs"  0.17
+     "suppressMessages"  0.17
+     profile_03.R#48  0.17
+── east10_200: 200 типсов, Nnode=199; dataprep 0.11 с; scale=3/5/10; start=0.75/1/100
+   MCMC 200: 0.2 с; на итерацию 1 мс; вызовов lik/итерацию 3
+   checkrates(200 выборок): 0.25 с
+   H5: порог 100: числитель коалесценции = 100, Юла = 99 — параметры в них не входят (константы на порог)
+   профиль по функциям (total.time, с):
+     "bGMYC4::bgmyc.gibbs"  1.94
+     "eval"  1.94
+     "gibbs"  1.94
+     "source"  1.94
+     "suppressMessages"  1.94
+     "withCallingHandlers"  1.94
+     "withVisible"  1.94
+     profile_03.R#48  1.94
+── bosmina220: 220 типсов, Nnode=219; dataprep 0.16 с; scale=3/5/11; start=0.75/1/110
+   MCMC 200: 0.6 с; на итерацию 3 мс; вызовов lik/итерацию 3
+   checkrates(200 выборок): 0.26 с
+   H5: порог 110: числитель коалесценции = 110, Юла = 109 — параметры в них не входят (константы на порог)
+   профиль по функциям (total.time, с):
+     "eval"  3.82
+     "source"  3.82
+     "withCallingHandlers"  3.82
+     "withVisible"  3.82
+     "bGMYC4::bgmyc.gibbs"  3.81
+     "gibbs"  3.81
+     "suppressMessages"  3.81
+     profile_03.R#48  3.81
+── bosmina601: 601 типсов, Nnode=600; dataprep 4.59 с; scale=3/5/30; start=0.75/1/301
+   MCMC 200: 1.28 с; на итерацию 6.4 мс; вызовов lik/итерацию 2.74
+   checkrates(200 выборок): 4.43 с
+   H5: порог 300: числитель коалесценции = 305, Юла = 299 — параметры в них не входят (константы на порог)
+   профиль по функциям (total.time, с):
+     "eval"  5.06
+     "source"  5.06
+     "withCallingHandlers"  5.06
+     "withVisible"  5.06
+     "bGMYC4::bgmyc.gibbs"  5.04
+     "gibbs"  5.04
+     "suppressMessages"  5.04
+     profile_03.R#48  5.04
