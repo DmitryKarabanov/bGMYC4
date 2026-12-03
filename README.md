@@ -14,6 +14,9 @@
 <!-- Lifecycle -->
 [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 
+<!-- R-CMD-check -->
+[![R-CMD-check](https://github.com/DmitryKarabanov/bGMYC4/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/DmitryKarabanov/bGMYC4/actions/workflows/R-CMD-check.yaml)
+
 **Bayesian General Mixed Yule-Coalescent (GMYC) model for species delimitation in R ≥ 4.0**
 
 ---
