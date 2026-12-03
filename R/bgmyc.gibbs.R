@@ -27,6 +27,10 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
                         scale = c(20, 10, 5), start = c(1, 0.5, 50),
                         likelihood, prior) {
   NNodes <- data$tree$Nnode
+  ## Optional cache for bgmyc.lik_fast(); the default likelihood never reads it.
+  ## Assigning a field makes a local shallow copy of `data`: the caller's object
+  ## is not modified and the large matrices are not duplicated.
+  data$.fastcache <- new.env(parent = emptyenv())
   p <- length(start)
   
   ## The threshold is an integer number of types, the fractional start is rounded..
