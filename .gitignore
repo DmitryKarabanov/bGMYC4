@@ -30,3 +30,13 @@ benchmarks/baseline/*.rds
 !benchmarks/profiling/timings_03.csv
 benchmarks/profiling/*.rds
 !benchmarks/profiling/*.csv
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user

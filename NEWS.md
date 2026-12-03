@@ -1,3 +1,26 @@
+# bGMYC4 4.4.0
+
+## New features
+
+- `bgmyc.lik_fast()` — opt-in alternative for the `likelihood` argument of
+  `bgmyc.singlephy()`, `bgmyc.multiphylo()`, `bgmyc.chains()` and `bgmyc.gibbs()`.
+  Powers are taken only over the distinct values of the coalescent block, and the
+  column sums are obtained with a single BLAS call, so the matrix of powered
+  lineage counts is never materialised. Measured end-to-end on 5,000-iteration
+  chains: 18x (200 tips), 23x (220 tips), 7.5x (601 tips); the fixed cost of
+  building the tables amortises over longer chains.
+
+## Defaults are unchanged
+
+- `bgmyc.lik()` is untouched and remains the default; results with default
+  settings are bit-for-bit identical to 4.3.1.
+- With `bgmyc.lik_fast()`, sampled parameters, acceptance rates and conspecificity
+  matrices were bit-identical in validation runs; the log-posterior column differed
+  by at most 4.6e-13 (tolerance policy: 1e-8).
+- `bgmyc.lik_fast()` falls back to `bgmyc.lik()` when the threshold has no multi-tip
+  species, when the value alphabet is large relative to the number of species, and
+  when called outside the sampler.
+
 # bGMYC4 4.3.1
 
 ## Breaking changes
