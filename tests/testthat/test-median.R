@@ -77,3 +77,12 @@ test_that("интеграция с bgmyc.partitions; медоид не хуже 
     .vi(p$partitions[mode_row, ], p$partitions[j, ]), numeric(1)))
   expect_true(m$expected_vi <= f_mode + 1e-10)
 })
+
+test_that("на одиночном дереве VI-медиана = разбиение при медианном пороге", {
+  set.seed(21); tr <- ape::rcoal(15)
+  r <- suppressMessages(bgmyc.singlephy(tr, mcmc = 410, burnin = 40, thinning = 10))
+  p <- bgmyc.partitions(r); m <- bgmyc.median(p)
+  # 37 выборок (нечётно) -> медиана порога единственна; все разбиения вложены,
+  # VI = |разность энтропий|, энтропия строго растёт с порогом -> медиана по VI
+  expect_equal(m$n_clusters, median(r$par[, 3]))
+})

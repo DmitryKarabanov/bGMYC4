@@ -45,3 +45,5 @@ benchmarks/sim/*.rds
 .Rproj.user
 .Rproj.user
 benchmarks/bosmina/local_*
+.Rproj.user
+.Rproj.user
