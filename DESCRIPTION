@@ -38,7 +38,8 @@ Suggests:
     htmlwidgets,
     treeio,
     ggtree,
-    dplyr
+    dplyr,
+    aricode
 VignetteBuilder: knitr, rmarkdown
 URL: https://github.com/DmitryKarabanov/bGMYC4
 BugReports: https://github.com/DmitryKarabanov/bGMYC4/issues

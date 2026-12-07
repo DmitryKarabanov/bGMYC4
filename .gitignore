@@ -42,3 +42,5 @@ benchmarks/profiling/*.rds
 .Rproj.user
 benchmarks/sim/*.rds
 !benchmarks/sim/*.csv
+.Rproj.user
+.Rproj.user
