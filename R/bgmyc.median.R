@@ -1,0 +1,105 @@
+#' VI-median partition (point estimate)
+#'
+#' Point estimate of the species partition minimising the posterior expected
+#' variation of information (VI). The objective for a candidate partition is
+#' the weighted sum of VI distances to all unique posterior partitions
+#' (weights from [bgmyc.partitions()]). For small input the exact medoid over
+#' all unique partitions is computed; for large pools the candidate set is
+#' restricted to the highest-weight partitions covering `cover` of the
+#' posterior mass (the objective is still summed over the full posterior).
+#'
+#' @param p A `"bgmycpartitions"` object from [bgmyc.partitions()].
+#' @param top Optional positive integer: evaluate only the `top` highest-weight
+#'   partitions as candidates. `NULL` (default) uses the automatic strategy.
+#' @param cover Coverage of posterior mass for the automatic top-K candidate
+#'   set on large pools (default 0.99).
+#' @param max_exact Pools with at most this many unique partitions use the
+#'   exact medoid over all of them (default 1000).
+#' @param max_candidates Upper bound on the number of candidates for large
+#'   pools (default 1000), to bound computation.
+#' @return An object of class `"bgmycmedian"`:
+#'   \item{partition}{Named integer vector: tip labels -> canonical cluster ids.}
+#'   \item{probability}{Posterior weight of the median partition.}
+#'   \item{expected_vi}{Posterior expected VI of the median (nats).}
+#'   \item{vi}{Numeric vector: VI from the median to every unique partition
+#'     (input for the credible ball).}
+#'   \item{row}{Row index of the median in `p$partitions`.}
+#'   \item{n_clusters}{Number of clusters in the median.}
+#'   \item{n_unique}{Number of unique partitions.}
+#'   \item{candidates}{Number of candidates evaluated.}
+#'   \item{exact}{TRUE if all unique partitions were evaluated.}
+#'   \item{tips}{Tip labels.}
+#' @details Deterministic; no random numbers. The credible-ball radius is
+#'   derived from `$vi` in a later step. Computation is sequential; the top-K
+#'   restriction bounds cost on large pools.
+#' @seealso [bgmyc.partitions()], [bgmyc.point()]
+#' @examples
+#' data(east10)
+#' res <- bgmyc.singlephy(east10[[1]], mcmc = 100, burnin = 10, thinning = 10)
+#' p <- bgmyc.partitions(res)
+#' m <- bgmyc.median(p)
+#' m
+#' @export
+bgmyc.median <- function(p, top = NULL, cover = 0.99,
+                         max_exact = 1000L, max_candidates = 1000L) {
+  if (!inherits(p, "bgmycpartitions"))
+    stop("bgmyc.median() expects a 'bgmycpartitions' object (see bgmyc.partitions()).")
+  if (cover <= 0 || cover > 1) stop("'cover' must be in (0, 1].")
+  P <- p$partitions
+  w <- p$weights
+  U <- nrow(P)
+  if (U < 1L) stop("No partitions to summarise.")
+  
+  if (!is.null(top)) {
+    top <- as.integer(top)
+    if (top < 1L) stop("'top' must be a positive integer.")
+    K <- min(top, U)
+    cand <- order(w, decreasing = TRUE)[seq_len(K)]
+  } else if (U <= max_exact) {
+    cand <- seq_len(U)
+  } else {
+    o <- order(w, decreasing = TRUE)
+    cw <- cumsum(w[o])
+    K <- which(cw >= cover)[1L]
+    if (is.na(K)) K <- U
+    K <- min(K, max_candidates, U)
+    cand <- o[seq_len(K)]
+  }
+  cand <- sort(cand)
+  
+  obj <- function(i) {
+    pi <- P[i, ]
+    sum(w * vapply(seq_len(U), function(j) .vi(pi, P[j, ]), numeric(1)))
+  }
+  f <- vapply(cand, obj, numeric(1))
+  fmin <- min(f)
+  ties <- cand[abs(f - fmin) <= 1e-12]
+  best <- ties[order(-w[ties], ties)][1L]
+  
+  vi_best <- vapply(seq_len(U), function(j) .vi(P[best, ], P[j, ]), numeric(1))
+  part <- P[best, ]
+  names(part) <- p$tips
+  out <- list(partition = part, probability = w[best],
+              expected_vi = sum(w * vi_best), vi = vi_best, row = best,
+              n_clusters = max(part), n_unique = U, candidates = length(cand),
+              exact = length(cand) == U, tips = p$tips)
+  class(out) <- "bgmycmedian"
+  out
+}
+
+#' Print a VI-median partition
+#'
+#' @param x A `"bgmycmedian"` object.
+#' @param ... Unused.
+#' @return Invisibly returns `x`.
+#' @export
+print.bgmycmedian <- function(x, ...) {
+  cat("VI-median partition (bGMYC4)\n")
+  cat("  tips:             ", length(x$tips), "\n", sep = "")
+  cat("  clusters:         ", x$n_clusters, "\n", sep = "")
+  cat("  posterior prob:   ", format(x$probability, digits = 4), "\n", sep = "")
+  cat("  expected VI:      ", format(x$expected_vi, digits = 4), " nats\n", sep = "")
+  cat("  unique partitions: ", x$n_unique, "; candidates: ", x$candidates,
+      if (x$exact) " (exact)" else " (top-K approximation)", "\n", sep = "")
+  invisible(x)
+}
