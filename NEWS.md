@@ -9,6 +9,12 @@
   lineage counts is never materialised. Measured end-to-end on 5,000-iteration
   chains: 18x (200 tips), 23x (220 tips), 7.5x (601 tips); the fixed cost of
   building the tables amortises over longer chains.
+- `bgmyc.export()` — write a species partition as a two-column CSV (`tip,cluster`)
+  for downstream tools such as `delimtools`. Accepts a named vector (e.g. the
+  VI-median partition, optionally expanded to individuals) or a list of clusters
+  (e.g. the point estimate). Cluster ids are canonical integers numbered by first
+  appearance; labels are quoted; the file is written in UTF-8. SPART export is
+  deferred on demand.
 
 ## Defaults are unchanged
 
