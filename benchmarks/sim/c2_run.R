@@ -10,6 +10,14 @@
 ##     ворота пройдены по этой фикстуре; оба нуля — фикстура исключается с записью
 ##   ESS(t) < 400 или расхождение стартов -> флаг, не тихая правка
 ##   V3/V4 исключены (III.6); их вырожденность проверяется детерминированно
+## =============================================================================
+## 2.0c-L (09.12.2026) ОБЪЯВЛЕНО ДО ПРОГОНА:
+##   m=200000 (burnin 20000, thinning 50 -> 3600 выборок); seed/scale/приоры/старты те же
+##   К1: ESS_t >= 400 на всех 36 цепях — флаг 50k снят
+##   К2: удлинение — строгое продолжение: par200k[1:600,] identical par50k[301:900,]
+##   К3: ворота пересчитываются по тому же правилу; ожидаем медиану 1.00 (отрицательный)
+##   Если ESS_t < 400 остаётся — молча не удлиняем, записываем и адресуем 2.1
+##   Если r95 изменился — фиксируем новый факт, не подгоняем
 ## ═════════════════════════════════════════════════════════════════════════════
 REPO <- "C:/GEN/bGMYC4"; SD <- file.path(REPO,"benchmarks","sim")
 ND <- file.path(REPO,"benchmarks","notes"); setwd(REPO)
@@ -19,7 +27,7 @@ options(warnPartialMatchDollar = TRUE)
 for (f in c("c2_likelihoods.R","c2_samplers.R","c2_prior.R"))
   source(file.path(SD,f), encoding="UTF-8")
 source(file.path(SD,"simulate_k.R"), encoding="UTF-8")
-
+M_RUN <- 200000L   # 2.0c-L: удлинение 50k->200k; базовый дизайн 50000L
 pair_f1 <- function(a,b){ tb <- table(a,b)
 tp <- sum(choose(tb,2)); pa <- sum(choose(rowSums(tb),2)); pb <- sum(choose(colSums(tb),2))
 if (pa==0||pb==0) return(NA_real_); pr <- tp/pb; rc <- tp/pa
@@ -202,7 +210,7 @@ if (any(!smoke$ok)) stop("Дымовой тест провален.")
 
 jobs <- list(); i <- 0L
 for (f in FIX) for (v in VARS) for (s in starts_of(f$tree$Nnode)) {
-  i <- i+1L; jobs[[i]] <- c(f, list(variant=v, start=s)) }
+  i <- i+1L; jobs[[i]] <- c(f, list(variant=v, start=s, m=M_RUN)) }
 say("Цепей: ", length(jobs))
 
 run_parallel <- function(jobs, ncores=16L, chunk=18L){
@@ -226,7 +234,7 @@ run_parallel <- function(jobs, ncores=16L, chunk=18L){
       say("  ОШИБКА S=",bad$S[i]," r=",bad$r[i]," ",bad$variant[i]," t0=",bad$start[i],": ",bad$err[i])
   }
   bind_rows_safe(ra) }
-df <- run_parallel(jobs)
+df <- run_parallel(jobs, ncores=16L, chunk=36L)
 write.csv(df, file.path(SD,"c2_run.csv"), row.names=FALSE)
 
 say("\n── Итоги (медианы по фикстурам, старт 1) ──")
