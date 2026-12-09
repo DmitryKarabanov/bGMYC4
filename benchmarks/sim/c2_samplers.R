@@ -9,6 +9,7 @@ c2_start <- function(tr, py1, py2, pc1, pc2, t1, t2) {
 
 c2_sampler3 <- function(data, m, burnin, thinning, py1, py2, pc1, pc2, t1, t2,
                         scale, start, likelihood, prior = bgmyc.prior) {
+  stopifnot(m >= 1, burnin >= 0, thinning >= 1, m > burnin + thinning)
   NN <- data$tree$Nnode
   data$.fastcache <- new.env(parent = emptyenv())
   data$.c2cache   <- new.env(parent = emptyenv())
@@ -17,7 +18,7 @@ c2_sampler3 <- function(data, m, burnin, thinning, py1, py2, pc1, pc2, t1, t2,
   f0 <- likelihood(th0, data) + prior(th0, py1, py2, pc1, pc2, t1, t2)
   if (!is.finite(f0)) stop("Initial state has zero posterior density.")
   arate <- numeric(3)
-  for (i in 1:m) {
+  for (i in seq_len(m)) {
     for (j in 1:3) {
       th1 <- th0
       if (j == 1)      th1[1] <- rgamma(1, shape = scale[1], rate = scale[1]/th0[1])
@@ -64,7 +65,7 @@ c2_sampler5 <- function(data, m, burnin, thinning, py1, py2, pc1, pc2, t1, t2,
   f0 <- likelihood(th0, data) + c2_prior5(th0, py1, py2, pc1, pc2, t1, t2)
   if (!is.finite(f0)) stop("Initial state has zero posterior density.")
   arate <- numeric(5)
-  for (i in 1:m) {
+  for (i in seq_len(m)) {
     for (j in 1:5) {
       th1 <- th0
       if (j == 3) {

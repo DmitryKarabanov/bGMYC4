@@ -15,6 +15,7 @@ REPO <- "C:/GEN/bGMYC4"; SD <- file.path(REPO,"benchmarks","sim")
 ND <- file.path(REPO,"benchmarks","notes"); setwd(REPO)
 dir.create(ND, recursive=TRUE, showWarnings=FALSE)
 suppressPackageStartupMessages({library(bGMYC4); library(ape); library(parallel)})
+options(warnPartialMatchDollar = TRUE)
 for (f in c("c2_likelihoods.R","c2_samplers.R","c2_prior.R"))
   source(file.path(SD,f), encoding="UTF-8")
 source(file.path(SD,"simulate_k.R"), encoding="UTF-8")
@@ -117,7 +118,8 @@ one_job <- function(job) {
     t0 <- proc.time()[["elapsed"]]
     tr <- job$tree; tv <- job$truth[tr$tip.label]; NN <- tr$Nnode
     wide <- job$variant == "V2wide"
-    MM <- if (is.null(job$m)) 50000L else as.integer(job$m)
+    MM <- if (is.null(job[["m"]])) 50000L else as.integer(job[["m"]])
+    stopifnot(MM >= 1L)
     BI <- MM %/% 10L; TH <- if (MM >= 50000L) 50L else 10L
     step <- "dataprep";  dp <- bgmyc.dataprep(tr)
     step <- "attach";    d  <- c2_attach(dp, decades = if (wide) 10 else 8)
@@ -192,7 +194,7 @@ VARS <- c("V1","V2","V2wide")
 starts_of <- function(NN) c(round(NN/2), round(NN/10))
 say("Дымовой тест (m=3000)...")
 smoke <- bind_rows_safe(lapply(VARS, function(v)
-  one_job(c(FIX[[1]], list(variant=v, start=starts_of(FIX[[1]]$tree$Nnode)[1], mcmc=3000L)))))
+  one_job(c(FIX[[1]], list(variant=v, start=starts_of(FIX[[1]]$tree$Nnode)[1], m=3000L)))))
 for (i in seq_len(nrow(smoke))) say("  ",smoke$variant[i],": ok=",smoke$ok[i],
                                     if (smoke$ok[i]) paste0("; t_med=",smoke$t_med[i],"; r95=",round(smoke$r95[i],4))
                                     else paste0("; ОШИБКА: ",smoke$err[i]))
