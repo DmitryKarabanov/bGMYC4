@@ -175,8 +175,7 @@ summary(res)
 | `burnin` | Burn-in | 10–30 % of `mcmc` | The original study discarded 1 000 of 10 000 |
 | `thinning` | Sampling interval | 10–100 | Reduces autocorrelation and RAM |
 | `py1`, `py2` | Yule rate-change prior | `0`, `0.5–1.5` | λ ∝ n^py; values above ~1.5 blur the Yule/coalescent boundary |
-| `pc1`, `pc2` | Coalescent rate-change prior | `0`, `1.0–2.0` | < 1 → decline, > 1 → growth |
-| `t1`, `t2` | Threshold prior (number of species) | `2`, `min(Nnode, …)` | `t2` above `Nnode = ntips − 1` is unreachable; the prior is truncated and a warning is issued |
+| `pc1`, `pc2` | Coalescent rate-change prior | `0`, `1.0–2.0` | `pc = 1`: constant Ne; `< 1` → growing populations (deficit of recent coalescences); `> 1` → declining populations or subdivision (excess) || `t1`, `t2` | Threshold prior (number of species) | `2`, `min(Nnode, …)` | `t2` above `Nnode = ntips − 1` is unreachable; the prior is truncated and a warning is issued |
 | `scale` | Proposal widths (py, pc, t) | `c(20, 10, 5)` | Tune via acceptance rates; aim for ~0.2–0.4 on long chains |
 | `ppcutoff` | Threshold for **lumping** tips into species in `bgmyc.point()` | `0.05` (value used in the original bGMYC documentation), `0.01` | Single linkage; see "Choosing ppcutoff" below. Do **not** round the matrix before calling `bgmyc.point()` |
 

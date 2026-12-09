@@ -27,6 +27,15 @@
   species, when the value alphabet is large relative to the number of species, and
   when called outside the sampler.
 
+## Documentation
+
+- Corrected the demographic interpretation of the coalescent rate-change parameter
+  `pc`: `pc < 1` corresponds to a **deficit** of recent coalescent events (growing
+  populations, selective sweep), `pc > 1` to an **excess** (declining populations,
+  subdivision, balancing selection). The previous wording had the direction reversed,
+  following Pons et al. (2006); Fujisawa & Barraclough (2013) explicitly correct this.
+  Documentation only — no change to code, defaults or results.
+
 # bGMYC4 4.3.1
 
 ## Breaking changes
