@@ -53,3 +53,9 @@ benchmarks/bosmina/local_*
 .Rproj.user
 # local_* скрыт всегда, даже там, где есть исключения для csv
 local_*
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
