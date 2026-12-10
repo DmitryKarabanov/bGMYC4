@@ -39,7 +39,8 @@ Suggests:
     treeio,
     ggtree,
     dplyr,
-    aricode
+    aricode,
+    posterior
 VignetteBuilder: knitr, rmarkdown
 URL: https://github.com/DmitryKarabanov/bGMYC4
 BugReports: https://github.com/DmitryKarabanov/bGMYC4/issues

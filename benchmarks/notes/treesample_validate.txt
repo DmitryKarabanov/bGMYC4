@@ -1,0 +1,53 @@
+1.5d валидация. 2026-12-10 10:40:25
+
+── A. Bosmina ──
+bGMYC4 tree-sample diagnostics
+  trees: 800   tips: 601 
+  tree statistics (ESS: basic / bulk / tail)
+    root_height      761.1 /  780.4 /  763.6
+    total_length      68.9 /   68.7 /  216.8
+    cherries         664.7 /  663.1 /  595.1
+    LTT_2pct          95.3 /   96.3 /  149.8
+    LTT_5pct         114.0 /  114.1 /  332.9
+    LTT_10pct        277.2 /  272.7 /  423.0
+    LTT_20pct        240.8 /  239.0 /  233.4
+    LTT_40pct        258.3 /  261.1 /  343.5
+  lineages at threshold and targeted pairs
+    th=2      clusters   86.1  ESS    89.5 | nodes 87, pairs 261, inf 174, pair ESS 404.2, p [0.000-1.000]
+    th=5      clusters   47.5  ESS   146.3 | nodes 40, pairs 200, inf 90, pair ESS 601.1, p [0.000-1.000]
+    th=10     clusters   31.7  ESS   220.8 | nodes 30, pairs 210, inf 77, pair ESS 451.0, p [0.000-1.000]
+    th=20     clusters   20.0  ESS   244.5 | nodes 19, pairs 209, inf 55, pair ESS 374.5, p [0.000-1.000]
+  haplotype integrity (mean broken / affected)
+    th=2      0.34 of 99 / 6.19 individuals
+    th=5      0.00 of 99 / 0.00 individuals
+    th=10     0.00 of 99 / 0.00 individuals
+    th=20     0.00 of 99 / 0.00 individuals
+якорь root_height: 780.4 (ожидаю 780.4)
+якорь total_length: 68.7 (ожидаю 68.7)
+якорь cherries: 663.1 (ожидаю 663.1)
+число линий bulk: 89.5 / 146.3 / 220.8 / 244.5 (ожидаю 89.5 / 146.3 / 220.8 / 244.5)
+гаплотипы разорвано: 0.34 / 0 / 0 / 0
+A. Bosmina: ЯКОРЯ ВОСПРОИЗВЕДЕНЫ
+
+── B. Независимый пул: 2000 iid rcoal(601), метки sample() ──
+обменность: max частота пары-вишни 11 при ожидаемой 2.22; топ-3: t244|t463:11 t257|t352:11 t353|t405:11
+пороги: 0.0359 / 0.0899 / 0.1797 / 0.3595 / 0.719
+bulk/n статистики: min 0.898; медиана 0.939
+bulk/n пороги:     min 0.979; медиана 1.005
+ESS/n >= 0.80 и нет вырожденной медианы: ПРОЙДЕНО
+пары по порогам (p_median против модели):
+  th=0.0359 nodes= 59 pairs=236 inf=  0 p_med=0.0360 (модель 0.0353) p=[0.025, 0.048]
+  th=0.0899 nodes= 26 pairs=208 inf=208 p_med=0.0870 (модель 0.0860) p=[0.070, 0.106]
+  th=0.1797 nodes= 18 pairs=216 inf=216 p_med=0.1665 (модель 0.1649) p=[0.146, 0.184]
+  th=0.3595 nodes= 10 pairs=200 inf=200 p_med=0.3017 (модель 0.3048) p=[0.274, 0.327]
+  th=0.7190 nodes=  2 pairs=200 inf=200 p_med=0.5135 (модель 0.5291) p=[0.485, 0.545]
+информационные предупреждения (допустимы, объяснены):
+  - threshold 0.0359475: 0 informative of 236 pairs (59 nodes in window; p in [0.025, 0.048]) -- all pair probabilities extreme (uncorrelated pool or too shallow threshold)
+B. Независимый пул: ПРОЙДЕНО
+
+── C. Отрицательный контроль: Bosmina-медиана ──
+кластеров 36; expected VI 0.2985
+предупреждения о вырожденности нет: ПРОЙДЕНО
+C. Отрицательный контроль: ПРОЙДЕНО
+
+Готово: 2026-12-10 10:40:54
