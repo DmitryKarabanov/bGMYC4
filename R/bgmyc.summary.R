@@ -39,15 +39,27 @@ hpd_discrete <- function(x, prob = 0.95) {
 #' @name bgmyc_summary
 NULL
 
-# Contraction of posterior 95% width vs uniform prior 95% width + edge mass.
+# Prior-vs-posterior widths + edge mass.
+# Legacy fields (contraction, edge_mass, informative) are bit-identical to
+# <= 4.4.0 when pw > 0. New fields add absolute and relative 95% widths so
+# informativeness is comparable across datasets with different prior widths.
 #' @noRd
-.prior_check <- function(post, lo, hi) {
+.prior_check <- function(post, lo, hi, hpd = NULL) {
   pw <- 0.95 * (hi - lo)
   qw <- diff(unname(quantile(post, c(0.025, 0.975))))
   edge <- mean(post > hi - 0.025*(hi - lo) | post < lo + 0.025*(hi - lo))
-  list(contraction = unname(round(1 - qw/pw, 3)),
+  m <- mean(post)
+  ratio <- if (pw > 0) 1 - qw/pw else NA_real_
+  hpdw <- if (!is.null(hpd)) as.integer(hpd[2] - hpd[1] + 1L) else NA_integer_
+  list(contraction = unname(round(ratio, 3)),
        edge_mass = round(edge, 3),
-       informative = unname((1 - qw/pw) > 0.2))
+       informative = unname(ratio > 0.2),
+       prior_lo = unname(lo),
+       prior_hi = unname(hi),
+       prior_width95 = unname(pw),
+       post_width95 = unname(qw),
+       rel_width95 = if (m > 0) unname(qw / m) else NA_real_,
+       post_hpd_width = hpdw)
 }
 
 #' @rdname bgmyc_summary
@@ -67,7 +79,7 @@ summary.singlebgmyc <- function(object, prob = 0.95, priors = NULL, ...) {
   prior <- if (!is.null(pri)) list(
     py = .prior_check(par[,1], pri[1], pri[2]),
     pc = .prior_check(par[,2], pri[3], pri[4]),
-    th = .prior_check(th,      pri[5], pri[6])) else NULL
+    th = .prior_check(th,      pri[5], pri[6], hpd = hpd)) else NULL
   out <- list(type = "single tree", n_samples = nrow(par),
               threshold = c(mean = mean(th), median = median(th),
                             hpd_lo = hpd[1], hpd_hi = hpd[2],
@@ -91,9 +103,11 @@ summary.bgmycchains <- function(object, prob = 0.95, priors = NULL, ...) {
 
 #' @rdname bgmyc_summary
 #' @export
-summary.multibgmyc <- function(object, prob = 0.95, ...) {
+summary.multibgmyc <- function(object, prob = 0.95, priors = NULL, ...) {
   nt <- length(object)
   th_all <- unlist(lapply(object, function(r) r$par[, 3]))
+  py_all <- unlist(lapply(object, function(r) r$par[, 1]))
+  pc_all <- unlist(lapply(object, function(r) r$par[, 2]))
   per_tree <- data.frame(
     tree = seq_len(nt),
     n_samples = vapply(object, function(r) nrow(r$par), integer(1)),
@@ -108,11 +122,19 @@ summary.multibgmyc <- function(object, prob = 0.95, ...) {
   per_tree$ESS_th <- vapply(object, function(r) .ess_bulk(r$par[,3]), numeric(1))
   hpd <- hpd_discrete(th_all, prob)
   qs  <- unname(quantile(th_all, c(0.025, 0.975)))
+  pri <- if (!is.null(priors)) priors else object[[1]]$priors
+  prior <- if (!is.null(pri)) list(
+    py = .prior_check(py_all, pri[1], pri[2]),
+    pc = .prior_check(pc_all, pri[3], pri[4]),
+    th = .prior_check(th_all, pri[5], pri[6], hpd = hpd)) else NULL
   out <- list(type = paste0(nt, " trees (pooled marginal)"), n_samples = length(th_all),
               threshold = c(mean = mean(th_all), median = median(th_all),
                             hpd_lo = hpd[1], hpd_hi = hpd[2],
                             q025 = qs[1], q975 = qs[2]),
               per_tree = per_tree,
+              prior_check = prior,
+              prior_check_note = if (!is.null(prior))
+                "Pooled across trees: a mixture of conditional posteriors; prior bounds from the first tree." else NULL,
               note = "Rhat is NOT computed across trees (each tree defines a distinct conditional posterior).")
   class(out) <- "bgmycsummary"; out
 }
@@ -129,8 +151,23 @@ print.bgmycsummary <- function(x, ...) {
   if (!is.null(x$Rhat)) { cat("Split-Rhat:\n"); print(round(x$Rhat, 4)) }
   if (!is.null(x$ESS))  { cat("ESS:\n"); print(round(x$ESS, 1)) }
   if (!is.null(x$prior_check)) {
-    cat("Prior contraction (1 - post/prior 95% width):\n")
-    print(sapply(x$prior_check, function(z) z$contraction))
+    if (!is.null(x$prior_check[[1]]$post_width95)) {
+      cat("Prior vs posterior (95% widths; rel = post/mean; contraction = 1 - post/prior):\n")
+      pcb <- x$prior_check
+      tab <- data.frame(
+        parameter = names(pcb),
+        prior_w95 = vapply(pcb, function(z) z$prior_width95, numeric(1)),
+        post_w95  = vapply(pcb, function(z) z$post_width95, numeric(1)),
+        rel_w95   = vapply(pcb, function(z) z$rel_width95, numeric(1)),
+        contraction = vapply(pcb, function(z) z$contraction, numeric(1)),
+        edge_mass = vapply(pcb, function(z) z$edge_mass, numeric(1)),
+        row.names = NULL)
+      print(tab, row.names = FALSE, digits = 3)
+      if (!is.null(x$prior_check_note)) cat(x$prior_check_note, "\n")
+    } else {
+      cat("Prior contraction (1 - post/prior 95% width):\n")
+      print(sapply(x$prior_check, function(z) z$contraction))
+    }
   }
   if (!is.null(x$per_tree)) { cat("Per-tree diagnostics:\n"); print(x$per_tree, row.names = FALSE) }
   if (!is.null(x$note)) cat(x$note, "\n")

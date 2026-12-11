@@ -30,7 +30,7 @@ Pons et al. (2006) в оригинале не читан — используе�
 | Стволовые ветви = Юл-процесс | F&B: «simplest approximation … same probability distribution as the diversification branching process» | Юл-строка держит линию до её MRCA; синглтоны до present | верно |
 | Степени по видам, затем сумма | F&B (7): сумма по j | `mat^p` построчно, потом `colSums` | верно |
 | Пустые интервалы дают 0 при p=0 | математически необходимо | `mat_p[mat==0] <- 0` | верно |
-| Приоры: равномерные на p и на порог | R&C: U(0,2) на p, U(2,250) на порог | `dunif` py/pc/t | верно (дефолты уже: py2=1.5) |
+| Приоры: равномерные на p и на порог | R&C: U(0,2) на p, U(2,250) на порог | `dunif` py/pc/t | верно (дефолты пакета: `py2 = 2`; в конфигурации слепка 0.2 — `py2 = 1.5`) |
 
 Нулевые терминальные ветви: F&B — «the Moran estimator of λ cannot be properly
 evaluated due to zero total branch length within clusters». Обосновывает отказ
