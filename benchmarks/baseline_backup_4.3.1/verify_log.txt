@@ -1,0 +1,6 @@
+B1_east10:   TRUE
+B2_MCC_601:  TRUE
+B2_MCC_220:  TRUE
+B2_100_hap:  TRUE
+B2_100_full: TRUE
+B2_800_hap:  TRUE

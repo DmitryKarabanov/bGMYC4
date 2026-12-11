@@ -1,0 +1,69 @@
+$Version
+[1] "1.8.1"
+
+$Imports
+[1] "methods, abind, checkmate, rlang (>= 1.0.6), stats, tibble (>=\n3.1.0), vctrs (>= 0.5.0), tensorA, pillar, distributional,\nparallel, matrixStats"
+
+$<NA>
+NULL
+
+libs:  
+
+=== кандидаты-хелперы ===
+ [1] ".ess"                        ".ess_quantile"               ".rhat"                       ".rhat_nested"                ".split_chains"              
+ [6] "autocorrelation"             "autocovariance"              "backtransform_ranks"         "ess_based_thinning"          "ess_based_thinning_all_vars"
+[11] "ess_basic"                   "ess_basic.default"           "ess_basic.rvar"              "ess_bulk"                    "ess_bulk.default"           
+[16] "ess_bulk.rvar"               "ess_mean"                    "ess_mean.default"            "ess_mean.rvar"               "ess_median"                 
+[21] "ess_quantile"                "ess_quantile.default"        "ess_quantile.rvar"           "ess_sd"                      "ess_sd.default"             
+[26] "ess_sd.rvar"                 "ess_tail"                    "ess_tail.default"            "ess_tail.rvar"               "rhat"                       
+[31] "rhat.default"                "rhat.rvar"                   "rhat_basic"                  "rhat_basic.default"          "rhat_basic.rvar"            
+[36] "rhat_nested"                 "rhat_nested.default"         "rhat_nested.rvar"            "split_chains"                "split_chains.draws"         
+[41] "split_indices"               "split_variable_names"        "z_scale"                    
+
+=== generic ess_basic ===
+function (x, ...) 
+UseMethod("ess_basic")
+<bytecode: 0x000001f570d541f8>
+<environment: namespace:posterior>
+
+=== ess_basic.default ===
+function (x, split = TRUE, ...) 
+{
+    split <- as_one_logical(split)
+    if (split) {
+        x <- .split_chains(x)
+    }
+    .ess(x)
+}
+<bytecode: 0x000001f56dd78b40>
+<environment: namespace:posterior>
+
+=== generic ess_bulk ===
+function (x, ...) 
+UseMethod("ess_bulk")
+<bytecode: 0x000001f570d51240>
+<environment: namespace:posterior>
+
+=== ess_bulk.default ===
+function (x, ...) 
+{
+    .ess(z_scale(.split_chains(x)))
+}
+<bytecode: 0x000001f56cdb9cc0>
+<environment: namespace:posterior>
+
+=== generic ess_tail ===
+function (x, ...) 
+UseMethod("ess_tail")
+<bytecode: 0x000001f570d41d20>
+<environment: namespace:posterior>
+
+=== ess_tail.default ===
+function (x, ...) 
+{
+    q05_ess <- ess_quantile(x, 0.05)
+    q95_ess <- ess_quantile(x, 0.95)
+    min(q05_ess, q95_ess)
+}
+<bytecode: 0x000001f56cd29e50>
+<environment: namespace:posterior>

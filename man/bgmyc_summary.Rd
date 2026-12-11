@@ -12,7 +12,7 @@
 
 \method{summary}{bgmycchains}(object, prob = 0.95, priors = NULL, ...)
 
-\method{summary}{multibgmyc}(object, prob = 0.95, ...)
+\method{summary}{multibgmyc}(object, prob = 0.95, priors = NULL, ...)
 
 \method{print}{bgmycsummary}(x, ...)
 }
@@ -33,8 +33,12 @@ Object of class \code{"bgmycsummary"} (print method provided).
 }
 \description{
 Threshold mean/median, 95\% shortest credible interval and equal-tailed
-interval; parameter summaries; ESS (via \code{mcmcse}); prior-vs-posterior
+interval; parameter summaries; ESS (bulk, Geyer estimator); prior-vs-posterior
 contraction. For \code{"multibgmyc"}, thresholds are pooled across trees
 (marginal posterior); per-tree diagnostics are reported separately and
 Rhat is NOT computed across trees.
+}
+\note{
+ESS may exceed the number of retained samples under antithetic
+autocorrelation (the \code{posterior} convention); it is not capped at n.
 }

@@ -1,0 +1,32 @@
+Пакет 4.4.0 | Старт: 2026-12-11 14:11:43
+
+══ B2_MCC_220.rds (mcc) ══
+  summary без prior_check identical = TRUE (ожидаю TRUE)
+  legacy prior_check identical = TRUE (ожидаю TRUE)
+  contraction py/pc/th: 0.211 / 0.621 / 0.796
+  нетронутые поля identical = TRUE (ожидаю TRUE)
+  ПЕРЕЗАПИСАН (только summary): B2_MCC_220.rds
+
+══ B2_MCC_601.rds (mcc) ══
+  summary без prior_check identical = TRUE (ожидаю TRUE)
+  legacy prior_check identical = TRUE (ожидаю TRUE)
+  contraction py/pc/th: 0.085 / 0.927 / 0.961
+  нетронутые поля identical = TRUE (ожидаю TRUE)
+  ПЕРЕЗАПИСАН (только summary): B2_MCC_601.rds
+
+══ B2_100_full.rds (multi) ══
+  summary без prior_check identical = TRUE (ожидаю TRUE)
+  нетронутые поля identical = TRUE (ожидаю TRUE)
+  ПЕРЕЗАПИСАН (только summary): B2_100_full.rds
+
+══ B2_100_hap.rds (multi) ══
+  summary без prior_check identical = TRUE (ожидаю TRUE)
+  нетронутые поля identical = TRUE (ожидаю TRUE)
+  ПЕРЕЗАПИСАН (только summary): B2_100_hap.rds
+
+══ B2_800_hap.rds (multi) ══
+  summary без prior_check identical = TRUE (ожидаю TRUE)
+  нетронутые поля identical = TRUE (ожидаю TRUE)
+  ПЕРЕЗАПИСАН (только summary): B2_800_hap.rds
+
+ГОТОВО: 2026-12-11 14:11:46

@@ -144,7 +144,9 @@ for (i in seq_along(res$full$clusters)) v1[res$full$clusters[[i]]] <- i
 for (i in seq_along(cl_exp))            v2[cl_exp[[i]]]            <- i
 say("Покрыто особей: full ", sum(v1>0), ", collapsed ", sum(v2>0), " из ", length(labs))
 if (requireNamespace("aricode", quietly=TRUE)) {
-  say("ARI = ", round(aricode::ARI(v1,v2),4), "; VI = ", round(aricode::VI(v1,v2),4))
+  H <- aricode::entropy(v1,v2)
+  say("ARI = ", round(aricode::ARI(v1,v2),4),
+      "; VI = ", round(2*H$UV - H$U - H$V,4), " нат")
 } else if (requireNamespace("mclust", quietly=TRUE)) {
   say("ARI = ", round(mclust::adjustedRandIndex(v1,v2),4))
 } else say("Нужен aricode или mclust: install.packages('aricode')")

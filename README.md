@@ -17,7 +17,6 @@
 <!-- R-CMD-check -->
 [![R-CMD-check](https://github.com/DmitryKarabanov/bGMYC4/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/DmitryKarabanov/bGMYC4/actions/workflows/R-CMD-check.yaml)
 
-
 **Bayesian General Mixed Yule-Coalescent (GMYC) model for species delimitation in R ≥ 4.0**
 
 ---
@@ -66,7 +65,7 @@ into marginal posterior probabilities of species limits and pairwise conspecific
 | 🌲 Single & multi-tree analysis | Run GMYC on one tree, or pool over a posterior sample of trees |
 | ⚡ Parallel multi-tree runs | `bgmyc.multiphylo(..., cores = k)` uses a `parallel` cluster; `cores = 1` (default) runs sequentially |
 | 🎲 Reproducible RNG | `bgmyc.multiphylo(..., seed = 42)` assigns independent L'Ecuyer-CMRG substreams per tree |
-| 📊 Interactive diagnostics | Trace plots, acceptance rates, ESS (optional `mcmcse`), split-R̂ via `bgmyc.convergence()` |
+| 📊 Interactive diagnostics | Trace plots, acceptance rates, ESS (built-in), rank-normalized R̂ via `bgmyc.convergence()` |
 | 🌡️ Heatmap visualisation | Conspecificity matrices ordered by tree topology; static and interactive (`plotly`) |
 | 🧬 BEAST-friendly workflow | The helper script in `inst/scripts/` reads BEAST trees via `treeio`, prunes outgroups and checks ultrametricity |
 | 🐇 Pure-R post-processing | Threshold-aggregated, vectorised; no external `sort`/`uniq` dependencies |
@@ -100,7 +99,6 @@ install.packages("path/to/bGMYC4.tar.gz", repos = NULL, type = "source")
 - **R** ≥ 4.0.0 (as declared in `DESCRIPTION`; tested on R 4.5.x)
 - **Required (`Imports`):** `ape` (≥ 5.0), `parallel` (ships with R)
 - **Optional (`Suggests`):**
-  - `mcmcse` — effective sample size and convergence statistics
   - `plotly`, `base64enc`, `htmlwidgets` — interactive heatmaps and HTML export
   - `knitr`, `rmarkdown` — vignettes
   - `treeio`, `ggtree`, `dplyr` — BEAST annotation handling in the helper script
@@ -176,8 +174,7 @@ summary(res)
 | `burnin` | Burn-in | 10–30 % of `mcmc` | The original study discarded 1 000 of 10 000 |
 | `thinning` | Sampling interval | 10–100 | Reduces autocorrelation and RAM |
 | `py1`, `py2` | Yule rate-change prior | `0`, `0.5–1.5` | λ ∝ n^py; values above ~1.5 blur the Yule/coalescent boundary |
-| `pc1`, `pc2` | Coalescent rate-change prior | `0`, `1.0–2.0` | < 1 → decline, > 1 → growth |
-| `t1`, `t2` | Threshold prior (number of species) | `2`, `min(Nnode, …)` | `t2` above `Nnode = ntips − 1` is unreachable; the prior is truncated and a warning is issued |
+| `pc1`, `pc2` | Coalescent rate-change prior | `0`, `1.0–2.0` | `pc = 1`: constant Ne; `< 1` → growing populations (deficit of recent coalescences); `> 1` → declining populations or subdivision (excess) || `t1`, `t2` | Threshold prior (number of species) | `2`, `min(Nnode, …)` | `t2` above `Nnode = ntips − 1` is unreachable; the prior is truncated and a warning is issued |
 | `scale` | Proposal widths (py, pc, t) | `c(20, 10, 5)` | Tune via acceptance rates; aim for ~0.2–0.4 on long chains |
 | `ppcutoff` | Threshold for **lumping** tips into species in `bgmyc.point()` | `0.05` (value used in the original bGMYC documentation), `0.01` | Single linkage; see "Choosing ppcutoff" below. Do **not** round the matrix before calling `bgmyc.point()` |
 
@@ -228,7 +225,7 @@ retained samples, which is why long chains and large tree sets remain fast.
 ## Convergence diagnostics
 
 - **Acceptance rates** are reported per chain (target ≈ 0.2–0.4 for long chains).
-- **ESS** via `mcmcse` when installed (target > 200).
+- **ESS** via a built-in base-R Geyer estimator (matches `posterior`; target > 400).
 - **Split-R̂**: run several independent chains with `bgmyc.chains()` and summarise them with
   `bgmyc.convergence()` (target R̂ < 1.05).
 

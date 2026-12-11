@@ -1,0 +1,77 @@
+Фаза 2. Старт: 2026-12-11 10:43:23
+Проверка воркера: OK
+
+══ B2_100_hap: усыновление staging ══
+  ESS в staging = пересчёт из par; медианы совпали с якорем 2.1g
+── B2_100_hap (staging) ──
+  par              identical = TRUE
+  threshold_table  identical = TRUE
+  probmat          identical = TRUE
+  specprobs        identical = TRUE
+  rates            identical = TRUE
+  meta (кроме версии) identical = TRUE; версия 4.3.1 -> 4.4.0
+  summary: изменён только ESS
+  ESS медианы: 709.4 / 452.2 / 424.1 -> 622.2 / 494.1 / 492.2
+  ПЕРЕЗАПИСАН: B2_100_hap.rds (5.7 МБ)
+
+══ B2_MCC_220 ══
+  усыновление 0.7b: pooled identical = TRUE
+  усыновление 0.7b: probmat identical = TRUE
+── B2_MCC_220 ──
+  par              identical = TRUE
+  threshold_table  identical = TRUE
+  probmat          identical = TRUE
+  specprobs        identical = TRUE
+  rates            identical = TRUE
+  meta (кроме версии) identical = TRUE; версия 4.3.1 -> 4.4.0
+  summary: изменён только ESS
+  ESS: 1861.8 / 1505.7 / 1647.7 / 3600 -> 2043.3 / 1572.4 / 1678.5 / 3287.4
+  conv R̂: 1.0003/0.9994/0.9995/1.0003 -> 1.0002/1.0001/1.0004/1.0014
+  conv ESS: 2294/1389/1495/3600 -> bulk 2061/1583/1693/3312
+  ПЕРЕЗАПИСАН: B2_MCC_220.rds (0.3 МБ)
+
+══ B2_MCC_601 ══
+  усыновление 0.7b: pooled identical = TRUE
+  усыновление 0.7b: probmat identical = TRUE
+── B2_MCC_601 ──
+  par              identical = TRUE
+  threshold_table  identical = TRUE
+  probmat          identical = TRUE
+  specprobs        identical = TRUE
+  rates            identical = TRUE
+  meta (кроме версии) identical = TRUE; версия 4.3.1 -> 4.4.0
+  summary: изменён только ESS
+  ESS: 3403.9 / 3600 / 3600 / 3347.8 -> 3300.9 / 3605.6 / 3245.8 / 3136.9
+  conv R̂: 0.9993/0.9998/1/1 -> 0.9995/1.0001/1.0001/1.0013
+  conv ESS: 3475/3583/3600/3522 -> bulk 3310/3637/3281/3205
+  ПЕРЕЗАПИСАН: B2_MCC_601.rds (0.3 МБ)
+
+══ B2_100_full ══
+── B2_100_full ──
+  par              identical = TRUE
+  threshold_table  identical = TRUE
+  probmat          identical = TRUE
+  specprobs        identical = TRUE
+  rates            identical = TRUE
+  meta (кроме версии) identical = TRUE; версия 4.3.1 -> 4.4.0
+  summary: изменён только ESS
+  ESS медианы: 900 / 673.9 / 799.8 -> 823.9 / 664.5 / 657.8
+  ПЕРЕЗАПИСАН: B2_100_full.rds (5.7 МБ)
+
+══ B2_800_hap ══
+── B2_800_hap ──
+  par              identical = TRUE
+  threshold_table  identical = TRUE
+  probmat          identical = TRUE
+  specprobs        identical = TRUE
+  rates            identical = TRUE
+  meta (кроме версии) identical = TRUE; версия 4.3.1 -> 4.4.0
+  summary: изменён только ESS
+  ESS медианы: 703.4 / 448.9 / 446.4 -> 616.1 / 497.1 / 510
+  ПЕРЕЗАПИСАН: B2_800_hap.rds (45.3 МБ)
+
+══ Паспорт и renv.lock ══
+Паспорт обновлён
+renv.lock: ОШИБКА — aborting snapshot due to pre-flight validation failure
+- packages installed from an unknown source: bGMYC4
+ФАЗА 2 ЗАВЕРШЕНА: 2026-12-11 12:28:44

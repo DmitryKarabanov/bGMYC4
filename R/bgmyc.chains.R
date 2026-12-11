@@ -95,69 +95,103 @@ bgmyc.chains <- function(phylo, mcmc, burnin, thinning,
             class = "bgmycchains")
 }
 
-# split-Rhat: n x m matrix (retained samples x chains)
-#' @noRd
-.split_rhat <- function(x) {
-  n <- nrow(x); m <- ncol(x)
-  if (n < 4L || m < 2L) return(NA_real_)
-  half <- floor(n / 2)
-  sp <- matrix(NA_real_, half, 2L * m)
-  for (j in seq_len(m)) {
-    sp[, 2L*j - 1L] <- x[1:half, j]
-    sp[, 2L*j]      <- x[(n - half + 1L):n, j]
-  }
-  nn <- half; mm <- 2L * m
-  cm <- colMeans(sp)
-  B  <- nn * sum((cm - mean(cm))^2) / (mm - 1L)
-  W  <- mean(apply(sp, 2L, var))
-  if (!is.finite(W) || W <= 0) return(NA_real_)
-  sqrt(((nn - 1L)/nn * W + B/nn) / W)
-}
-
-#' Convergence diagnostics for replicate chains of one tree
+#' Convergence diagnostics for replicate chains of one tree (2.1d v2)
 #'
-#' Split-Rhat (target < 1.05) and per-chain ESS (target > 200; requires
-#' `mcmcse`). Rhat is computed ONLY across chains of the same tree, never
-#' across trees.
+#' Rank-normalized split-Rhat (own base-R, matches \pkg{posterior}) and the
+#' Geyer ESS triple (basic/bulk/tail), computed on label-invariant quantities:
+#' `py`, `pc`, `threshold`, `logpost`, and optionally cluster size / singleton /
+#' pairwise conspecificity for `focal_tips` and `pairs`. Rhat is computed ONLY
+#' across chains of the SAME tree, never across trees. Gates (declared up
+#' front): Rhat < `rhat_limit`, ESS_bulk >= `ess_limit`, ESS_tail >= `ess_limit`;
+#' ESS_tail is reported but not gated for the discrete `threshold`.
 #' @param chains A `"bgmycchains"` object from [bgmyc.chains()].
-#' @return List: `summary` (data frame with Rhat, ESS, acceptance, flags),
-#'   `per_chain_accept`, `per_chain_ess`, `rhat`, `ess_total`.
+#' @param focal_tips,pairs Optional tip labels / tip-label pairs forwarded to
+#'   the label-invariant quantity extractor.
+#' @param rhat_limit,ess_limit Gate thresholds.
+#' @return List with `summary` (data frame), per-chain acceptance and bulk-ESS,
+#'   and named vectors `rhat`, `rhat_basic`, `ess_bulk`, `ess_tail`, `ess_basic`.
 #' @export
-bgmyc.convergence <- function(chains) {
-  if (!inherits(chains, "bgmycchains")) stop("Expected an object from bgmyc.chains().")
-  runs <- chains$chains; m <- length(runs)
+bgmyc.convergence <- function(chains, focal_tips = NULL, pairs = NULL,
+                              rhat_limit = 1.01, ess_limit = 400) {
+  if (!inherits(chains, "bgmycchains"))
+    stop("Expected an object from bgmyc.chains().")
+  runs <- chains$chains
+  m <- length(runs)
   n <- min(vapply(runs, function(r) nrow(r$par), integer(1)))
-  mats <- lapply(runs, function(r) r$par[seq_len(n), , drop = FALSE])
-  pnames <- c("py", "pc", "th", "logpost")
-
-  rhat <- vapply(1:4, function(k) {
-    X <- do.call(cbind, lapply(mats, function(z) z[, k]))
-    .split_rhat(X)
-  }, numeric(1))
-  names(rhat) <- pnames
-
-  ess <- matrix(NA_real_, m, 4L,
-                dimnames = list(paste0("chain", seq_len(m)), pnames))
-  if (requireNamespace("mcmcse", quietly = TRUE)) {
-    for (j in seq_len(m)) ess[j, ] <- apply(mats[[j]], 2L, mcmcse::ess)
-  } else message("Install 'mcmcse' for ESS: install.packages('mcmcse')")
-
+  
+  # Per-chain quantity matrices: par columns first ...
+  qmats <- lapply(runs, function(r) {
+    par <- r$par[seq_len(n), , drop = FALSE]
+    M <- par[, c(1, 2, 3, 4), drop = FALSE]
+    colnames(M) <- c("py", "pc", "threshold", "logpost")
+    M
+  })
+  # ... then label-invariant partition quantities, if requested.
+  if (!is.null(focal_tips) || !is.null(pairs)) {
+    cq <- .chain_quantities(chains, focal_tips = focal_tips, pairs = pairs)
+    for (k in seq_len(m)) {
+      extra_cols <- setdiff(colnames(cq[[k]]), c("threshold", "logpost"))
+      qmats[[k]] <- cbind(qmats[[k]], cq[[k]][, extra_cols, drop = FALSE])
+    }
+  }
+  qnames <- colnames(qmats[[1]]); nq <- length(qnames)
+  
+  rhat <- rhat_basic <- ess_basic <- ess_bulk <- ess_tail <- numeric(nq)
+  names(rhat) <- names(rhat_basic) <- qnames
+  names(ess_basic) <- names(ess_bulk) <- names(ess_tail) <- qnames
+  for (qi in seq_len(nq)) {
+    X <- do.call(cbind, lapply(qmats, function(M) M[, qi]))  # iterations x chains
+    rhat[qi]       <- .rhat(X)
+    rhat_basic[qi] <- .rhat_basic(X)
+    ess_basic[qi]  <- .ess_basic(X)
+    ess_bulk[qi]   <- .ess_bulk(X)
+    ess_tail[qi]   <- .ess_tail(X)
+  }
+  
+  # Per-chain bulk ESS (reference; the gate uses the pooled value above).
+  ess_bulk_per_chain <- matrix(NA_real_, m, nq,
+                               dimnames = list(paste0("chain", seq_len(m)), qnames))
+  for (k in seq_len(m))
+    for (qi in seq_len(nq))
+      ess_bulk_per_chain[k, qi] <- .ess_bulk(qmats[[k]][, qi])
+  ess_bulk_min_chain <- apply(ess_bulk_per_chain, 2, min)
+  
+  # Acceptance rates (py, pc, threshold only).
   acc <- do.call(rbind, lapply(runs, function(r) as.numeric(r$accept)))
-  colnames(acc) <- c("py", "pc", "th")
-  ess_total <- colSums(ess); ess_min <- apply(ess, 2L, min)
-
+  colnames(acc) <- c("py", "pc", "threshold")
+  accept_mean <- setNames(rep(NA_real_, nq), qnames)
+  for (pn in intersect(colnames(acc), qnames)) accept_mean[pn] <- mean(acc[, pn])
+  
+  # Flags against the declared gates.
+  flag <- character(nq)
+  for (qi in seq_len(nq)) {
+    qn <- qnames[qi]; msgs <- character(0)
+    if (is.na(rhat[qi])) msgs <- c(msgs, "Rhat NA (degenerate chain?)")
+    else if (rhat[qi] > rhat_limit)
+      msgs <- c(msgs, sprintf("Rhat %.3f > %.2f", rhat[qi], rhat_limit))
+    if (is.na(ess_bulk[qi])) msgs <- c(msgs, "ESS_bulk NA")
+    else if (ess_bulk[qi] < ess_limit)
+      msgs <- c(msgs, sprintf("ESS_bulk %.0f < %d", ess_bulk[qi], ess_limit))
+    if (qn != "threshold") {   # tail gate not applied to the discrete threshold
+      if (!is.na(ess_tail[qi]) && ess_tail[qi] < ess_limit)
+        msgs <- c(msgs, sprintf("ESS_tail %.0f < %d", ess_tail[qi], ess_limit))
+    }
+    flag[qi] <- if (length(msgs)) paste(msgs, collapse = "; ") else "OK"
+  }
+  
   summary <- data.frame(
-    parameter     = pnames,
-    Rhat          = round(rhat, 4),
-    ESS_total     = round(ess_total, 1),
-    ESS_min_chain = round(ess_min, 1),
-    accept_mean   = c(round(colMeans(acc), 3), NA),
-    flag = ifelse(!is.na(rhat) & rhat > 1.05, "Rhat>1.05: run longer / tune scale",
-           ifelse(!is.na(ess_total) & ess_total < 200, "ESS<200: run longer", "OK")),
-    stringsAsFactors = FALSE
+    parameter = qnames,
+    Rhat = round(rhat, 4), Rhat_basic = round(rhat_basic, 4),
+    ESS_bulk = round(ess_bulk, 1), ESS_tail = round(ess_tail, 1),
+    ESS_basic = round(ess_basic, 1),
+    ESS_bulk_min_chain = round(ess_bulk_min_chain, 1),
+    accept_mean = round(accept_mean, 3),
+    flag = flag, stringsAsFactors = FALSE, row.names = NULL
   )
-  list(summary = summary, per_chain_accept = acc, per_chain_ess = ess,
-       rhat = rhat, ess_total = ess_total)
+  list(summary = summary, per_chain_accept = acc,
+       per_chain_ess_bulk = ess_bulk_per_chain,
+       rhat = rhat, rhat_basic = rhat_basic,
+       ess_bulk = ess_bulk, ess_tail = ess_tail, ess_basic = ess_basic)
 }
 
 #' Pool replicate chains of one tree into a single sample

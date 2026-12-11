@@ -1,0 +1,9 @@
+── S=20: n_full TRUE; n_hap TRUE; n_coll TRUE; ultra_f TRUE; ultra_h TRUE; bin_f TRUE; bin_h TRUE; zero_f TRUE; dp_f TRUE; dp_h TRUE; topo TRUE; labels TRUE; truth TRUE
+   max|Δ|=0; max отн.=0; min терминальная full=1.95e-11; eps=3.74e-08
+   гаплотипов 220; дубликатов 381; макс копий 44; синглтон-гаплотипов 135
+── S=40: n_full TRUE; n_hap TRUE; n_coll TRUE; ultra_f TRUE; ultra_h TRUE; bin_f TRUE; bin_h TRUE; zero_f TRUE; dp_f TRUE; dp_h TRUE; topo TRUE; labels TRUE; truth TRUE
+   max|Δ|=0; max отн.=0; min терминальная full=3.81e-11; eps=4.68e-07
+   гаплотипов 220; дубликатов 381; макс копий 44; синглтон-гаплотипов 124
+── S=60: n_full TRUE; n_hap TRUE; n_coll TRUE; ultra_f TRUE; ultra_h TRUE; bin_f TRUE; bin_h TRUE; zero_f TRUE; dp_f TRUE; dp_h TRUE; topo TRUE; labels TRUE; truth TRUE
+   max|Δ|=3.39e-21; max отн.=1.37e-16; min терминальная full=8.25e-10; eps=3.24e-06
+   гаплотипов 220; дубликатов 381; макс копий 34; синглтон-гаплотипов 118

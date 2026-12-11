@@ -45,9 +45,12 @@ U(0, 1.2). This is the most influential of the three priors.}
 
 \item{pc1, pc2}{Bounds of the uniform prior on the coalescent rate change
 parameter \code{pc}; the within-species rate is proportional to \code{(n(n-1))^pc}.
-In principle \code{pc < 1} mimics population decline and \code{pc > 1} growth, but
-because identical haplotypes must be excluded, a strict demographic
-interpretation is not possible.}
+\code{pc = 1} is the standard neutral coalescent with constant population size.
+\code{pc < 1} means a deficit of recent coalescent events (populations growing,
+or a selective sweep); \code{pc > 1} means an excess of recent coalescent events
+(populations declining, geographic subdivision, or balancing selection)
+(Fujisawa & Barraclough 2013). Because identical haplotypes must be excluded
+before analysis, a strict demographic interpretation is not possible.}
 
 \item{t1, t2}{Lower and upper bounds of the threshold prior. \code{t2 = NULL}
 (the default) means the full range \verb{[max(2, t1), Nnode]}; the effective

@@ -1,0 +1,16 @@
+Пакет 4.4.0; ветка fast-lik; коммит 9b7e9c4
+── B1_east10: 10 деревьев, 215 типсов
+B0 B1_east10: labels TRUE; ultrametric TRUE; binary TRUE; no_zero_tips TRUE; outgroup_removed TRUE
+B1 B1_east10: par_1_3 TRUE; threshold_table TRUE; probmat TRUE; specprobs TRUE; summary TRUE; rates TRUE
+   макс|Δ logpost| = 2.27e-13 (допуск 1e-8)
+B2 B1_east10: симметрия 0; max|diag-1| 0 (в слепке 0, допуск 1e-12)
+   Σ вероятностей кластеров 22.81522222 vs среднее число видов 22.81522222; зазор 0
+   время: сэмплер 52.4 -> 8.4 с (x6.21); всего 56.2 -> 12.2 с (x4.62); постобработка 3.7 с
+── B2_100_hap: 100 деревьев, 220 типсов
+B0 B2_100_hap: labels TRUE; ultrametric TRUE; binary TRUE; no_zero_tips TRUE; outgroup_removed TRUE
+B1 B2_100_hap: par_1_3 TRUE; threshold_table TRUE; probmat TRUE; specprobs TRUE; summary TRUE; rates TRUE
+   макс|Δ logpost| = 5.68e-14 (допуск 1e-8)
+B2 B2_100_hap: симметрия 0; max|diag-1| 1.11e-16 (в слепке 1.11e-16, допуск 1e-12)
+   Σ вероятностей кластеров 37.31643333 vs среднее число видов 37.31643333; зазор 0
+   время: сэмплер 472.5 -> 56.3 с (x8.39); всего 521.3 -> 102.5 с (x5.09); постобработка 46.1 с
+Отчёт: C:/GEN/bGMYC4/benchmarks/bosmina/report_B.md
