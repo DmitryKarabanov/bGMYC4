@@ -15,6 +15,10 @@
   (e.g. the point estimate). Cluster ids are canonical integers numbered by first
   appearance; labels are quoted; the file is written in UTF-8. SPART export is
   deferred on demand.
+- Convergence diagnostics now use built-in base-R implementations:
+  rank-normalized split-Rhat (bulk/tail, matching `posterior`) and the
+  Geyer ESS family (basic/bulk/tail). `summary()` and `bgmyc.convergence()`
+  no longer require `mcmcse`; the package has been removed from Suggests.
 
 ## Defaults are unchanged
 

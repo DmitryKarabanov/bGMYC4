@@ -1,0 +1,2 @@
+Пакет: 4.4.0 | R: R version 4.5.1 (2025-06-13 ucrt) | RNGkind: Mersenne-Twister/Inversion/Rejection
+Старт: 2026-12-11 07:14:24

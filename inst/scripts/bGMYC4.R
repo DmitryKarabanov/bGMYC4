@@ -3,7 +3,6 @@
 #(параметры -> тест -> мульти/сингл -> визуализация с posterior-colored деревом)
 #═══════════════════════════════════════════════════════════════
 
-library(mcmcse)
 library(plotly)
 library(base64enc)
 library(htmlwidgets)
@@ -201,20 +200,15 @@ repeat {
   ar <- res_single$accept
   cat(sprintf("\n📊 Acceptance rates: py=%.3f | pc=%.3f | th=%.3f\n", ar[1], ar[2], ar[3]))
   
-  if (requireNamespace("mcmcse", quietly = TRUE)) {
-    ess_vals <- sapply(1:4, function(col) round(mcmcse::ess(res_single$par[, col])))
-    cat(sprintf("🔢 ESS: py=%d | pc=%d | th=%d | logL=%d [Оптимум: >200]\n",
-                ess_vals[1], ess_vals[2], ess_vals[3], ess_vals[4]))
-  } else {
-    cat("⚠️  ESS: пакет 'mcmcse' не установлен. Выполните install.packages('mcmcse')\n")
-    ess_vals <- NULL
-  }
+  ess_vals <- round(summary(res_single)$ESS)
+  cat(sprintf("🔢 ESS (bulk): py=%d | pc=%d | th=%d | logL=%d [Оптимум: >400]\n",
+              ess_vals[1], ess_vals[2], ess_vals[3], ess_vals[4]))
   
   recs <- character(0)
   param_names <- c("py", "pc", "th")
   
-  if (!is.null(ess_vals) && any(ess_vals < 200)) {
-    recs <- c(recs, "• ↑ mcmc или ↓ thinning (ESS < 200: цепь требует больше независимых шагов)")
+  if (!is.null(ess_vals) && any(ess_vals < 400)) {
+    recs <- c(recs, "• ↑ mcmc или ↓ thinning (ESS < 400: цепь требует больше независимых шагов)")
   }
   
   if (length(recs) > 0) {
@@ -283,43 +277,37 @@ chain_runs <- bgmyc.chains(
 
 conv <- bgmyc.convergence(chain_runs)
 
+conv <- bgmyc.convergence(chain_runs)
 cat("\n=== Краткая сводка bgmyc.convergence() ===\n")
 print(conv$summary)
-
 cat("\n=== R̂ по параметрам ===\n")
 print(round(conv$rhat, 3))
-
 cat("\n=== ESS по параметрам ===\n")
-print(round(conv$ess_total, 0))
-
+print(round(conv$ess_bulk, 0))
 cat("\n=== Acceptance rates по цепям ===\n")
 print(round(conv$per_chain_accept, 3))
-
-# Проверка целей
-rhat_ok <- all(conv$rhat <= 1.05, na.rm = TRUE)
-ess_ok  <- all(conv$ess_total >= 200, na.rm = TRUE)
-
+# Проверка целей (новые ворота 2.1)
+rhat_ok <- all(conv$rhat <= 1.01, na.rm = TRUE)
+ess_ok  <- all(conv$ess_bulk >= 400, na.rm = TRUE)
 cat("\n=== Итог диагностики ===\n")
 if (rhat_ok) {
-  cat("✅ Split-R̂: все значения <= 1.05.\n")
+  cat("✅ R̂: все значения <= 1.01.\n")
 } else {
-  bad_rhat <- names(conv$rhat)[conv$rhat > 1.05]
-  cat(sprintf("⚠️  Split-R̂ > 1.05 у параметров: %s\n",
+  bad_rhat <- names(conv$rhat)[conv$rhat > 1.01]
+  cat(sprintf("⚠️  R̂ > 1.01 у параметров: %s\n",
               paste(bad_rhat, collapse = ", ")))
   cat("   Увеличьте mcmc/burnin или подстройте scale.\n")
 }
-
 if (ess_ok) {
-  cat("✅ ESS: все значения >= 200.\n")
+  cat("✅ ESS_bulk: все значения >= 400.\n")
 } else {
-  bad_ess <- names(conv$ess_total)[conv$ess_total < 200]
-  cat(sprintf("⚠️  ESS < 200 у параметров: %s\n",
+  bad_ess <- names(conv$ess_bulk)[conv$ess_bulk < 400]
+  cat(sprintf("⚠️  ESS_bulk < 400 у параметров: %s\n",
               paste(bad_ess, collapse = ", ")))
   cat("   Увеличьте mcmc или уменьшите thinning.\n")
 }
-
-cat("\nℹ️  Число цепей смотрите не по length(chain_runs), а по nrow(conv$per_chain_ess).\n")
-cat(sprintf("   Цепей фактически: %d\n", nrow(conv$per_chain_ess)))
+cat("\nℹ️  Число цепей смотрите не по length(chain_runs), а по nrow(conv$per_chain_ess_bulk).\n")
+cat(sprintf("   Цепей фактически: %d\n", nrow(conv$per_chain_ess_bulk)))
 
 # 8. ПОДГОТОВКА ФИНАЛЬНЫХ РЕЗУЛЬТАТОВ
 if (analysis_mode == 1) {
@@ -349,28 +337,24 @@ if (analysis_mode == 1) {
       paste(sprintf("%s=%.3f", colnames(acc), apply(acc, 2, median)), collapse = " | "),
       "\n", sep = "")
   
-  if (requireNamespace("mcmcse", quietly = TRUE)) {
-    ess_th <- vapply(final_res, function(r) {
-      e <- tryCatch(as.numeric(mcmcse::ess(r$par[, 3])), error = function(e) NA_real_)
-      if (length(e) != 1L || !is.finite(e)) NA_real_ else e
-    }, numeric(1))
-    if (any(is.finite(ess_th))) {
-      cat(sprintf("   ESS(threshold): min=%d | median=%d | max=%d  [цель: >200]\n",
-                  round(min(ess_th, na.rm = TRUE)),
-                  round(median(ess_th, na.rm = TRUE)),
-                  round(max(ess_th, na.rm = TRUE))))
-      bad <- which(is.finite(ess_th) & ess_th < 200)
-      if (length(bad)) {
-        cat(sprintf("   ⚠️  ESS < 200 у %d дерев(ьев): %s — увеличьте mcmc или уменьшите thinning.\n",
-                    length(bad), paste(head(bad, 10), collapse = ", ")))
-      } else {
-        cat("   ✅ ESS достаточен у всех деревьев.\n")
-      }
+  ess_th <- vapply(final_res, function(r) {
+    e <- tryCatch(as.numeric(summary(r)$ESS[3]), error = function(e) NA_real_)
+    if (length(e) != 1L || !is.finite(e)) NA_real_ else e
+  }, numeric(1))
+  if (any(is.finite(ess_th))) {
+    cat(sprintf("   ESS(threshold, bulk): min=%d | median=%d | max=%d [цель: >400]\n",
+                round(min(ess_th, na.rm = TRUE)),
+                round(median(ess_th, na.rm = TRUE)),
+                round(max(ess_th, na.rm = TRUE))))
+    bad <- which(is.finite(ess_th) & ess_th < 400)
+    if (length(bad)) {
+      cat(sprintf("   ⚠️  ESS < 400 у %d дерев(ьев): %s — увеличьте mcmc или уменьшите thinning.\n",
+                  length(bad), paste(head(bad, 10), collapse = ", ")))
     } else {
-      cat("   ⚠️  ESS рассчитать не удалось (цепи слишком короткие).\n")
+      cat("   ✅ ESS достаточен у всех деревьев.\n")
     }
   } else {
-    cat("   ⚠️  ESS: пакет 'mcmcse' не установлен — install.packages('mcmcse')\n")
+    cat("   ⚠️  ESS рассчитать не удалось (цепи слишком короткие).\n")
   }
   
 }

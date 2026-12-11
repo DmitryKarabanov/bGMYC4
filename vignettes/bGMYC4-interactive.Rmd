@@ -40,7 +40,6 @@ library(ggtree)
 library(dplyr)
 library(plotly)
 library(htmlwidgets)
-library(mcmcse)
 
 # EN: Safe numeric scalar input / Безопасный ввод скалярных значений
 input_scalar <- function(label, default_val) {
@@ -143,13 +142,9 @@ repeat {
   )
   
   # EN: Convergence checks / Проверка сходимости
-  ar <- res_single$accept
-  cat(sprintf("Acceptance rates: py=%.3f | pc=%.3f | th=%.3f\n", ar[1], ar[2], ar[3]))
-  if (requireNamespace("mcmcse", quietly = TRUE)) {
-    ess_vals <- sapply(1:4, function(col) round(mcmcse::ess(res_single$par[, col])))
-    cat(sprintf("ESS: py=%d | pc=%d | th=%d | logL=%d [Target > 200]\n", 
-                ess_vals[1], ess_vals[2], ess_vals[3], ess_vals[4]))
-  }
+   ess_vals <- round(summary(res_single)$ESS)
+   cat(sprintf("ESS (bulk): py=%d | pc=%d | th=%d | logL=%d [Target > 400]\n", 
+               ess_vals[1], ess_vals[2], ess_vals[3], ess_vals[4]))
   
   plot(res_single)
   
@@ -197,17 +192,15 @@ if (analysis_mode == 2) {
       paste(sprintf("%s=%.3f", colnames(acc), apply(acc, 2, median)), collapse = " | "),
       "\n", sep = "")
 
-  if (requireNamespace("mcmcse", quietly = TRUE)) {
-    ess_th <- vapply(final_res, function(r) {
-      e <- tryCatch(as.numeric(mcmcse::ess(r$par[, 3])), error = function(e) NA_real_)
-      if (length(e) != 1L || !is.finite(e)) NA_real_ else e
-    }, numeric(1))
-    if (any(is.finite(ess_th)))
-      cat(sprintf("ESS(threshold): min=%d | median=%d | max=%d [target > 200]\n",
-                  round(min(ess_th, na.rm = TRUE)),
-                  round(median(ess_th, na.rm = TRUE)),
-                  round(max(ess_th, na.rm = TRUE))))
-  }
+   ess_th <- vapply(final_res, function(r) {
+     e <- tryCatch(as.numeric(summary(r)$ESS[3]), error = function(e) NA_real_)
+     if (length(e) != 1L || !is.finite(e)) NA_real_ else e
+   }, numeric(1))
+   if (any(is.finite(ess_th)))
+     cat(sprintf("ESS(threshold, bulk): min=%d | median=%d | max=%d [target > 400]\n",
+                 round(min(ess_th, na.rm = TRUE)),
+                 round(median(ess_th, na.rm = TRUE)),
+                 round(max(ess_th, na.rm = TRUE))))
   cat("Note: for a genuine R-hat, run several independent chains on ONE tree\n",
       "      with bgmyc.chains() and summarise with bgmyc.convergence().\n", sep = "")
   

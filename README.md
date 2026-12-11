@@ -65,7 +65,7 @@ into marginal posterior probabilities of species limits and pairwise conspecific
 | 🌲 Single & multi-tree analysis | Run GMYC on one tree, or pool over a posterior sample of trees |
 | ⚡ Parallel multi-tree runs | `bgmyc.multiphylo(..., cores = k)` uses a `parallel` cluster; `cores = 1` (default) runs sequentially |
 | 🎲 Reproducible RNG | `bgmyc.multiphylo(..., seed = 42)` assigns independent L'Ecuyer-CMRG substreams per tree |
-| 📊 Interactive diagnostics | Trace plots, acceptance rates, ESS (optional `mcmcse`), split-R̂ via `bgmyc.convergence()` |
+| 📊 Interactive diagnostics | Trace plots, acceptance rates, ESS (built-in), rank-normalized R̂ via `bgmyc.convergence()` |
 | 🌡️ Heatmap visualisation | Conspecificity matrices ordered by tree topology; static and interactive (`plotly`) |
 | 🧬 BEAST-friendly workflow | The helper script in `inst/scripts/` reads BEAST trees via `treeio`, prunes outgroups and checks ultrametricity |
 | 🐇 Pure-R post-processing | Threshold-aggregated, vectorised; no external `sort`/`uniq` dependencies |
@@ -99,7 +99,6 @@ install.packages("path/to/bGMYC4.tar.gz", repos = NULL, type = "source")
 - **R** ≥ 4.0.0 (as declared in `DESCRIPTION`; tested on R 4.5.x)
 - **Required (`Imports`):** `ape` (≥ 5.0), `parallel` (ships with R)
 - **Optional (`Suggests`):**
-  - `mcmcse` — effective sample size and convergence statistics
   - `plotly`, `base64enc`, `htmlwidgets` — interactive heatmaps and HTML export
   - `knitr`, `rmarkdown` — vignettes
   - `treeio`, `ggtree`, `dplyr` — BEAST annotation handling in the helper script
@@ -226,7 +225,7 @@ retained samples, which is why long chains and large tree sets remain fast.
 ## Convergence diagnostics
 
 - **Acceptance rates** are reported per chain (target ≈ 0.2–0.4 for long chains).
-- **ESS** via `mcmcse` when installed (target > 200).
+- **ESS** via a built-in base-R Geyer estimator (matches `posterior`; target > 400).
 - **Split-R̂**: run several independent chains with `bgmyc.chains()` and summarise them with
   `bgmyc.convergence()` (target R̂ < 1.05).
 

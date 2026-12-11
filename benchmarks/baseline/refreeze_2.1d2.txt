@@ -1,0 +1,30 @@
+Пакет: 4.4.0 | R: R version 4.5.1 (2025-06-13 ucrt) | RNGkind: Mersenne-Twister/Inversion/Rejection
+Старт: 2026-12-11 07:14:24
+Бэкап создан: C:/GEN/bGMYC4/benchmarks/baseline_backup_4.3.1
+Старый слепок: 4.3.1, 10 деревьев
+
+── Научные поля (обязаны совпасть побитово) ──
+  par              identical = TRUE
+  threshold_table  identical = TRUE
+  probmat          identical = TRUE
+  specprobs        identical = TRUE
+  rates            identical = TRUE
+
+── meta ──
+  meta$config           identical = TRUE
+  meta$mode             identical = TRUE
+  meta$args             identical = TRUE
+  meta$scale            identical = TRUE
+  meta$n_trees          identical = TRUE
+  meta$idx100           identical = TRUE
+  meta$tip_labels       identical = TRUE
+  meta$package_version: 4.3.1 -> 4.4.0
+
+── summary ──
+  identical(old, new) = FALSE (ожидаю FALSE)
+  summary без ESS-колонок identical = TRUE (ожидаю TRUE)
+  ESS медианы (старый, mcmcse): 900 / 900 / 872.6
+  ESS медианы (новый, Geyer):   845.7 / 703.2 / 776.7
+
+Сохранено: C:/GEN/bGMYC4/benchmarks/baseline/B1_east10.rds (0.58 МБ)
+ГОТОВО: 2026-12-11 07:15:41

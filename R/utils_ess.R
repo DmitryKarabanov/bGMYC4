@@ -3,10 +3,14 @@
 # against it in tests/testthat/test-ess.R (Suggests). Base R only: stats::fft,
 # stats::nextn. No compiled code, no additional Imports.
 
-.ess_constant <- function(x) {
-  v <- x[!is.na(x)]
-  if (length(v) == 0L) return(TRUE)
-  all(v == v[1L])
+# Faithful port of posterior:::should_return_NA (+ is_constant): any NA/Inf ->
+# TRUE; constant up to RELATIVE tolerance .Machine$double.eps -> TRUE. Replaces
+# the former exact-equality .ess_constant (which dropped NAs and used ==).
+.should_return_NA <- function(x, tol = .Machine$double.eps) {
+  if (anyNA(x) || any(is.infinite(x))) return(TRUE)
+  r <- range(x)
+  spread <- r[2L] - r[1L]
+  r[1L] == r[2L] || (is.finite(spread) && spread <= tol * max(abs(r)))
 }
 
 .ess_acov <- function(x) {
@@ -40,7 +44,7 @@
 .ess_core <- function(x) {
   x <- as.matrix(x)
   nchains <- NCOL(x); niterations <- NROW(x)
-  if (niterations < 3L || .ess_constant(x)) return(NA_real_)
+  if (niterations < 3L || .should_return_NA(x)) return(NA_real_)
   acov <- as.matrix(apply(x, 2L, .ess_acov))
   acov_means <- rowMeans(acov)
   mean_var <- acov_means[1L] * niterations / (niterations - 1)
@@ -86,7 +90,7 @@
 }
 
 .ess_quantile_core <- function(x, prob) {
-  if (.ess_constant(x)) return(NA_real_)
+  if (.should_return_NA(x)) return(NA_real_)
   x <- as.matrix(x)
   if (prob == 1) { len <- length(x); prob <- (len - 0.5) / len }
   q <- stats::quantile(x, prob, names = FALSE)

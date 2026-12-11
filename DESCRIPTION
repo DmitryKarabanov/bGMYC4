@@ -29,7 +29,6 @@ Imports:
     ape (>= 5.0),
     parallel
 Suggests:
-    mcmcse,
     plotly,
     base64enc,
     testthat (>= 3.0.0),

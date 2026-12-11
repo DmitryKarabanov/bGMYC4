@@ -1,4 +1,4 @@
-## ══ Страж умолчания: 4.4.0 с настройками по умолчанию == слепок 4.3.1 ══
+## ══ Страж умолчания: 4.4.0 с настройками по умолчанию == слепок 4.4.0 ══
 REPO <- "C:/GEN/bGMYC4"; BD <- file.path(REPO, "benchmarks", "baseline")
 suppressPackageStartupMessages(library(bGMYC4))
 cat("Версия пакета:", as.character(packageVersion("bGMYC4")), "\n")
