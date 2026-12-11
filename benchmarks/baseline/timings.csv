@@ -215,3 +215,8 @@
 "B2_800_hap","full","summary",0.85999999998603,16,"619bcbd","2026-12-02 09:52:21","verify"
 "B2_800_hap","full","checkrates",502.830000000075,16,"619bcbd","2026-12-02 09:52:21","verify"
 "B2_800_hap","full","wall_total",4764.04999999993,16,"619bcbd","2026-12-02 09:52:21","verify"
+"B2_100_hap","full","refreeze_wall",0.222661972045898,16,"daeaeef","2026-12-11 10:43:24","refreeze_440"
+"B2_MCC_220","full","refreeze_wall",55.0146260261536,4,"daeaeef","2026-12-11 10:44:19","refreeze_440"
+"B2_MCC_601","full","refreeze_wall",152.18665099144,4,"daeaeef","2026-12-11 10:46:52","refreeze_440"
+"B2_100_full","full","refreeze_wall",2190.18076705933,16,"daeaeef","2026-12-11 11:23:22","refreeze_440"
+"B2_800_hap","full","refreeze_wall",3902.53708291054,16,"daeaeef","2026-12-11 12:28:26","refreeze_440"

@@ -17,6 +17,7 @@ Delimitation_*.csv
 benchmarks/bosmina/*.rds
 benchmarks/bosmina/haplotypes.csv
 benchmarks/bosmina/label_map.csv
+benchmarks/baseline_backup_4.3.1/
 # Documentation build
 doc/
 Meta/

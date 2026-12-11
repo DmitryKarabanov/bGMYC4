@@ -127,7 +127,9 @@ make_lock <- function() {
   tmp <- tempfile("renvlock_"); dir.create(tmp)
   on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
   renv::snapshot(project = tmp, library = .libPaths(),
-                 packages = c("bGMYC4", "ape", "aricode"),
+# bGMYC4 исключён: ставится из локальных исходников, renv не знает источника;
+# его состояние фиксируется версией и коммитом в паспорте.
+packages = c("ape", "aricode", "posterior", "renv"),
                  lockfile = file.path(tmp, "renv.lock"), prompt = FALSE)
   if (!file.exists(file.path(tmp, "renv.lock")))
     stop("renv.lock не создан во временной папке")
@@ -163,7 +165,7 @@ write_passport <- function() {
          "sampler_est = mcmc_total − prep_dry (оценка); wall_total = mcmc_total + постобработка.",
          "Слепки не содержат дат и хешей коммита — они живут здесь и в timings.csv.",
          "", "## Контрольные суммы входов", paste0(unname(tools::md5sum(mf)), "  ", mf),
-         "", "## Публикация",
+         "", "## Публикация (renv.lock фиксирует сторонние зависимости (ape, aricode, posterior, renv); bGMYC4 ставится из локальных исходников — его состояние задано версией и коммитом выше.)",
          "Публичны: make_baseline.R, README.md, renv.lock, timings.csv, B1_east10.rds, логи.",
          "Слепки B2 (деревья и метки неопубликованного набора) — строго локально (.gitignore).",
          "", "## sessionInfo()", si)

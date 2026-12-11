@@ -19,6 +19,9 @@
   rank-normalized split-Rhat (bulk/tail, matching `posterior`) and the
   Geyer ESS family (basic/bulk/tail). `summary()` and `bgmyc.convergence()`
   no longer require `mcmcse`; the package has been removed from Suggests.
+- ESS now follows the Geyer initial-sequence estimator as implemented in
+  `posterior`. Under antithetic autocorrelation the estimate can exceed the
+  number of retained samples; earlier versions capped ESS at n.
 
 ## Defaults are unchanged
 

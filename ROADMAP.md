@@ -1,4 +1,4 @@
-# ROADMAP bGMYC4 — редакция v2.3 (08.12.2026)
+# ROADMAP bGMYC4 — реdata:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAAbElEQVR4Xs2RQQrAMAgEfZgf7W9LAguybljJpR3wEse5JOL3ZObDb4x1loDhHbBOFU6i2Ddnw2KNiXcdAXygJlwE8OFVBHDgKrLgSInN4WMe9iXiqIVsTMjH7z/GhNTEibOxQswcYIWYOR/zAjBJfiXh3jZ6AAAAAElFTkSuQmCCдакция v2.3 (08.12.2026)
 
 Пакет **bGMYC4** (GitHub: DmitryKarabanov/bGMYC4), байесовская делимитация видов
 по Reid & Carstens (2012). Разработка: `C:/GEN/bGMYC4`, Windows + RStudio + git.
@@ -559,3 +559,4 @@ Software design, Research impact statement, AI usage disclosure.
     «100≈800» усилено до медианы и шара (36; 0.6795 vs 0.6861; point@0.05 19 vs 18 — оговорка). Детерминизм seed42 под 4.4.0: научные поля побитово; 
     threshold_table FALSE — баг сравнения (table(A$th) vs table(th), имя измерения в dimnames), доказан без MCMC, исправлен; ESS 709.4/452.2/424.1 → 622.2/494.1/492.2. 
     Staging B2_100_hap для фазы 2 готов. Отчёт bosmina/protocolB3_poolseed.md. |
+    

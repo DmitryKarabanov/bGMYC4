@@ -78,6 +78,8 @@ summary.singlebgmyc <- function(object, prob = 0.95, priors = NULL, ...) {
 
 #' @rdname bgmyc_summary
 #' @export
+#' @note ESS may exceed the number of retained samples under antithetic
+#'   autocorrelation (the `posterior` convention); it is not capped at n.
 summary.bgmycchains <- function(object, prob = 0.95, priors = NULL, ...) {
   pooled <- bgmyc.pool(object)
   s <- summary(pooled, prob = prob, priors = priors)

@@ -38,3 +38,7 @@ contraction. For \code{"multibgmyc"}, thresholds are pooled across trees
 (marginal posterior); per-tree diagnostics are reported separately and
 Rhat is NOT computed across trees.
 }
+\note{
+ESS may exceed the number of retained samples under antithetic
+autocorrelation (the \code{posterior} convention); it is not capped at n.
+}
