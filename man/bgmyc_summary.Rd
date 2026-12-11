@@ -12,7 +12,7 @@
 
 \method{summary}{bgmycchains}(object, prob = 0.95, priors = NULL, ...)
 
-\method{summary}{multibgmyc}(object, prob = 0.95, ...)
+\method{summary}{multibgmyc}(object, prob = 0.95, priors = NULL, ...)
 
 \method{print}{bgmycsummary}(x, ...)
 }

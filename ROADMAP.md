@@ -395,7 +395,8 @@ Software design, Research impact statement, AI usage disclosure.
     names(dimnames()) и в identical(). Третий случай класса за 0.3/2.1g.
 
 ## Известные дефекты наших приборов
-- `prior_check` несравним между наборами с разными приорами → 2.2.
+- - ~~prior_check несравним между наборами с разными приорами~~ — ПОЧИНЕН в 2.2a
+  (абсолютная post_width95 + относительная rel_width95; legacy contraction сохранён).
 - `plot.interactive.probmat()` строит подсказку на каждую ячейку: при 601 типсе это
   361 201 строка (~34 МБ текста) → перейти на шаблон подсказки.
 - `checkrates()` заново готовит данные и крутит цикл по каждой выборке, без защиты `0^0`.
@@ -559,4 +560,11 @@ Software design, Research impact statement, AI usage disclosure.
     «100≈800» усилено до медианы и шара (36; 0.6795 vs 0.6861; point@0.05 19 vs 18 — оговорка). Детерминизм seed42 под 4.4.0: научные поля побитово; 
     threshold_table FALSE — баг сравнения (table(A$th) vs table(th), имя измерения в dimnames), доказан без MCMC, исправлен; ESS 709.4/452.2/424.1 → 622.2/494.1/492.2. 
     Staging B2_100_hap для фазы 2 готов. Отчёт bosmina/protocolB3_poolseed.md. |
-    
+| 11.12.2026 | **2.2a: prior_check починен + перезаморозка summary.** `.prior_check`
+    возвращает абсолютную (post_width95) и относительную (rel_width95=qw/mean) ширины,
+    prior_lo/hi/width95, целочисленную HPD-ширину порога; страж pw=0; legacy
+    contraction/edge_mass/informative побитово. summary.multibgmyc — пуловой prior_check
+    (пометка «смесь по деревьям»). Тесты 1232 PASS (+18). Перезаморозка ТОЛЬКО summary:
+    B1 (научные поля ×5 identical, meta identical) и 5 B2 без повторного MCMC
+    (реконструкция par+accept+priors, strip-проверки); MCC legacy prior_check identical,
+    contraction py 0.211/0.085 = findings §7. 2.2b: описка аудита py2 (дефолт 2, не 1.5). |
