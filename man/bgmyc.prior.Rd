@@ -16,8 +16,8 @@ from root to tips, blurring the Yule/coalescent transition; \code{py2 <= 1.5}
 (about 7-fold) is more realistic, and Reid & Carstens (2012) also used
 U(0, 1.2). This is the most influential of the three priors. Values above 2
 admit a degenerate 'every tip separate' mode (benchmarks 2.2); the point
-estimate can also shift within \link{1.2, 2} on empirical data, so report prior
-sensitivity alongside the point estimate.}
+estimate can also shift as \code{py2} varies from 1.2 to 2 on empirical data, so
+report prior sensitivity alongside the point estimate.}
 
 \item{pc1, pc2}{Bounds of the uniform prior on the coalescent rate change
 parameter \code{pc}; the within-species rate is proportional to \code{(n(n-1))^pc}.
