@@ -20,6 +20,8 @@ benchmarks/bosmina/label_map.csv
 benchmarks/baseline_backup_4.3.1/
 benchmarks/sim/m22d/
 benchmarks/sim/m22e/
+!benchmarks/bosmina/s22e_tier2_pool.csv
+!benchmarks/bosmina/s22e_tier2_pool_py3.csv
 # Documentation build
 doc/
 Meta/
