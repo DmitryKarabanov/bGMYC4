@@ -2,8 +2,10 @@
 #'
 #' Reports effective sample sizes (Geyer estimator) separately for tree
 #' statistics, for the number of lineages at given time thresholds, and for
-#' targeted pairwise conspecificity indicators; checks haplotype integrity and
-#' warns about a degenerate VI-median. No MCMC is run.
+#' targeted pairwise conspecificity indicators; checks haplotype integrity,
+#' flags negative internal branches (an MCC/TreeAnnotator annotation artefact
+#' invisible to is.ultrametric()), and warns about a degenerate VI-median.
+#' No MCMC is run.
 #'
 #' @param trees List of \code{phylo} objects (or \code{multiPhylo}) with identical
 #'   tip label sets; order may differ. The first tree is the reference for pairs.
@@ -25,12 +27,21 @@ bgmyc.treesample <- function(trees, haplotypes = NULL, median = NULL,
                              n_pairs = 200L, seed = 42L,
                              vi_threshold = 0.1, lnp = NULL) {
   if (inherits(trees, "phylo")) trees <- list(trees)
-  if (inherits(trees, "multiPhylo")) trees <- unclass(trees)
+  ## ape multiPhylo may keep tip labels once in attr(,"TipLabel") and leave
+  ## each tree's tip.label NULL. unclass() does not restore them; downstream
+  ## ape C code can then abort the R session when n = 0. Extract via [[,
+  ## which restores the labels, and guard against empty tip labels.
+  if (inherits(trees, "multiPhylo"))
+    trees <- lapply(seq_along(trees), function(i) trees[[i]])
   if (!is.list(trees) || length(trees) < 2L)
     stop("'trees' must contain at least two phylo objects")
   if (!all(vapply(trees, function(z) inherits(z, "phylo"), logical(1))))
     stop("all elements of 'trees' must be of class 'phylo'")
+  if (any(vapply(trees, function(z) is.null(z$tip.label) ||
+                 length(z$tip.label) == 0L, logical(1))))
+    stop("every tree must carry tip labels (compressed multiPhylo not restored?)")
   labs <- trees[[1L]]$tip.label; n <- length(labs); nt <- length(trees)
+  
   if (anyDuplicated(labs)) stop("duplicate tip labels in the reference tree")
   if (!all(vapply(trees, function(z) setequal(z$tip.label, labs), logical(1))))
     stop("tip label sets differ across trees")
@@ -56,6 +67,75 @@ bgmyc.treesample <- function(trees, haplotypes = NULL, median = NULL,
                       ess_tail = E[, "tail"],
                       constant = as.logical(apply(S, 2L, function(z) length(unique(z)) == 1L)),
                       row.names = NULL, stringsAsFactors = FALSE)
+  
+  ## 1.6: negative internal branches / non-monotone branching times.
+  ## TreeAnnotator MCC trees annotate node heights independently, so a child may
+  ## sit above its parent and the connecting branch becomes negative. Tip depths
+  ## telescope to the root height, hence is.ultrametric() cannot detect this.
+  eq <- t(vapply(trees, function(t) {
+    nn <- length(t$tip.label); N <- nn + t$Nnode
+    t <- ape::reorder.phylo(t, "cladewise")
+    el <- t$edge.length
+    neg <- which(el < 0 & t$edge[, 2L] > nn)
+    d <- ape::node.depth.edgelength(t)
+    H <- max(d[seq_len(nn)])
+    ht <- H - d                       
+    pa <- integer(N); pa[t$edge[, 2L]] <- t$edge[, 1L]
+    inv <- 0L
+    for (v in (nn + 1L):N) {
+      p <- pa[v]
+      if (p > nn && ht[p] < ht[v]) inv <- inv + 1L
+    }
+    c(n_negative = length(neg),
+      min_negative = if (length(neg)) min(el[neg]) else NA_real_,
+      n_inversions = inv)
+  }, numeric(3)))
+  
+  edge_sum <- data.frame(tree = seq_len(nt),
+                         n_negative = as.integer(eq[, "n_negative"]),
+                         min_negative = eq[, "min_negative"],
+                         n_inversions = as.integer(eq[, "n_inversions"]),
+                         row.names = NULL, stringsAsFactors = FALSE)
+  aff <- which(edge_sum$n_negative > 0L)
+  edge_detail <- NULL
+  edge_nested <- list(tree = NA_integer_, n_thresholds = 0L,
+                      t_min = NA_integer_, t_max = NA_integer_)
+  if (length(aff)) {
+    q <- aff[1L]; tq <- trees[[q]]
+    idx <- which(tq$edge.length < 0 & tq$edge[, 2L] > n)
+    dq <- ape::node.depth.edgelength(tq); Hq <- max(dq[seq_len(n)])
+    edge_detail <- data.frame(tree = q, parent = tq$edge[idx, 1L],
+                              child = tq$edge[idx, 2L], length = tq$edge.length[idx],
+                              height_parent = Hq - dq[tq$edge[idx, 1L]],
+                              height_child = Hq - dq[tq$edge[idx, 2L]],
+                              row.names = NULL, stringsAsFactors = FALSE)
+    dp <- tryCatch(bgmyc.dataprep(tq), error = function(e) NULL)
+    if (!is.null(dp)) {
+      Nq <- n + tq$Nnode
+      paq <- integer(Nq); paq[tq$edge[, 2L]] <- tq$edge[, 1L]
+      tsq <- if (tq$Nnode >= 2L) seq.int(2L, tq$Nnode) else integer(0)
+      isn <- vapply(tsq, function(k) {
+        nodes <- n + dp$mrca.nodes[[k]]
+        if (length(nodes) < 2L) return(FALSE)
+        mark <- logical(Nq); mark[nodes] <- TRUE
+        any(vapply(nodes, function(v) {
+          a <- paq[v]
+          while (a > 0L) { if (mark[a]) return(TRUE); a <- paq[a] }
+          FALSE
+        }, logical(1)))
+      }, logical(1))
+      edge_nested <- list(tree = q, n_thresholds = sum(isn),
+                          t_min = if (any(isn)) min(tsq[isn]) else NA_integer_,
+                          t_max = if (any(isn)) max(tsq[isn]) else NA_integer_)
+    }
+    warns <- c(warns, sprintf(
+      "negative internal branches: %d of %d trees (max %d in one tree, min length %.4g); %d trees with non-monotone branching times -- likely MCC/TreeAnnotator annotation artefact, invisible to is.ultrametric(). Nested MRCA on tree %d: %d thresholds (t %s..%s).",
+      length(aff), nt, max(edge_sum$n_negative),
+      min(edge_sum$min_negative, na.rm = TRUE),
+      sum(edge_sum$n_inversions > 0L, na.rm = TRUE),
+      edge_nested$tree, edge_nested$n_thresholds, edge_nested$t_min, edge_nested$t_max))
+  }
+  edge_diag <- list(summary = edge_sum, detail = edge_detail, nested = edge_nested)
   
   ## cutting a tree at time th (recon.R 0.6d/0.6e)
   prep <- lapply(trees, function(t) {
@@ -189,7 +269,7 @@ bgmyc.treesample <- function(trees, haplotypes = NULL, median = NULL,
       "degenerate VI-median: %d clusters at the lower prior bound with expected VI %.4f nat (> %.3f) -- likely conflicting trees",
       nc, ev, vi_threshold))
   }
-  out <- list(n_trees = nt, n_tips = n, stats = stats, thresholds = thr_tab,
+  out <- list(n_trees = nt, n_tips = n, stats = stats, thresholds = thr_tab, edges = edge_diag, 
               pairs = pairs, haplotypes = hap_tab, lnp = lnp_tab,
               warnings = warns, seed = seed, n_pairs = n_pairs)
   class(out) <- "bgmyctreesample"
@@ -226,6 +306,19 @@ print.bgmyctreesample <- function(x, ...) {
     }
   }
   if (!is.null(x$lnp)) cat("  lnP (report only): ESS bulk", round(x$lnp[["bulk"]], 1), "\n")
+  if (!is.null(x$edges)) {
+    e <- x$edges
+    cat("  internal edge quality\n")
+    cat(sprintf("    trees with negative internal branches: %d of %d; non-monotone branching times: %d\n",
+                sum(e$summary$n_negative > 0L), x$n_trees,
+                sum(e$summary$n_inversions > 0L, na.rm = TRUE)))
+    if (any(e$summary$n_negative > 0L)) {
+      cat(sprintf("    max negative in one tree: %d; min length %.4g\n",
+                  max(e$summary$n_negative), min(e$summary$min_negative, na.rm = TRUE)))
+      cat(sprintf("    nested-MRCA thresholds on tree %s: %d (t %s..%s)\n",
+                  e$nested$tree, e$nested$n_thresholds, e$nested$t_min, e$nested$t_max))
+    }
+  }
   if (length(x$warnings)) { cat("  warnings:\n")
     for (w in x$warnings) cat("    - ", w, "\n", sep = "") }
   invisible(x)

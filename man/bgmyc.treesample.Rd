@@ -44,6 +44,8 @@ Object of class \code{"bgmyctreesample"}.
 \description{
 Reports effective sample sizes (Geyer estimator) separately for tree
 statistics, for the number of lineages at given time thresholds, and for
-targeted pairwise conspecificity indicators; checks haplotype integrity and
-warns about a degenerate VI-median. No MCMC is run.
+targeted pairwise conspecificity indicators; checks haplotype integrity,
+flags negative internal branches (an MCC/TreeAnnotator annotation artefact
+invisible to is.ultrametric()), and warns about a degenerate VI-median.
+No MCMC is run.
 }
