@@ -18,6 +18,8 @@ benchmarks/bosmina/*.rds
 benchmarks/bosmina/haplotypes.csv
 benchmarks/bosmina/label_map.csv
 benchmarks/baseline_backup_4.3.1/
+benchmarks/sim/m22d/
+benchmarks/sim/m22e/
 # Documentation build
 doc/
 Meta/
@@ -54,6 +56,10 @@ benchmarks/bosmina/local_*
 .Rproj.user
 # local_* скрыт всегда, даже там, где есть исключения для csv
 local_*
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
 .Rproj.user
 .Rproj.user
 .Rproj.user
