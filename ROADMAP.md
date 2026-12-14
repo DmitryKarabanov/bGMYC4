@@ -1,4 +1,4 @@
-# ROADMAP bGMYC4 — реdata:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAAAbElEQVR4Xs2RQQrAMAgEfZgf7W9LAguybljJpR3wEse5JOL3ZObDb4x1loDhHbBOFU6i2Ddnw2KNiXcdAXygJlwE8OFVBHDgKrLgSInN4WMe9iXiqIVsTMjH7z/GhNTEibOxQswcYIWYOR/zAjBJfiXh3jZ6AAAAAElFTkSuQmCCдакция v2.3 (08.12.2026)
+# ROADMAP bGMYC4 — редакция v2.3 (08.12.2026)
 
 Пакет **bGMYC4** (GitHub: DmitryKarabanov/bGMYC4), байесовская делимитация видов
 по Reid & Carstens (2012). Разработка: `C:/GEN/bGMYC4`, Windows + RStudio + git.
@@ -327,6 +327,17 @@ east10[1:3] — n_tips 215; MCC-601 — 16 / −0.294808 / 16 / 268 / t 126..443
 **Обязательно на Bosmina:** сжатие py = 0.085 — параметр почти целиком задан приором.
 **Починить `prior_check`:** сжатие несравнимо между наборами с разными приорами;
 сообщать абсолютную и относительную ширину, а не только сжатие.
+## Открытые хвосты (на 14.12.2026)
+- Провенанс оракула: tune_s1a.csv даёт oracle_F1 0.9725/0.9985/0.9281 и thr_oracle
+  20/23/49 при истине 20/40/60, а simulate.R печатает «ОРАКУЛЬНАЯ F1»
+  0.9998/0.9135/0.9831. Похоже на два разных определения оракула; развести по
+  исходнику simulate.R. На выводы 2.2 не влияет (все сравнения внутри фикстуры),
+  но нужно до статьи.
+- bgmyc.ball: решить, добавлять ли поле модальной массы медианы в возврат
+  (сейчас сообщаем только в отчётах). Ловушка: r95=0 читается как вырожденный
+  апостериор, хотя это может быть просто плотный пул.
+- Практики 3.0: CONTRIBUTING.md, CITATION.cff, запись Reid & Carstens в inst/CITATION,
+  ссылка в README bGMYC.R -> bGMYC4.R.
 
 ## 2.3. Проверка адекватности
 Симулятор из 0.5. Статистики из P2C2M.GMYC. Среднее значение уровня значимости для
@@ -348,7 +359,7 @@ east10[1:3] — n_tips 215; MCC-601 — 16 / −0.294808 / 16 / 268 / t 126..443
 # Этап 3
 
 ## 3.0. Открытые практики (гейт JOSS, фоном)
-Файл лицензии в корне (сейчас GitHub лицензию не распознаёт), `CONTRIBUTING.md`,
+Файл лицензии в корне — добавлен 14.12.2026 (49e1234, GNU GPL); остаются `CONTRIBUTING.md`,
 открытые заявки по пунктам плана, `CITATION.cff` + запись Reid & Carstens в `inst/CITATION`,
 значки, регулярный ритм коммитов.
 
@@ -424,7 +435,6 @@ Software design, Research impact statement, AI usage disclosure.
   `parLapplyLB` — численно невидимо (зерно привязано к индексу дерева).
 - README ссылается на `inst/scripts/bGMYC.R`, файл называется `bGMYC4.R`.
 - `inst/CITATION` содержит только запись пакета, хотя NEWS обещает и Reid & Carstens.
-- В корне нет файла лицензии.
 - collapse.R (0.7c) вызывал aricode::VI() — экспортируемой VI() в aricode нет; ветка тогда
   не исполнялась (step07c.txt: «Нужен aricode или mclust»). Исправлено 08.12 на entropy():
   VI = 2*H$UV − H$U − H$V, наты; перезапуск воспроизвёл findings §5.
