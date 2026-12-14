@@ -55,8 +55,13 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
       start[3] < t1  || start[3] > t2)
     stop("start values must lie inside the priors.")
   if (py2 > 2)
-    warning("'py2' > 2: Reid & Carstens (2012) consider such Yule rate-change values unrealistic; ",
-            "they recommend U(0, 1.2) (about 2-fold speciation rate increase) for empirical data.")
+    if (py2 > 2)
+      warning("'py2' > 2: Reid & Carstens (2012) consider such Yule rate-change values unrealistic; ",
+              "they recommend U(0, 1.2) (about 2-fold speciation rate increase) for empirical data. ",
+              "With py2 = 3 the Yule term n^py can mimic the coalescent burst near the tips, ",
+              "admitting a degenerate 'every tip is a separate species' mode that longer chains ",
+              "do not resolve (benchmarks/sim/s22_prior_sensitivity_report.md). ",
+              "Use py2 <= 2 for single-tree delimitation.")
   if (pc2 > 2)
     warning("'pc2' > 2: coalescent rate-change values above 2 are not meaningfully interpretable demographically.")
   if (t1 < 2)

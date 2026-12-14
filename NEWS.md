@@ -101,3 +101,4 @@
 - BEAST2-ready workflow with Nexus annotation handling.
 - `summary()` now reports the absolute (`post_width95`) and relative (`rel_width95`) width of the 95% posterior interval, alongside the existing `contraction` metric. Since contraction depends on the width of the prior, it cannot be compared across different datasets; an integer-based HPD width (`post_hpd_width`) has been added. Existing fields remain unchanged.
 - `summary.multibgmyc()` now includes a pooled `prior_check`, annotated as a mixture across trees.
+- The `py2 > 2` warning now states the measured mechanism: the Yule term `n^py` can mimic the coalescent burst near the tips, admitting a degenerate mode that longer chains do not resolve. It recommends `py2 <= 2` for single-tree delimitation.

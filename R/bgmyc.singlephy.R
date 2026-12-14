@@ -16,7 +16,10 @@
 #'   (Pons et al. 2006). With 50 species, `py = 2` allows a 50-fold rate increase
 #'   from root to tips, blurring the Yule/coalescent transition; `py2 <= 1.5`
 #'   (about 7-fold) is more realistic, and Reid & Carstens (2012) also used
-#'   U(0, 1.2). This is the most influential of the three priors.
+#'   U(0, 1.2). This is the most influential of the three priors. Values above 2
+#'   admit a degenerate 'every tip separate' mode (benchmarks 2.2); the point
+#'   estimate can also shift within [1.2, 2] on empirical data, so report prior
+#'   sensitivity alongside the point estimate.
 #' @param pc1,pc2 Bounds of the uniform prior on the coalescent rate change
 #'   parameter `pc`; the within-species rate is proportional to `(n(n-1))^pc`.
 #'   `pc = 1` is the standard neutral coalescent with constant population size.
