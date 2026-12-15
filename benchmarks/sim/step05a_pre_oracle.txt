@@ -1,0 +1,13 @@
+── S=20: n_tips TRUE; ultrametric TRUE; binary TRUE; no_zero_tips TRUE; labels TRUE; dataprep TRUE
+   видов 20; синглтонов 5; макс обилие 146; мин терминальная ветвь 3.38e-06
+   макс крона 0.31236; самое молодое видообразование 0.16599; видов с перекрытием 6; ОРАКУЛЬНАЯ F1 = 0.9998
+── S=40: n_tips TRUE; ultrametric TRUE; binary TRUE; no_zero_tips TRUE; labels TRUE; dataprep TRUE
+   видов 40; синглтонов 10; макс обилие 118; мин терминальная ветвь 1.4e-07
+   макс крона 0.52222; самое молодое видообразование 0.02136; видов с перекрытием 22; ОРАКУЛЬНАЯ F1 = 0.9135
+── S=60: n_tips TRUE; ultrametric TRUE; binary TRUE; no_zero_tips TRUE; labels TRUE; dataprep TRUE
+   видов 60; синглтонов 15; макс обилие 98; мин терминальная ветвь 1.34e-06
+   макс крона 0.22414; самое молодое видообразование 0.01581; видов с перекрытием 40; ОРАКУЛЬНАЯ F1 = 0.9831
+  S species_true singletons max_abund max_crown min_spec_time n_overlap min_term oracle_F1 all_checks
+ 20           20          5       146    0.3124       0.16599         6 3.38e-06    0.9998       TRUE
+ 40           40         10       118    0.5222       0.02136        22 1.40e-07    0.9135       TRUE
+ 60           60         15        98    0.2241       0.01581        40 1.34e-06    0.9831       TRUE

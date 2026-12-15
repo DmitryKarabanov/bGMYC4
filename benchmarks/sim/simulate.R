@@ -14,12 +14,21 @@ pair_f1 <- function(a, b) {
   if (pr + rc == 0) 0 else 2 * pr * rc / (pr + rc)
 }
 oracle_f1 <- function(tr, truth) {
-  h <- stats::as.hclust(tr); hs <- sort(unique(h$height))
+  h <- stats::as.hclust(tr)
+  hs <- sort(unique(h$height))
   cand <- hs[-length(hs)] + diff(hs) / 2
   tv <- truth[tr$tip.label]
-  best <- 0
-  for (cut in cand) best <- max(best, pair_f1(tv, stats::cutree(h, h = cut)))
-  best
+  best_f1 <- 0; best_cut <- NA_real_; best_k <- NA_integer_; n_tied <- 0L
+  for (cut in cand) {
+    cl <- stats::cutree(h, h = cut)
+    f1 <- pair_f1(tv, cl)
+    if (is.na(f1)) next                      # страж; на этих фикстурах недостижим
+    if (f1 > best_f1) {                      # строгое >: плато не перебиваем
+      best_f1 <- f1; best_cut <- cut
+      best_k <- length(unique(cl)); n_tied <- 1L
+    } else if (f1 == best_f1) n_tied <- n_tied + 1L
+  }
+  list(F1 = best_f1, cut = best_cut, k = best_k, n_tied = n_tied)
 }
 sim_s1a <- function(S, N = 601L, seed = NULL, crown = c(0.1, 0.3),
                     sing_frac = 0.25, sigma = 1.2,
@@ -83,12 +92,18 @@ for (S in c(20L, 40L, 60L)) {
           no_zero_tips = !any(tr$edge.length[tr$edge[, 2] <= ape::Ntip(tr)] == 0),
           labels = setequal(names(s$truth), tr$tip.label),
           dataprep = !inherits(try(bGMYC4::bgmyc.dataprep(tr), silent = TRUE), "try-error"))
-  of <- oracle_f1(tr, s$truth)
+  of_res <- oracle_f1(tr, s$truth)
+  of <- of_res$F1
+  thr_oracle <- of_res$cut
+  k_oracle <- of_res$k
+  n_tied_oracle <- of_res$n_tied
   k <- k + 1
   rows[[k]] <- data.frame(S = S, species_true = length(unique(tv)),
                           singletons = s$diag$n_singletons, max_abund = s$diag$max_abund,
                           max_crown = s$diag$max_crown, min_spec_time = s$diag$min_spec_time,
-                          n_overlap = s$diag$n_overlap, min_term = s$diag$min_term, oracle_F1 = of,
+                          n_overlap = s$diag$n_overlap, min_term = s$diag$min_term,
+                          oracle_F1 = of, thr_oracle = thr_oracle,
+                          k_oracle = k_oracle, n_tied_oracle = n_tied_oracle,
                           all_checks = all(ok))
   say("── S=", S, ": ", paste(names(ok), ok, collapse = "; "))
   say("   видов ", length(unique(tv)), "; синглтонов ", s$diag$n_singletons,
@@ -96,7 +111,8 @@ for (S in c(20L, 40L, 60L)) {
       format(s$diag$min_term, digits = 3))
   say("   макс крона ", round(s$diag$max_crown, 5), "; самое молодое видообразование ",
       round(s$diag$min_spec_time, 5), "; видов с перекрытием ", s$diag$n_overlap,
-      "; ОРАКУЛЬНАЯ F1 = ", round(of, 4))
+      "; ОРАКУЛЬНАЯ F1 = ", round(of, 4), " (thr = ", round(thr_oracle, 5),
+      ", k = ", k_oracle, ", плато = ", n_tied_oracle, ")")
 }
 res <- do.call(rbind, rows)
 write.csv(res, file.path(SD, "sim_check.csv"), row.names = FALSE)

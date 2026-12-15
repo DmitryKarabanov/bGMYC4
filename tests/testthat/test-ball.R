@@ -61,3 +61,18 @@ test_that("интеграция с реальной цепью и пулом", {
   expect_true(b$n_inside >= 1L && b$n_inside <= p$n_unique)
   expect_true(b$nclust_range[1] >= 2L)
 })
+
+test_that("median_mass — вес медианы, а не масса шара", {
+  set.seed(36)
+  P <- t(replicate(7L, sample.int(4L, 25L, replace = TRUE)))
+  p <- mkp2(P, runif(7L) + 0.1); m <- bgmyc.median(p); b <- bgmyc.ball(p, m)
+  expect_equal(b$median_mass, p$weights[m$row])
+  expect_true(b$median_mass <= b$mass + 1e-12)
+  expect_true(b$median_mass > 0 && b$median_mass <= 1)
+})
+
+test_that("нулевой радиус при массе медианы 1 — не вырождение", {
+  p <- mkp2(matrix(c(1L, 1L, 2L, 2L), nrow = 1L), 1); b <- bgmyc.ball(p)
+  expect_equal(b$radius, 0)
+  expect_equal(b$median_mass, 1)
+})

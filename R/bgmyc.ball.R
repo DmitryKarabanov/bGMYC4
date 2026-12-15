@@ -20,6 +20,7 @@
 #'   \item{median_row}{Row index of the median partition.}
 #'   \item{n_unique}{Number of unique partitions.}
 #'   \item{median_exact}{Whether the median was computed exactly (not top-K).}
+#'   \item{median_mass}{Posterior weight of the median partition.}
 #' @details The ball is a set of partitions, not a set of pairwise probabilities:
 #'   no cutoff on the conspecificity matrix can produce it. Coverage of the true
 #'   partition is a diagnostic, not a tuning target.
@@ -53,7 +54,7 @@ bgmyc.ball <- function(p, m = NULL, level = 0.95) {
               n_inside = sum(inside), inside = inside,
               nclust_range = range(kk), nclust_mean = sum(kk * wi),
               median_row = m$row, n_unique = length(vi),
-              median_exact = m$exact)
+              median_exact = m$exact, median_mass = w[m$row])
   class(out) <- "bgmycball"
   out
 }
@@ -69,6 +70,7 @@ print.bgmycball <- function(x, ...) {
   cat("  nominal level:     ", format(x$level), "\n", sep = "")
   cat("  radius (raw VI):   ", format(x$radius, digits = 4), " nats\n", sep = "")
   cat("  mass covered:      ", format(x$mass, digits = 4), "\n", sep = "")
+  cat("  median mass:       ", format(x$median_mass, digits = 4), "\n", sep = "")
   cat("  partitions inside: ", x$n_inside, " of ", x$n_unique, "\n", sep = "")
   cat("  clusters inside:   ", x$nclust_range[1], "-", x$nclust_range[2],
       " (weighted mean ", format(x$nclust_mean, digits = 4), ")\n", sep = "")

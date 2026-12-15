@@ -40,3 +40,23 @@ benchmarks/sim/*.rds
 benchmarks/bosmina/local_*
 # local_* скрыт всегда, даже там, где есть исключения для csv
 local_*
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
+.Rproj.user
