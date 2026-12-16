@@ -152,7 +152,7 @@ summary(res)
 | Function details | `?bgmyc.multiphylo`, `?spec.probmat` | Parameter explanations |
 | Built-in data | `?east10` | Simulated dataset for testing |
 | Performance tips | `vignette("bGMYC4-interactive", package = "bGMYC4")` | Section "Performance & Export" |
-| Example | `inst/scripts/bGMYC.R` | Simple interactive script
+| Example | `inst/scripts/bGMYC4.R` | Simple interactive script
 
 ---
 
@@ -267,7 +267,7 @@ Foundational work:
 - Reid NM, Carstens BC (2012) *BMC Evolutionary Biology* 12:196.
   doi:10.1186/1471-2148-12-196
 
-`citation("bGMYC4")` prints both entries.
+`citation("bGMYC4")` prints the software entry and the foundational references.
 
 ## License
 
