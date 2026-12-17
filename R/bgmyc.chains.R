@@ -159,7 +159,7 @@ bgmyc.convergence <- function(chains, focal_tips = NULL, pairs = NULL,
   # Acceptance rates (py, pc, threshold only).
   acc <- do.call(rbind, lapply(runs, function(r) as.numeric(r$accept)))
   colnames(acc) <- c("py", "pc", "threshold")
-  accept_mean <- setNames(rep(NA_real_, nq), qnames)
+  accept_mean <- stats::setNames(rep(NA_real_, nq), qnames)
   for (pn in intersect(colnames(acc), qnames)) accept_mean[pn] <- mean(acc[, pn])
   
   # Flags against the declared gates.
