@@ -88,31 +88,35 @@ bgmyc.dataprep <- function(tr) {
     list.i.mat[[j]] <- matrix(0, nrow = n_val + 1, ncol = numnod)
 
     nod_j <- nod.type[ord_bt]
-
+    
+    ## A (K1a): локальные S/M один раз на порог; тождественные ifelse убраны.
+    S <- list.s.nod[[j]]
+    M <- list.i.mat[[j]]
+    
     for (i in seq_len(n_val)) {
       m_idx <- mrca_idx[i]
-      list.s.nod[[j]][i, m_idx] <- 2
-
+      S[i, m_idx] <- 2
+      
       if (!is.null(nested[[m_idx]])) {
         nested_idx <- nested[[m_idx]] - numtip
-        list.s.nod[[j]][i, nested_idx] <- 1
+        S[i, nested_idx] <- 1
       }
-      list.s.nod[[j]][i, ] <- list.s.nod[[j]][i, ord_bt]
-
-      # Vectorized filling
-      mask <- ifelse(list.s.nod[[j]][i, ] == 2, 2,
-                     ifelse(list.s.nod[[j]][i, ] == 1, 1, 0))
-      list.i.mat[[j]][i, ] <- cumsum(mask)
+      S[i, ] <- S[i, ord_bt]
+      
+      M[i, ] <- cumsum(S[i, ])
     }
-
-    list.s.nod[[j]][list.s.nod[[j]] == 2] <- 1
-    list.i.mat[[j]] <- list.i.mat[[j]] * (list.i.mat[[j]] - 1)
-
+    
+    S[S == 2] <- 1
+    M <- M * (M - 1)
+    
     last_row <- n_val + 1
     is_zero <- (nod_j == 0)
     is_two  <- (nod_j == 2)
-    list.s.nod[[j]][last_row, ] <- is_zero
-    list.i.mat[[j]][last_row, ] <- cumsum(ifelse(is_zero, 1, ifelse(is_two, -1, 0))) + 1
+    S[last_row, ] <- is_zero
+    M[last_row, ] <- cumsum(is_zero - is_two) + 1
+    
+    list.s.nod[[j]] <- S
+    list.i.mat[[j]] <- M
   }
 
   # Direct return of a list
