@@ -19,7 +19,7 @@ spec.probmat <- function(res) {
     keep   <- as.integer(names(freq[freq > 0]))
     probmat <- matrix(0, numtip, numtip,
                       dimnames = list(tr$tip.label, tr$tip.label))
-    tot <- sum(freq)                       
+    tot <- sum(freq)
     for (t in keep) {
       cid <- .threshold_clusters(res, t, desc, numtip)
       w   <- freq[as.character(t)] / tot
@@ -41,7 +41,9 @@ spec.probmat <- function(res) {
     for (q in seq_along(res)) {
       sq <- spec.probmat(res[[q]])
       attr(sq, "class") <- NULL
-      sq <- sq[tr$tip.label, tr$tip.label, drop = FALSE]
+      # K1b: skip the O(n^2) re-index when this tree already uses the reference tip order.
+      if (!identical(res[[q]]$tree$tip.label, tr$tip.label))
+        sq <- sq[tr$tip.label, tr$tip.label, drop = FALSE]
       probmat <- probmat + sq * samp_vec[q]
     }
     probmat <- probmat / sum(samp_vec)

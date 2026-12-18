@@ -19,3 +19,14 @@ test_that("spec.probmat on multibgmyc matches single-tree result for identical t
   pm_multi <- spec.probmat(structure(list(r1, r2), class = "multibgmyc"))
   expect_true(max(abs(pm_multi - pm1)) < 1e-10)
 })
+
+test_that("pooled probmat matches partition reconstruction (reorder-skip safe)", {
+  data(east10, package = "bGMYC4")
+  rs <- lapply(east10[1:3], function(tr)
+    bgmyc.singlephy(tr, mcmc = 200, burnin = 20, thinning = 10))
+  pool <- structure(rs, class = "multibgmyc")
+  pm <- spec.probmat(pool)
+  rec <- bGMYC4:::.partitions_probmat(bgmyc.partitions(pool))
+  expect_equal(unclass(pm), rec, tolerance = 1e-10)
+  expect_identical(rownames(pm), colnames(pm))
+})
