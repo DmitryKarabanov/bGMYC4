@@ -9,7 +9,8 @@ bgmyc.median(
   top = NULL,
   cover = 0.99,
   max_exact = 1000L,
-  max_candidates = 1000L
+  max_candidates = 1000L,
+  cores = 1L
 )
 }
 \arguments{
@@ -26,6 +27,10 @@ exact medoid over all of them (default 1000).}
 
 \item{max_candidates}{Upper bound on the number of candidates for large
 pools (default 1000), to bound computation.}
+
+\item{cores}{Positive integer: number of parallel workers for candidate
+evaluation (default 1, sequential). Results are bit-identical to the
+sequential run; no random numbers are used.}
 }
 \value{
 An object of class \code{"bgmycmedian"}:
@@ -51,9 +56,10 @@ restricted to the highest-weight partitions covering \code{cover} of the
 posterior mass (the objective is still summed over the full posterior).
 }
 \details{
-Deterministic; no random numbers. The credible-ball radius is
-derived from \verb{$vi} in a later step. Computation is sequential; the top-K
-restriction bounds cost on large pools.
+Deterministic; no random numbers. Partition entropies are
+precomputed once; joint counts use guarded \code{tabulate()} (see internal
+\code{.vi_joint}). The credible-ball radius is derived from \verb{$vi} in a later
+step. The top-K restriction bounds cost on large pools.
 }
 \examples{
 data(east10)

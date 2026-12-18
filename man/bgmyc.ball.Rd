@@ -26,6 +26,7 @@ An object of class \code{"bgmycball"}:
 \item{median_row}{Row index of the median partition.}
 \item{n_unique}{Number of unique partitions.}
 \item{median_exact}{Whether the median was computed exactly (not top-K).}
+\item{median_mass}{Posterior weight of the median partition.}
 }
 \description{
 Smallest ball in raw variation-of-information distance around the median

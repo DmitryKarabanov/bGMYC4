@@ -22,6 +22,10 @@
 - ESS now follows the Geyer initial-sequence estimator as implemented in
   `posterior`. Under antithetic autocorrelation the estimate can exceed the
   number of retained samples; earlier versions capped ESS at n.
+- `bgmyc.median()` gains a `cores` argument (parallel candidate evaluation; 
+  bit-identical to sequential). VI internals use guarded `tabulate()` joint counts 
+  and precomputed partition entropies; the point estimate is unchanged 
+  (partition identical, VI within 1e-10).
 
 ## Defaults are unchanged
 

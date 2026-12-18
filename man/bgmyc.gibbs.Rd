@@ -14,7 +14,7 @@ bgmyc.gibbs(
   pc1,
   pc2,
   t1,
-  t2,
+  t2 = NULL,
   scale = c(20, 10, 5),
   start = c(1, 0.5, 50),
   likelihood,

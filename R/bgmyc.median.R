@@ -17,6 +17,9 @@
 #'   exact medoid over all of them (default 1000).
 #' @param max_candidates Upper bound on the number of candidates for large
 #'   pools (default 1000), to bound computation.
+#' @param cores Positive integer: number of parallel workers for candidate
+#'   evaluation (default 1, sequential). Results are bit-identical to the
+#'   sequential run; no random numbers are used.
 #' @return An object of class `"bgmycmedian"`:
 #'   \item{partition}{Named integer vector: tip labels -> canonical cluster ids.}
 #'   \item{probability}{Posterior weight of the median partition.}
@@ -29,9 +32,10 @@
 #'   \item{candidates}{Number of candidates evaluated.}
 #'   \item{exact}{TRUE if all unique partitions were evaluated.}
 #'   \item{tips}{Tip labels.}
-#' @details Deterministic; no random numbers. The credible-ball radius is
-#'   derived from `$vi` in a later step. Computation is sequential; the top-K
-#'   restriction bounds cost on large pools.
+#' @details Deterministic; no random numbers. Partition entropies are
+#'   precomputed once; joint counts use guarded `tabulate()` (see internal
+#'   `.vi_joint`). The credible-ball radius is derived from `$vi` in a later
+#'   step. The top-K restriction bounds cost on large pools.
 #' @seealso [bgmyc.partitions()], [bgmyc.point()]
 #' @examples
 #' data(east10)
@@ -41,10 +45,12 @@
 #' m
 #' @export
 bgmyc.median <- function(p, top = NULL, cover = 0.99,
-                         max_exact = 1000L, max_candidates = 1000L) {
+                         max_exact = 1000L, max_candidates = 1000L, cores = 1L) {
   if (!inherits(p, "bgmycpartitions"))
     stop("bgmyc.median() expects a 'bgmycpartitions' object (see bgmyc.partitions()).")
   if (cover <= 0 || cover > 1) stop("'cover' must be in (0, 1].")
+  cores <- as.integer(cores)[1L]
+  if (is.na(cores) || cores < 1L) stop("'cores' must be a positive integer.")
   P <- p$partitions
   w <- p$weights
   U <- nrow(P)
@@ -67,16 +73,32 @@ bgmyc.median <- function(p, top = NULL, cover = 0.99,
   }
   cand <- sort(cand)
   
-  obj <- function(i) {
-    pi <- P[i, ]
-    sum(w * vapply(seq_len(U), function(j) .vi(pi, P[j, ]), numeric(1)))
+  H <- vapply(seq_len(U), function(u) .vi_entropy(P[u, ]), numeric(1))
+  # Private work env: parent = namespace, so serialising obj to workers never
+  # touches the median frame (which holds the cluster object itself).
+  work <- new.env(parent = environment(.vi_joint))
+  work$P <- P; work$w <- w; work$H <- H; work$U <- U
+  work$obj <- function(i) {
+    pi <- P[i, ]; Hi <- H[i]
+    sum(w * vapply(seq_len(U), function(j)
+      max(0, 2 * .vi_joint(pi, P[j, ]) - Hi - H[j]), numeric(1)))
   }
-  f <- vapply(cand, obj, numeric(1))
+  
+  if (cores > 1L && length(cand) > 1L) {
+    cl <- parallel::makeCluster(min(cores, length(cand)))
+    on.exit(parallel::stopCluster(cl), add = TRUE)
+    invisible(parallel::clusterEvalQ(cl, { library(bGMYC4); NULL }))
+    parallel::clusterExport(cl, "obj", envir = work)
+    f <- unlist(parallel::parLapplyLB(cl, cand, work$obj), use.names = FALSE)
+  } else {
+    f <- vapply(cand, work$obj, numeric(1))
+  }
   fmin <- min(f)
   ties <- cand[abs(f - fmin) <= 1e-12]
   best <- ties[order(-w[ties], ties)][1L]
   
-  vi_best <- vapply(seq_len(U), function(j) .vi(P[best, ], P[j, ]), numeric(1))
+  vi_best <- vapply(seq_len(U), function(j)
+    max(0, 2 * .vi_joint(P[best, ], P[j, ]) - H[best] - H[j]), numeric(1))
   part <- P[best, ]
   names(part) <- p$tips
   out <- list(partition = part, probability = w[best],
