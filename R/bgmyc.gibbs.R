@@ -30,7 +30,10 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
   ## Optional cache for bgmyc.lik_fast(); the default likelihood never reads it.
   ## Assigning a field makes a local shallow copy of `data`: the caller's object
   ## is not modified and the large matrices are not duplicated.
-  data$.fastcache <- new.env(parent = emptyenv())
+  ## Threshold tables are pure functions of (data, t), they can be shared
+  ## between chains of a SINGLE tree (see bgmyc.chains). Field assignment makes
+  ## a local shallow copy of data: the caller’s object is not modified.
+  if (is.null(data$.fastcache)) data$.fastcache <- new.env(parent = emptyenv())
   p <- length(start)
   
   ## The threshold is an integer number of types, the fractional start is rounded..

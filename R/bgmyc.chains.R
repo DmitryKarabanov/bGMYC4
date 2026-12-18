@@ -41,6 +41,10 @@ bgmyc.chains <- function(phylo, mcmc, burnin, thinning,
     message("NOTE: seed = NULL -> chains are not reproducible.")
 
   dat <- bgmyc.dataprep(phylo)
+  ## Shared table cache for chains of one tree. When cores = 1, chains run
+  ## sequentially and reuse tables; when cores > 1, each worker gets
+  ## its own copy during serialization — no race conditions, separate construction (standard).
+  dat$.fastcache <- new.env(parent = emptyenv())
   NNodes <- dat$tree$Nnode
   if (is.null(t2))    t2 <- NNodes
   if (is.null(start)) start <- c(max(1e-3, (py1 + py2) / 2),
