@@ -89,7 +89,7 @@ bgmyc.dataprep <- function(tr) {
 
     nod_j <- nod.type[ord_bt]
     
-    ## A (K1a): локальные S/M один раз на порог; тождественные ifelse убраны.
+    ## A (K1a): local S/M once per threshold; identical ifelse statements removed.
     S <- list.s.nod[[j]]
     M <- list.i.mat[[j]]
     
