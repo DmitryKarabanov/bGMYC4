@@ -91,7 +91,7 @@ bgmyc.multiphylo <- function(multiphylo, mcmc, burnin, thinning,
     cl <- parallel::makeCluster(min(cores, ntre))
     on.exit(parallel::stopCluster(cl), add = TRUE)
     parallel::clusterEvalQ(cl, { library(bGMYC4); library(ape); NULL })
-    out <- parallel::parLapply(cl, seq_len(ntre), run_one)
+    out <- parallel::parLapplyLB(cl, seq_len(ntre), run_one)
   }
   class(out) <- "multibgmyc"
   out

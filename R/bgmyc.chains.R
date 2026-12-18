@@ -93,7 +93,7 @@ bgmyc.chains <- function(phylo, mcmc, burnin, thinning,
     cl <- parallel::makeCluster(min(cores, nchains))
     on.exit(parallel::stopCluster(cl), add = TRUE)
     parallel::clusterEvalQ(cl, { library(bGMYC4); library(ape); NULL })
-    runs <- parallel::parLapply(cl, seq_len(nchains), run_chain)
+    runs <- parallel::parLapplyLB(cl, seq_len(nchains), run_chain)
   }
   structure(list(chains = runs, nchains = nchains, dispersed = dispersed),
             class = "bgmycchains")

@@ -23,10 +23,12 @@
 #'                    likelihood = bgmyc.lik, prior = bgmyc.prior)
 #' @export
 bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
-                        py1, py2, pc1, pc2, t1, t2,
+                        py1, py2, pc1, pc2, t1, t2 = NULL,
                         scale = c(20, 10, 5), start = c(1, 0.5, 50),
                         likelihood, prior) {
   NNodes <- data$tree$Nnode
+  ## t2 = NULL -> full range
+  if (is.null(t2)) t2 <- NNodes
   ## Optional cache for bgmyc.lik_fast(); the default likelihood never reads it.
   ## Assigning a field makes a local shallow copy of `data`: the caller's object
   ## is not modified and the large matrices are not duplicated.
@@ -58,8 +60,7 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
       start[3] < t1  || start[3] > t2)
     stop("start values must lie inside the priors.")
   if (py2 > 2)
-    if (py2 > 2)
-      warning("'py2' > 2: Reid & Carstens (2012) consider such Yule rate-change values unrealistic; ",
+        warning("'py2' > 2: Reid & Carstens (2012) consider such Yule rate-change values unrealistic; ",
               "they recommend U(0, 1.2) (about 2-fold speciation rate increase) for empirical data. ",
               "With py2 = 3 the Yule term n^py can mimic the coalescent burst near the tips, ",
               "admitting a degenerate 'every tip is a separate species' mode that longer chains ",
