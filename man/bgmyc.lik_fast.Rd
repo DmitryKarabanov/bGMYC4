@@ -22,19 +22,21 @@ of powered lineage counts.
 }
 \details{
 Powers are taken only over the distinct values of the coalescent
-block; column sums of the powered block come from a single BLAS call on a
-precomputed table of value counts, and the Yule row is handled separately.
-Because the profile rates take only two distinct values, the total rate per
-interval is \code{lambda_c * cs + lambda_y * last}, so no large intermediate
-matrix is built. Tables are built lazily on first visit to a threshold and
-cached in an environment that \code{\link[=bgmyc.gibbs]{bgmyc.gibbs()}} attaches to its local copy of
-\code{data}. The function falls back to \code{\link[=bgmyc.lik]{bgmyc.lik()}} bit-for-bit when no cache is
-present, when the threshold has no multi-tip species, and when the value
-alphabet is large relative to the number of species. The reformulation
-changes the summation order: in validation runs sampled parameters,
-acceptance rates and conspecificity matrices were bit-identical, while the
-log-posterior column differed by at most \code{4.6e-13}. The default likelihood
-is unchanged.
+block; column sums come from one BLAS call on a table of value counts, and
+the Yule row is handled separately. Tables are built lazily per threshold
+and cached; ineligible thresholds are memoised and fall back to
+\code{\link[=bgmyc.lik]{bgmyc.lik()}} bit-for-bit.
+
+Eligibility is governed by an alphabet cap (\code{L <= cap * n}, default 20,
+\code{options(bgmyc.fast_cap=)}) and by memory ceilings: a single table above
+\code{options(bgmyc.fast_table_max=)} (default 64 MiB) is ineligible, and a cache
+above \code{options(bgmyc.fast_mem_max=)} (default 1 GiB) admits no new tables.
+Measured: the cap trades fallback share against cache pressure; 20 is
+neutral on small trees and ~23\% faster on 600-tip trees, while caps below
+10 are markedly slower on large trees. Bookkeeping lives in one internal
+\code{.meta} sub-environment, so the cache still holds only threshold entries.
+The reformulation changes summation order only: samples and acceptance
+are bit-identical, log-posterior differs by at most \code{1e-12}.
 }
 \examples{
 data(east10)

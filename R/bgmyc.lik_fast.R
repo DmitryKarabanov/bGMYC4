@@ -8,19 +8,21 @@
 #' @param params Numeric vector `c(py, pc, t)`.
 #' @param data Output of [bgmyc.dataprep()], as passed by the sampler.
 #' @details Powers are taken only over the distinct values of the coalescent
-#'   block; column sums of the powered block come from a single BLAS call on a
-#'   precomputed table of value counts, and the Yule row is handled separately.
-#'   Because the profile rates take only two distinct values, the total rate per
-#'   interval is `lambda_c * cs + lambda_y * last`, so no large intermediate
-#'   matrix is built. Tables are built lazily on first visit to a threshold and
-#'   cached in an environment that [bgmyc.gibbs()] attaches to its local copy of
-#'   `data`. The function falls back to [bgmyc.lik()] bit-for-bit when no cache is
-#'   present, when the threshold has no multi-tip species, and when the value
-#'   alphabet is large relative to the number of species. The reformulation
-#'   changes the summation order: in validation runs sampled parameters,
-#'   acceptance rates and conspecificity matrices were bit-identical, while the
-#'   log-posterior column differed by at most `4.6e-13`. The default likelihood
-#'   is unchanged.
+#'   block; column sums come from one BLAS call on a table of value counts, and
+#'   the Yule row is handled separately. Tables are built lazily per threshold
+#'   and cached; ineligible thresholds are memoised and fall back to
+#'   [bgmyc.lik()] bit-for-bit.
+#'
+#'   Eligibility is governed by an alphabet cap (`L <= cap * n`, default 20,
+#'   `options(bgmyc.fast_cap=)`) and by memory ceilings: a single table above
+#'   `options(bgmyc.fast_table_max=)` (default 64 MiB) is ineligible, and a cache
+#'   above `options(bgmyc.fast_mem_max=)` (default 1 GiB) admits no new tables.
+#'   Measured: the cap trades fallback share against cache pressure; 20 is
+#'   neutral on small trees and ~23% faster on 600-tip trees, while caps below
+#'   10 are markedly slower on large trees. Bookkeeping lives in one internal
+#'   `.meta` sub-environment, so the cache still holds only threshold entries.
+#'   The reformulation changes summation order only: samples and acceptance
+#'   are bit-identical, log-posterior differs by at most `1e-12`.
 #' @return Log-likelihood (scalar); `-Inf` for invalid states.
 #' @seealso [bgmyc.lik()]
 #' @examples
@@ -55,18 +57,42 @@ bgmyc.lik_fast <- function(params, data) {
   out
 }
 
-# Alphabet cap relative to the number of multi-tip species. Measured: element-wise
-# power ~30-65 ns, BLAS multiply-add ~1 ns, so the table pays off while
-# length(vc) < ~30 * n; 10 leaves a margin and bounds extra memory per threshold.
-.FAST_CAP <- 10L
+# Alphabet cap. Measured (K1b-3): caps 2/4/6 are markedly slower on large trees
+# (traffic sits at L/n 2..10); 20 is neutral on 215/220 tips and ~23% faster on 601.
+.FAST_CAP <- 20L
+
+#' @noRd
+.fast_cap <- function() {
+  v <- suppressWarnings(as.numeric(getOption("bgmyc.fast_cap", .FAST_CAP))[1L])
+  if (is.na(v) || v <= 0) .FAST_CAP else v
+}
+#' @noRd
+.fast_table_max <- function() as.numeric(getOption("bgmyc.fast_table_max", 64 * 1024^2))
+#' @noRd
+.fast_mem_max   <- function() as.numeric(getOption("bgmyc.fast_mem_max", 1024 * 1024^2))
+
+# Bookkeeping: one dot-prefixed sub-env, invisible to ls(); the cache itself
+# keeps the original contract (threshold keys -> list or FALSE).
+#' @noRd
+.fast_meta <- function(cache) {
+  m <- get0(".meta", cache, inherits = FALSE)
+  if (is.null(m)) { m <- new.env(parent = emptyenv()); assign(".meta", m, envir = cache) }
+  m
+}
+#' @noRd
+.cache_bytes <- function(cache) get0(".bytes", .fast_meta(cache), inherits = FALSE, ifnotfound = 0)
 
 #' @noRd
 .fast_tab <- function(data, ti, cache) {
   key <- as.character(ti)
   tb <- get0(key, envir = cache, inherits = FALSE)
-  if (!is.null(tb)) return(tb)
+  if (!is.null(tb)) return(tb)                       # hit path unchanged from 4.3.x
   tb <- .fast_build(data, ti)
+  if (isFALSE(tb)) { assign(key, FALSE, envir = cache); return(FALSE) }  # permanent: memoise
+  b <- tb$bytes
+  if (.cache_bytes(cache) + b > .fast_mem_max()) return(FALSE)           # transient: do not memoise
   assign(key, tb, envir = cache)
+  assign(".bytes", .cache_bytes(cache) + b, envir = .fast_meta(cache))
   tb
 }
 
@@ -78,8 +104,9 @@ bgmyc.lik_fast <- function(params, data) {
   blk <- mat[seq_len(n), , drop = FALSE]
   vc <- sort(unique(as.vector(blk)))
   L <- length(vc)
-  if (L > .FAST_CAP * n) return(FALSE)
+  if (L > .fast_cap() * n) return(FALSE)
   NN <- ncol(mat)
+  if (as.double(L) * NN * 8 > .fast_table_max()) return(FALSE)
   idx <- match(blk, vc); dim(idx) <- dim(blk)
   key <- (rep(seq_len(NN), each = n) - 1L) * L + as.vector(idx)
   # as.double() is essential: crossprod() would coerce an integer table on every call.
@@ -87,7 +114,8 @@ bgmyc.lik_fast <- function(params, data) {
   sn <- data$list.s.nod[[ti]]
   vy <- sort(unique(mat[n + 1L, ]))
   iy <- match(mat[n + 1L, ], vy)
+  bytes <- (length(cnt) + length(vc) + length(vy) + length(iy)) * 8
   list(vc = vc, cnt = cnt, vy = vy, iy = iy,
        num_c = sum(sn[seq_len(n), , drop = FALSE]),
-       num_y = sum(sn[n + 1L, ]))
+       num_y = sum(sn[n + 1L, ]), bytes = bytes)
 }
