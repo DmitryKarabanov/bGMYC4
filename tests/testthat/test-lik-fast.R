@@ -1,6 +1,7 @@
-# Tests for the opt-in fast likelihood bgmyc.lik_fast().
-# Policy: the default likelihood stays untouched; the fast path must agree with it
-# within 1e-8 on the log-likelihood (project tolerance for reordered summation).
+# Tests for the fast likelihood bgmyc.lik_fast() — the DEFAULT since K2 (4.4.0).
+# Policy: bgmyc.lik() is untouched and remains the documented bit-for-bit 4.3.x
+# reproduction path; the fast path must agree with it within 1e-8 on the
+# log-likelihood (project tolerance for reordered summation), samples bit-identical.
 data(east10, package = "bGMYC4")
 tr_fast  <- east10[[1]]
 dat_fast <- bgmyc.dataprep(tr_fast)

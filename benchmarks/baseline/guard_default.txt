@@ -1,4 +1,5 @@
 version: 4.4.0
+likelihood: bgmyc.lik (явный пин; путь воспроизведения 4.3.x)
 par TRUE
 threshold_table TRUE
 probmat TRUE
