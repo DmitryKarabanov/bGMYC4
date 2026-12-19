@@ -40,7 +40,6 @@ library(ggtree)
 library(dplyr)
 library(plotly)
 library(htmlwidgets)
-library(mcmcse)
 
 # EN: Safe numeric scalar input / Безопасный ввод скалярных значений
 input_scalar <- function(label, default_val) {
@@ -143,13 +142,9 @@ repeat {
   )
   
   # EN: Convergence checks / Проверка сходимости
-  ar <- res_single$accept
-  cat(sprintf("Acceptance rates: py=%.3f | pc=%.3f | th=%.3f\n", ar[1], ar[2], ar[3]))
-  if (requireNamespace("mcmcse", quietly = TRUE)) {
-    ess_vals <- sapply(1:4, function(col) round(mcmcse::ess(res_single$par[, col])))
-    cat(sprintf("ESS: py=%d | pc=%d | th=%d | logL=%d [Target > 200]\n", 
-                ess_vals[1], ess_vals[2], ess_vals[3], ess_vals[4]))
-  }
+   ess_vals <- round(summary(res_single)$ESS)
+   cat(sprintf("ESS (bulk): py=%d | pc=%d | th=%d | logL=%d [Target > 400]\n", 
+               ess_vals[1], ess_vals[2], ess_vals[3], ess_vals[4]))
   
   plot(res_single)
   
@@ -197,17 +192,15 @@ if (analysis_mode == 2) {
       paste(sprintf("%s=%.3f", colnames(acc), apply(acc, 2, median)), collapse = " | "),
       "\n", sep = "")
 
-  if (requireNamespace("mcmcse", quietly = TRUE)) {
-    ess_th <- vapply(final_res, function(r) {
-      e <- tryCatch(as.numeric(mcmcse::ess(r$par[, 3])), error = function(e) NA_real_)
-      if (length(e) != 1L || !is.finite(e)) NA_real_ else e
-    }, numeric(1))
-    if (any(is.finite(ess_th)))
-      cat(sprintf("ESS(threshold): min=%d | median=%d | max=%d [target > 200]\n",
-                  round(min(ess_th, na.rm = TRUE)),
-                  round(median(ess_th, na.rm = TRUE)),
-                  round(max(ess_th, na.rm = TRUE))))
-  }
+   ess_th <- vapply(final_res, function(r) {
+     e <- tryCatch(as.numeric(summary(r)$ESS[3]), error = function(e) NA_real_)
+     if (length(e) != 1L || !is.finite(e)) NA_real_ else e
+   }, numeric(1))
+   if (any(is.finite(ess_th)))
+     cat(sprintf("ESS(threshold, bulk): min=%d | median=%d | max=%d [target > 400]\n",
+                 round(min(ess_th, na.rm = TRUE)),
+                 round(median(ess_th, na.rm = TRUE)),
+                 round(max(ess_th, na.rm = TRUE))))
   cat("Note: for a genuine R-hat, run several independent chains on ONE tree\n",
       "      with bgmyc.chains() and summarise with bgmyc.convergence().\n", sep = "")
   
@@ -330,7 +323,7 @@ cat("✅ bGMYC_full_probs.csv saved\n")
 | `burnin` | Warm-up / Разогрев | `20–30%` of `mcmc` | Discards non-stationary start. Increase if logposterior drifts. / Отбрасывает неустановившуюся фазу. |
 | `thinning` | Sampling interval / Интервал выборки | `10–50` | Reduces autocorrelation & RAM. Higher for long chains. / Снижает автокорреляцию и нагрузку на память. |
 | `py1`, `py2` | Yule rate prior / Априор видообразования | `0`, `0.5–1.5` | Model: `λ ∝ n^py`. `py > 1.5` blurs Yule/Coalescent boundary. / >1.5 размывает границу модели. |
-| `pc1`, `pc2` | Coalescent prior / Априор коалесценции | `0`, `1.0–2.0` | Models `Ne` change. `pc < 1` → decline, `pc > 1` → growth. / Моделирует динамику эффективного размера популяции. |
+| `pc1`, `pc2` | Coalescent prior / Априор коалесценции | `0`, `1.0–2.0` | Models `Ne` change. `pc = 1` → constant Ne; `pc < 1` → growth (deficit of recent coalescences); `pc > 1` → decline or subdivision (excess). / `pc = 1` — постоянный Ne; `pc < 1` — рост популяции (дефицит недавних коалесценций); `pc > 1` — спад или подразделённость (избыток). |
 | `t1`, `t2` | Threshold prior (species count) / Априор числа видов | `2`, `min(35, ntips-5)` | Must be `< ntips`. Auto-capped to prevent crashes. / Строго `< числа таксонов`. |
 | `scale` | Proposal step widths / Ширина предложений MCMC | `c(20–30, 10–15, 3–7)` | Higher = more conservative. Tune via acceptance rates. / Выше = консервативнее. Настраивается по acceptance rates. |
 | ppcutoff | Lumping threshold / Порог объединения | `0.05` (default), sweep `0.001–0.9` | EN: single linkage — species held together by weakest link; look for stability plateau. RU: single linkage — вид держится слабейшим звеном; ищите плато стабильности. |

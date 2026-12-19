@@ -22,6 +22,11 @@
 #' Pons J, Barraclough TG, Gomez-Zurita J, et al. (2006) Sequence-based species
 #' delimitation for the DNA taxonomy of undescribed insects.
 #' *Systematic Biology* 55(4):595--609. \doi{10.1080/10635150600852011}
+#' 
+#' - Fujisawa T, Barraclough TG (2013) Delimiting species using single-locus 
+#' data and the generalized mixed Yule coalescent approach: a revised method 
+#' and evaluation on simulated data sets. 
+#' *Systematic Biology* 62(5):707–724. doi:10.1093/sysbio/syt033
 #'
 #' @keywords internal
 "_PACKAGE"

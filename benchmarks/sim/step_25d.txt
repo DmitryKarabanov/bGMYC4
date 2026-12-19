@@ -1,0 +1,130 @@
+2.5d: 2026-12-17 11:41:46 | bGMYC4 4.4.0 
+freeze md5 OK | ярус 1: 420 строк
+выбор 21 дерева:
+                   name       cell        role
+ s4_S60_r13__A_clade_20 A_clade_20       worst
+ s4_S20_r02__A_clade_20 A_clade_20 median_flag
+ s4_S20_r14__A_clade_20 A_clade_20     control
+ s4_S60_r09__A_clade_40 A_clade_40       worst
+ s4_S40_r09__A_clade_40 A_clade_40 median_flag
+ s4_S20_r06__A_clade_40 A_clade_40     control
+  s4_S40_r04__A_rand_20  A_rand_20       worst
+  s4_S60_r19__A_rand_20  A_rand_20 median_flag
+  s4_S20_r11__A_rand_20  A_rand_20     control
+  s4_S20_r19__A_rand_40  A_rand_40       worst
+  s4_S60_r17__A_rand_40  A_rand_40 median_flag
+  s4_S20_r11__A_rand_40  A_rand_40     control
+      s4_S20_r14__B_p25      B_p25       worst
+      s4_S40_r12__B_p25      B_p25 median_flag
+      s4_S60_r17__B_p25      B_p25     control
+      s4_S60_r09__B_p50      B_p50       worst
+      s4_S60_r02__B_p50      B_p50 median_flag
+      s4_S20_r07__B_p50      B_p50     control
+       s4_S60_r01__base       base       worst
+       s4_S60_r05__base       base median_flag
+       s4_S40_r06__base       base     control
+смоук + страж поля: OK
+прогон: 82.3 мин
+
+сверка разрыва на s4_S60_r13__A_clade_20 
+мой rate_gap (цепь 1): 2.1498 
+checkrates str:
+ 'bgmycrates' num [1:3600, 1:6] 1.185 1.152 1.424 1.368 0.954 ...
+ - attr(*, "dimnames")=List of 2
+  ..$ : NULL
+  ..$ : chr [1:6] "p.div" "p.coal" "threshold" "lambda.div" ...
+
+ВОРОТА (флаги):
+                   name       cell    role   param ESS_bulk ESS_tail    Rhat  gate
+ s4_S60_r13__A_clade_20 A_clade_20   worst      pc     98.8    561.5 1.03136 FALSE
+ s4_S60_r13__A_clade_20 A_clade_20   worst       t     96.6    519.0 1.03236 FALSE
+ s4_S60_r13__A_clade_20 A_clade_20   worst logpost    226.1   3344.5 1.01440 FALSE
+  s4_S20_r19__A_rand_40  A_rand_40   worst      py    700.4   1618.5 1.01068 FALSE
+  s4_S20_r19__A_rand_40  A_rand_40   worst      pc     30.0     69.2 1.09640 FALSE
+  s4_S20_r19__A_rand_40  A_rand_40   worst       t     29.3     28.1 1.09915 FALSE
+      s4_S60_r09__B_p50      B_p50   worst      pc     44.1     16.7 1.06421 FALSE
+      s4_S60_r09__B_p50      B_p50   worst       t     45.3     16.9 1.07558 FALSE
+      s4_S60_r09__B_p50      B_p50   worst logpost     44.1     16.3 1.06147 FALSE
+       s4_S60_r01__base       base   worst      py     64.7    655.5 1.04815 FALSE
+       s4_S60_r01__base       base   worst      pc     38.0    699.2 1.08589 FALSE
+       s4_S60_r01__base       base   worst       t     35.4    393.7 1.08790 FALSE
+       s4_S60_r01__base       base   worst logpost    298.4   3941.2 1.01505 FALSE
+       s4_S40_r06__base       base control      py    161.1    352.4 1.02105 FALSE
+       s4_S40_r06__base       base control      pc     24.4    142.6 1.11513 FALSE
+       s4_S40_r06__base       base control       t     24.2     19.6 1.12849 FALSE
+
+ОТВЕТЫ яруса 2:
+                   name       cell        role  S S_obs k_post     F1 macroF1    ARI F1_best gap_oracle VI_truth VI_oracle     r95
+ s4_S60_r13__A_clade_20 A_clade_20       worst 60    48     17 0.8191  0.4495 0.7485  0.9947  1.756e-01   0.7110   0.73870 0.90638
+ s4_S20_r02__A_clade_20 A_clade_20 median_flag 20    16     14 0.9255  0.8281 0.9024  0.9629  3.748e-02   0.2293   0.37087 0.18350
+ s4_S20_r14__A_clade_20 A_clade_20     control 20    16     11 0.8913  0.7358 0.8737  0.9158  2.449e-02   0.2890   0.41053 0.17052
+ s4_S60_r09__A_clade_40 A_clade_40       worst 60    33     10 0.4420  0.3733 0.3697  0.8570  4.150e-01   1.1804   1.03833 0.10942
+ s4_S40_r09__A_clade_40 A_clade_40 median_flag 40    24     26 0.9987  0.8733 0.9979  0.9987  1.065e-05   0.0652   0.01351 0.27859
+ s4_S20_r06__A_clade_40 A_clade_40     control 20    13     13 1.0000  1.0000 1.0000  1.0000  0.000e+00   0.0000   0.00000 0.14752
+  s4_S40_r04__A_rand_20  A_rand_20       worst 40    32     26 0.7932  0.8562 0.7707  0.9903  1.971e-01   0.2623   0.21409 0.05592
+  s4_S60_r19__A_rand_20  A_rand_20 median_flag 60    48     32 0.9123  0.7304 0.8986  0.9755  6.320e-02   0.3337   0.54101 0.18220
+  s4_S20_r11__A_rand_20  A_rand_20     control 20    16      4 0.6130  0.3330 0.5199  0.9864  3.734e-01   0.9883   0.93041 0.61003
+  s4_S20_r19__A_rand_40  A_rand_40       worst 20    12      7 0.6582  0.6402 0.4553  0.9968  3.386e-01   0.7114   0.72144 0.79596
+  s4_S60_r17__A_rand_40  A_rand_40 median_flag 60    36     26 0.9511  0.7779 0.9466  0.9942  4.305e-02   0.2063   0.22215 0.49521
+  s4_S20_r11__A_rand_40  A_rand_40     control 20    12      5 0.6758  0.4764 0.5826  0.9751  2.993e-01   0.6995   0.61255 0.31983
+      s4_S20_r14__B_p25      B_p25       worst 20    20      7 0.7851  0.4280 0.7205  0.9542  1.691e-01   0.6556   0.91654 0.06088
+      s4_S40_r12__B_p25      B_p25 median_flag 40    40     24 0.8832  0.6848 0.8709  0.9178  3.460e-02   0.4464   0.37581 0.59485
+      s4_S60_r17__B_p25      B_p25     control 60    60     56 0.8986  0.8700 0.8958  0.9138  1.514e-02   0.2300   0.06020 0.28118
+      s4_S60_r09__B_p50      B_p50       worst 60    60     23 0.4481  0.4359 0.4170  0.8549  4.067e-01   1.0751   1.21683 1.21683
+      s4_S60_r02__B_p50      B_p50 median_flag 60    60     42 0.9578  0.7422 0.9542  0.9682  1.032e-02   0.2826   0.06338 0.61929
+      s4_S20_r07__B_p50      B_p50     control 20    20     15 0.8391  0.8083 0.8131  0.9590  1.200e-01   0.3529   0.28182 0.16436
+       s4_S60_r01__base       base       worst 60    60     38 0.9384  0.7101 0.9345  0.9594  2.102e-02   0.2938   0.12853 1.23092
+       s4_S60_r05__base       base median_flag 60    60     61 0.8487  0.8688 0.8428  0.9363  8.766e-02   0.3121   0.18952 0.50274
+       s4_S40_r06__base       base     control 40    40     35 0.9070  0.8116 0.9010  0.9753  6.838e-02   0.2186   0.12279 1.06433
+ median_mass  U cover_truth orc_in_ball rate_gap gates_ok       t_med
+     0.09854 67        TRUE        TRUE  1.90064    FALSE 17/17/16/17
+     0.13861 31       FALSE       FALSE  3.21482     TRUE 14/14/14/14
+     0.26681 25       FALSE       FALSE  5.64226     TRUE 11/11/11/11
+     0.42812  5       FALSE       FALSE  0.06551     TRUE 10/10/10/10
+     0.03271 36        TRUE        TRUE  8.01052     TRUE 25/26/26/26
+     0.36708 20        TRUE        TRUE  2.32476     TRUE 13/13/13/13
+     0.31868  5       FALSE       FALSE  1.69931     TRUE 26/26/26/26
+     0.01500 37       FALSE       FALSE  4.57104     TRUE 31/33/32/31
+     0.56299 10       FALSE       FALSE  0.27269     TRUE     4/4/4/4
+     0.25417 23        TRUE        TRUE  3.10071    FALSE    7/13/7/7
+     0.13583 47        TRUE        TRUE 10.52997     TRUE 26/26/26/26
+     0.42562  9       FALSE       FALSE  0.29198     TRUE     5/4/5/5
+     0.88840 10       FALSE       FALSE  0.20434     TRUE     7/7/7/7
+     0.05403 51        TRUE        TRUE  1.30471     TRUE 24/24/24/24
+     0.05035 71        TRUE        TRUE 11.86962     TRUE 56/56/56/56
+     0.13889 50        TRUE        TRUE  0.03130    FALSE 24/23/23/23
+     0.07667 70        TRUE        TRUE  2.93818     TRUE 42/42/42/42
+     0.17431 29       FALSE       FALSE  2.02556     TRUE 15/15/14/15
+     0.01722 60        TRUE        TRUE  4.59096    FALSE 19/40/43/38
+     0.19660 47        TRUE        TRUE  5.66047     TRUE 61/61/61/61
+     0.31181 42        TRUE        TRUE  2.33399    FALSE 35/35/35/36
+
+СВЕРКА ЯРУСОВ:
+                   name       cell        role ESS_t1 gates_t2  F1_t1  F1_t2     dF1 k_t1 k_t2  dk shift
+ s4_S60_r13__A_clade_20 A_clade_20       worst   11.5    FALSE 0.8190 0.8191  0.0001   16   17   1 FALSE
+ s4_S20_r02__A_clade_20 A_clade_20 median_flag  193.6     TRUE 0.9255 0.9255  0.0000   14   14   0 FALSE
+ s4_S20_r14__A_clade_20 A_clade_20     control  882.3     TRUE 0.8913 0.8913  0.0000   11   11   0 FALSE
+ s4_S60_r09__A_clade_40 A_clade_40       worst    1.4     TRUE 0.4499 0.4420 -0.0078   13   10  -3  TRUE
+ s4_S40_r09__A_clade_40 A_clade_40 median_flag  264.9     TRUE 0.9987 0.9987  0.0000   26   26   0 FALSE
+ s4_S20_r06__A_clade_40 A_clade_40     control  903.8     TRUE 1.0000 1.0000  0.0000   13   13   0 FALSE
+  s4_S40_r04__A_rand_20  A_rand_20       worst    1.3     TRUE 0.8628 0.7932 -0.0696   77   26 -51  TRUE
+  s4_S60_r19__A_rand_20  A_rand_20 median_flag  125.2     TRUE 0.9117 0.9123  0.0006   31   32   1 FALSE
+  s4_S20_r11__A_rand_20  A_rand_20     control  798.6     TRUE 0.6130 0.6130  0.0000    4    4   0 FALSE
+  s4_S20_r19__A_rand_40  A_rand_40       worst    2.4    FALSE 0.6582 0.6582  0.0000    7    7   0 FALSE
+  s4_S60_r17__A_rand_40  A_rand_40 median_flag  191.5     TRUE 0.9511 0.9511  0.0000   26   26   0 FALSE
+  s4_S20_r11__A_rand_40  A_rand_40     control  865.0     TRUE 0.6758 0.6758  0.0000    5    5   0 FALSE
+      s4_S20_r14__B_p25      B_p25       worst   24.1     TRUE 0.7851 0.7851  0.0000    7    7   0 FALSE
+      s4_S40_r12__B_p25      B_p25 median_flag  194.6     TRUE 0.8832 0.8832  0.0000   24   24   0 FALSE
+      s4_S60_r17__B_p25      B_p25     control  866.5     TRUE 0.8986 0.8986  0.0000   56   56   0 FALSE
+      s4_S60_r09__B_p50      B_p50       worst    2.3    FALSE 0.4486 0.4481 -0.0005   24   23  -1 FALSE
+      s4_S60_r02__B_p50      B_p50 median_flag  183.3     TRUE 0.9578 0.9578  0.0000   42   42   0 FALSE
+      s4_S20_r07__B_p50      B_p50     control  860.8     TRUE 0.8391 0.8391  0.0000   15   15   0 FALSE
+       s4_S60_r01__base       base       worst    1.9    FALSE 0.9348 0.9384  0.0036   36   38   2 FALSE
+       s4_S60_r05__base       base median_flag  173.2     TRUE 0.8487 0.8487  0.0000   61   61   0 FALSE
+       s4_S40_r06__base       base     control  791.6    FALSE 0.9064 0.9070  0.0006   36   35  -1 FALSE
+
+сдвинулись флагнутые: 2/14 (14%) | контроли: 0/7
+ЯРУС 1 НЕНАДЁЖЕН (>=50% флагнутых сдвинулись): FALSE 
+ВСЕ ВОРОТА ЯРУСА 2 ПРОЙДЕНЫ: FALSE 
+
+Сохранено: s4_tier2_gates/answers/compare.csv, step_25d.txt

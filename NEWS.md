@@ -1,3 +1,57 @@
+# bGMYC4 4.4.0
+
+## New features
+
+- `bgmyc.lik_fast()` — opt-in alternative for the `likelihood` argument of
+  `bgmyc.singlephy()`, `bgmyc.multiphylo()`, `bgmyc.chains()` and `bgmyc.gibbs()`.
+  Powers are taken only over the distinct values of the coalescent block, and the
+  column sums are obtained with a single BLAS call, so the matrix of powered
+  lineage counts is never materialised. Measured end-to-end on 5,000-iteration
+  chains: 18x (200 tips), 23x (220 tips), 7.5x (601 tips); the fixed cost of
+  building the tables amortises over longer chains.
+- `bgmyc.export()` — write a species partition as a two-column CSV (`tip,cluster`)
+  for downstream tools such as `delimtools`. Accepts a named vector (e.g. the
+  VI-median partition, optionally expanded to individuals) or a list of clusters
+  (e.g. the point estimate). Cluster ids are canonical integers numbered by first
+  appearance; labels are quoted; the file is written in UTF-8. SPART export is
+  deferred on demand.
+- Convergence diagnostics now use built-in base-R implementations:
+  rank-normalized split-Rhat (bulk/tail, matching `posterior`) and the
+  Geyer ESS family (basic/bulk/tail). `summary()` and `bgmyc.convergence()`
+  no longer require `mcmcse`; the package has been removed from Suggests.
+- ESS now follows the Geyer initial-sequence estimator as implemented in
+  `posterior`. Under antithetic autocorrelation the estimate can exceed the
+  number of retained samples; earlier versions capped ESS at n.
+- `bgmyc.median()` gains a `cores` argument (parallel candidate evaluation; 
+  bit-identical to sequential). VI internals use guarded `tabulate()` joint counts 
+  and precomputed partition entropies; the point estimate is unchanged 
+  (partition identical, VI within 1e-10).
+- `bgmyc.lik_fast()`: alphabet cap raised 10→20 (measured neutral on small trees, 
+  ~23% faster on 600-tip trees; caps below 10 are markedly slower on large trees) 
+  and a bounded table cache with per-table / total memory ceilings. Cap and ceilings 
+  are overridable via `options(bgmyc.fast_cap=, bgmyc.fast_table_max=, bgmyc.fast_mem_max=)`. 
+  Samples and acceptance remain bit-identical.
+
+## Defaults are unchanged
+
+- `bgmyc.lik()` is untouched and remains the default; results with default
+  settings are bit-for-bit identical to 4.3.1.
+- With `bgmyc.lik_fast()`, sampled parameters, acceptance rates and conspecificity
+  matrices were bit-identical in validation runs; the log-posterior column differed
+  by at most 4.6e-13 (tolerance policy: 1e-8).
+- `bgmyc.lik_fast()` falls back to `bgmyc.lik()` when the threshold has no multi-tip
+  species, when the value alphabet is large relative to the number of species, and
+  when called outside the sampler.
+
+## Documentation
+
+- Corrected the demographic interpretation of the coalescent rate-change parameter
+  `pc`: `pc < 1` corresponds to a **deficit** of recent coalescent events (growing
+  populations, selective sweep), `pc > 1` to an **excess** (declining populations,
+  subdivision, balancing selection). The previous wording had the direction reversed,
+  following Pons et al. (2006); Fujisawa & Barraclough (2013) explicitly correct this.
+  Documentation only — no change to code, defaults or results.
+
 # bGMYC4 4.3.1
 
 ## Breaking changes
@@ -54,3 +108,6 @@
 - Interactive diagnostics: trace plots, acceptance rates, ESS.
 - Conspecificity probability matrices and point estimates.
 - BEAST2-ready workflow with Nexus annotation handling.
+- `summary()` now reports the absolute (`post_width95`) and relative (`rel_width95`) width of the 95% posterior interval, alongside the existing `contraction` metric. Since contraction depends on the width of the prior, it cannot be compared across different datasets; an integer-based HPD width (`post_hpd_width`) has been added. Existing fields remain unchanged.
+- `summary.multibgmyc()` now includes a pooled `prior_check`, annotated as a mixture across trees.
+- The `py2 > 2` warning now states the measured mechanism: the Yule term `n^py` can mimic the coalescent burst near the tips, admitting a degenerate mode that longer chains do not resolve. It recommends `py2 <= 2` for single-tree delimitation.

@@ -1,0 +1,244 @@
+
+=== .ess ===
+function (x) 
+{
+    x <- as.matrix(x)
+    nchains <- NCOL(x)
+    niterations <- NROW(x)
+    if (niterations < 3L || should_return_NA(x)) {
+        return(NA_real_)
+    }
+    acov <- apply(x, 2, autocovariance)
+    acov_means <- matrixStats::rowMeans2(acov)
+    mean_var <- acov_means[1] * niterations/(niterations - 1)
+    var_plus <- mean_var * (niterations - 1)/niterations
+    if (nchains > 1) {
+        var_plus <- var_plus + var(matrixStats::colMeans2(x))
+    }
+    rho_hat_t <- rep.int(0, niterations)
+    t <- 0
+    rho_hat_even <- 1
+    rho_hat_t[t + 1] <- rho_hat_even
+    rho_hat_odd <- 1 - (mean_var - acov_means[t + 2])/var_plus
+    rho_hat_t[t + 2] <- rho_hat_odd
+    while (t < NROW(acov) - 5 && !is.nan(rho_hat_even + rho_hat_odd) && 
+        (rho_hat_even + rho_hat_odd > 0)) {
+        t <- t + 2
+        rho_hat_even = 1 - (mean_var - acov_means[t + 1])/var_plus
+        rho_hat_odd = 1 - (mean_var - acov_means[t + 2])/var_plus
+        if ((rho_hat_even + rho_hat_odd) >= 0) {
+            rho_hat_t[t + 1] <- rho_hat_even
+            rho_hat_t[t + 2] <- rho_hat_odd
+        }
+    }
+    max_t <- t
+    if (rho_hat_even > 0) 
+        rho_hat_t[max_t + 1] <- rho_hat_even
+    t <- 0
+    while (t <= max_t - 4) {
+        t <- t + 2
+        if (rho_hat_t[t + 1] + rho_hat_t[t + 2] > rho_hat_t[t - 
+            1] + rho_hat_t[t]) {
+            rho_hat_t[t + 1] = (rho_hat_t[t - 1] + rho_hat_t[t])/2
+            rho_hat_t[t + 2] = rho_hat_t[t + 1]
+        }
+    }
+    ess <- nchains * niterations
+    tau_hat <- -1 + 2 * sum(rho_hat_t[1:max_t]) + rho_hat_t[max_t + 
+        1]
+    tau_bound <- 1/log10(ess)
+    if (tau_hat < tau_bound) {
+        warning_no_call("The ESS has been capped to avoid unstable estimates.", 
+            class = "posterior_warning_ess_capped")
+        tau_hat <- tau_bound
+    }
+    ess <- ess/tau_hat
+    ess
+}
+<bytecode: 0x000001f56dd7c268>
+<environment: namespace:posterior>
+
+=== .ess_quantile ===
+function (x, prob) 
+{
+    if (should_return_NA(x)) {
+        return(NA_real_)
+    }
+    x <- as.matrix(x)
+    if (prob == 1) {
+        len <- length(x)
+        prob <- (len - 0.5)/len
+    }
+    q <- quantile(x, prob)
+    I <- if (prob > 0.5) 
+        x >= q
+    else x <= q
+    .ess(.split_chains(I))
+}
+<bytecode: 0x000001f56cd22e28>
+<environment: namespace:posterior>
+
+=== ess_quantile ===
+function (x, probs = c(0.05, 0.95), ...) 
+{
+    UseMethod("ess_quantile")
+}
+<bytecode: 0x000001f570d43780>
+<environment: namespace:posterior>
+
+=== ess_quantile.default ===
+function (x, probs = c(0.05, 0.95), names = TRUE, ...) 
+{
+    probs <- as.numeric(probs)
+    if (any(probs < 0 | probs > 1)) {
+        stop_no_call("'probs' must contain values between 0 and 1.")
+    }
+    names <- as_one_logical(names)
+    out <- ulapply(probs, .ess_quantile, x = x)
+    if (names) {
+        names(out) <- paste0("ess_q", probs * 100)
+    }
+    out
+}
+<bytecode: 0x000001f56cd2f470>
+<environment: namespace:posterior>
+
+=== .split_chains ===
+function (x) 
+{
+    x <- as.matrix(x)
+    niter <- NROW(x)
+    if (niter == 1L) {
+        return(x)
+    }
+    half <- niter/2
+    cbind(x[1:floor(half), ], x[ceiling(half + 1):niter, ])
+}
+<bytecode: 0x000001f56dd7b250>
+<environment: namespace:posterior>
+
+=== split_chains ===
+function (x, ...) 
+{
+    UseMethod("split_chains")
+}
+<bytecode: 0x000001f570bf9aa0>
+<environment: namespace:posterior>
+
+=== split_indices ===
+function (x) 
+{
+    strsplit(substr(x, 2, nchar(x) - 1), ",", fixed = TRUE)
+}
+<bytecode: 0x000001f56658c9c0>
+<environment: namespace:posterior>
+
+=== z_scale ===
+function (x, c = 3/8) 
+{
+    r <- rank(as.array(x), ties.method = "average")
+    z <- qnorm(backtransform_ranks(r, c = c))
+    z[is.na(x)] <- NA
+    if (!is.null(dim(x))) {
+        z <- array(z, dim = dim(x), dimnames = dimnames(x))
+    }
+    z
+}
+<bytecode: 0x000001f56cdb2db0>
+<environment: namespace:posterior>
+
+=== backtransform_ranks ===
+function (r, c = 3/8) 
+{
+    c <- as_one_numeric(c)
+    S <- length(r)
+    (r - c)/(S - 2 * c + 1)
+}
+<bytecode: 0x000001f56cda7488>
+<environment: namespace:posterior>
+
+=== autocovariance ===
+function (x) 
+{
+    N <- length(x)
+    varx <- var(x)
+    if (varx == 0) {
+        return(rep(0, N))
+    }
+    M <- nextn(N)
+    Mt2 <- 2 * M
+    yc <- x - mean(x)
+    yc <- c(yc, rep.int(0, Mt2 - N))
+    ac <- Re(fft(abs(fft(yc))^2, inverse = TRUE)[1:N])
+    ac <- ac/ac[1] * varx * (N - 1)/N
+    ac
+}
+<bytecode: 0x000001f56dd6b400>
+<environment: namespace:posterior>
+
+=== autocorrelation ===
+function (x) 
+{
+    ac <- autocovariance(x)
+    ac <- ac/ac[1]
+    ac
+}
+<bytecode: 0x000001f56655b9a0>
+<environment: namespace:posterior>
+
+=== .rhat ===
+function (x) 
+{
+    x <- as.matrix(x)
+    if (should_return_NA(x)) {
+        return(NA_real_)
+    }
+    nchains <- NCOL(x)
+    niterations <- NROW(x)
+    chain_mean <- matrixStats::colMeans2(x)
+    chain_var <- matrixStats::colVars(x, center = chain_mean)
+    var_between <- niterations * var(chain_mean)
+    var_within <- mean(chain_var)
+    sqrt((var_between/var_within + niterations - 1)/niterations)
+}
+<bytecode: 0x000001f566553688>
+<environment: namespace:posterior>
+
+=== rhat ===
+function (x, ...) 
+UseMethod("rhat")
+<bytecode: 0x000001f570c0a400>
+<environment: namespace:posterior>
+
+=== rhat.default ===
+function (x, ...) 
+{
+    rhat_bulk <- .rhat(z_scale(.split_chains(x)))
+    rhat_tail <- .rhat(z_scale(.split_chains(fold_draws(x))))
+    max(rhat_bulk, rhat_tail)
+}
+<bytecode: 0x000001f56650d268>
+<environment: namespace:posterior>
+
+=== rhat_basic ===
+function (x, ...) 
+UseMethod("rhat_basic")
+<bytecode: 0x000001f570c049b8>
+<environment: namespace:posterior>
+
+=== rhat_basic.default ===
+function (x, split = TRUE, ...) 
+{
+    split <- as_one_logical(split)
+    if (split) {
+        x <- .split_chains(x)
+    }
+    .rhat(x)
+}
+<bytecode: 0x000001f5664ea160>
+<environment: namespace:posterior>
+
+=== краевые случаи (конвенции) ===
+small n=10: basic=5 bulk=5 tail=5
+константа: basic=NA
+бинарная p=0.3: basic=917.3701 bulk=917.3701 tail=917.3701

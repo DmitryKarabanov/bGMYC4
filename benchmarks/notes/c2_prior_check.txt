@@ -1,0 +1,17 @@
+── B. sampler5 под новым приором ──
+T=4; L=2.5e-05; U=2500
+lambda1: mean 1.19075; теория 1.2 / усеч. 1.2; z = -0.73; ESS 2957; accept 0.883
+lambda2: mean 0.63971; теория 0.63636 / усеч. 0.63636364; z = 1.03; ESS 5590; accept 0.84
+
+── C. Детерминированный мини-2x2 (регрессия) ──
+V1: 0.28277 / 0.19551 / 0.25224 / 0.26949; argmax t=2
+V3: 0.10447 / 0.10066 / 0.22819 / 0.56669; argmax t=5
+V4: 0.11221 / 0.08543 / 0.19367 / 0.60869; argmax t=5
+
+── D. Новое тождество V4-V3 ──
+max|V4-V3 - gap43| = 2.66e-15
+Активность усечения (должна быть ~0):
+  t=2 pgamma(L*Expc,Ec)=2.5e-15 pgamma(U*Expc,Ec)=1
+  t=3 pgamma(L*Expc,Ec)=3.86e-12 pgamma(U*Expc,Ec)=1
+  t=4 pgamma(L*Expc,Ec)=6.05e-09 pgamma(U*Expc,Ec)=1
+  t=5 pgamma(L*Expc,Ec)=5e-05 pgamma(U*Expc,Ec)=1

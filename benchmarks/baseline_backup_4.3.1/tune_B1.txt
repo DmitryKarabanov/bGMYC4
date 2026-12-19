@@ -1,0 +1,12 @@
+HEAD: 1d17d51_benchmarks: Bosmina reconnaissance — 601 specimens, 220 haplotypes, tree-sample ESS, no cutoff plateau
+Статус git:  M .gitignore |  M benchmarks/bosmina/findings.md | ?? benchmarks/baseline/
+east10: 10 деревьев, 215 типсов, Nnode=214
+раунд 1: scale=8/30/10  accept=0.477/0.673/0.319
+раунд 2: scale=5.61/14.24/10.39  accept=0.399/0.582/0.31
+раунд 3: scale=4.6/8.09/10.59  accept=0.372/0.491/0.303
+раунд 4: scale=3.99/5.52/10.65  accept=0.378/0.428/0.308
+ИТОГ scale (кандидат): 3.410213417155656 / 4.273916906120883 / 10.818436474120736
+Контроль 50k: выборок 900; accept=0.347/0.391/0.299
+ESS (py/pc/th/logpost): 900/900/900/900; доля от n: 1/1/1/1
+порог: среднее 23.62; HPD [16, 32]; медиана 24
+scale_B1 ФИНАЛ: 3.410213417155656 / 4.273916906120883 / 10.818436474120736

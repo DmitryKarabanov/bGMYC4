@@ -1,0 +1,25 @@
+=== mcse ===
+function (x, size = NULL, g = NULL, r = 3, method = "bm", warn = FALSE) 
+{
+    x <- as.numeric(x)
+    n <- length(x)
+    method <- match.arg(method, choices = c("bm", "obm", "bartlett", 
+        "tukey", "lug"))
+    if (method == "lug") {
+        method <- "bm"
+        r <- 3
+    }
+    calls <- mcse.multi(x, method = method, r = r, size = size, 
+        g = g, adjust = FALSE, blather = FALSE)
+    se <- as.numeric(sqrt(calls$cov/n))
+    mu.hat <- calls$est
+    value <- list(est = mu.hat, se = se)
+    value
+}
+<bytecode: 0x000001f56cad7770>
+<environment: namespace:mcmcse>
+t: n=3600 b=11 | ref=994.544943 ref(size=b)=994.544943 mine(b)=1392.708429 |Δ|=3.98e+02 | rho1=0.310 k1=8 th=0.0327
+pc: n=3600 b=38 | ref=291.271021 ref(size=b)=291.271021 mine(b)=391.438247 |Δ|=1.00e+02 | rho1=0.783 k1=18 th=0.0327
+py: n=3600 b=21 | ref=913.841358 ref(size=b)=913.841358 mine(b)=1083.737445 |Δ|=1.70e+02 | rho1=0.555 k1=6 th=0.0327
+ar1: n=3600 b=29 | ref=669.231962 ref(size=b)=669.231962 mine(b)=766.701997 |Δ|=9.75e+01 | rho1=0.698 k1=10 th=0.0327
+iid: n=3600 b=1 | ref=3600.000000 ref(size=b)=3600.000000 mine(b)=3600.000000 |Δ|=9.09e-13 | rho1=0.032 k1=1 th=0.0327

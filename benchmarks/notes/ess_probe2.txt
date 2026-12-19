@@ -1,0 +1,128 @@
+
+=== mcse.mat ===
+function (x, size = NULL, g = NULL, method = "bm", r = 3) 
+{
+    if (!is.matrix(x) && !is.data.frame(x)) 
+        stop("'x' must be a matrix or data frame.")
+    num = ncol(x)
+    vals = matrix(NA, num, 2)
+    colnames(vals) = c("est", "se")
+    rownames(vals) = colnames(x)
+    res = apply(x, 2, mcse, size = size, g = g, method = method, 
+        r = r)
+    for (i in 1:num) vals[i, ] = c(res[[i]]$est, res[[i]]$se)
+    vals
+}
+<bytecode: 0x000001f56c3495c0>
+<environment: namespace:mcmcse>
+
+=== batchSize ===
+function (x, method = c("bm", "obm", "bartlett", "tukey", "sub"), 
+    g = NULL, fast = TRUE) 
+{
+    method <- match.arg(method)
+    chain <- as.matrix(x)
+    if (!is.matrix(chain) && !is.data.frame(chain)) 
+        stop("'x' must be a matrix or data frame.")
+    p <- ncol(chain)
+    n <- sum(!is.na(chain[, 1]))
+    if (is.function(g)) {
+        chain <- apply(chain, 1, g)
+        if (is.vector(chain)) {
+            chain <- as.matrix(chain)
+        }
+        else {
+            chain <- t(chain)
+        }
+    }
+    if (n < (p + 1)) 
+        stop("sample size is insufficient for a Markov chain of this dimension")
+    order.max <- min(p, n - 1L, floor(10 * log10(n)))
+    xacf = matrix(, nrow = order.max + 1, ncol = p)
+    if (fast) {
+        last = min(n, 50000)
+        chain2 = as.matrix(chain[(n - last + 1):n, ])
+        xacf = sapply(1:p, function(i) acf(chain2[, i], type = "covariance", 
+            lag.max = order.max, plot = FALSE, demean = TRUE, 
+            na.action = na.pass)$acf)
+    }
+    else {
+        xacf = sapply(1:p, function(i) acf(chain[, i], type = "covariance", 
+            lag.max = order.max, plot = FALSE, demean = TRUE, 
+            na.action = na.pass)$acf)
+    }
+    if (sum(xacf[1, ] == 0) > 0) {
+        b <- 1
+        print("No variability observed in a component. Setting batch size to 1")
+    }
+    else {
+        threshold = qnorm((1.95)/2)/sqrt(n)
+        b = batchsize_cpp(n, p, xacf, order.max, method, threshold)
+        b <- min(b, floor(n/(p + 1)))
+        if (n > 10) 
+            b <- min(b, floor(n/10))
+        b <- floor(b)
+    }
+    return(b)
+}
+<bytecode: 0x000001f56cae9170>
+<environment: namespace:mcmcse>
+
+=== batchSize_old ===
+function (x, method = "bm", g = NULL) 
+{
+    chain <- as.matrix(x)
+    if (!is.matrix(chain) && !is.data.frame(chain)) 
+        stop("'x' must be a matrix or data frame.")
+    if (is.function(g)) {
+        chain <- apply(chain, 1, g)
+        if (is.vector(chain)) {
+            chain <- as.matrix(chain)
+        }
+        else {
+            chain <- t(chain)
+        }
+    }
+    n <- dim(chain)[1]
+    ar_fit <- apply(chain, 2, arp_approx)^2
+    coeff <- (sum(ar_fit[1, ])/sum(ar_fit[2, ]))^(1/3)
+    b.const <- (3/2 * n) * (method == "obm" || method == "bartlett" || 
+        method == "tukey") + (n) * (method == "bm")
+    b <- b.const^(1/3) * coeff
+    if (b <= 1) 
+        b <- 1
+    b <- floor(b)
+    return(b)
+}
+<bytecode: 0x000001f56bc1bbe0>
+<environment: namespace:mcmcse>
+
+=== mbmC ===
+function (chain, b) 
+{
+    .Call(`_mcmcse_mbmC`, chain, b)
+}
+<bytecode: 0x000001f56e8a42e8>
+<environment: namespace:mcmcse>
+
+=== mcseqbm ===
+function (x, b, xi_hat) 
+{
+    .Call(`_mcmcse_mcseqbm`, x, b, xi_hat)
+}
+<bytecode: 0x000001f56bc12aa8>
+<environment: namespace:mcmcse>
+
+=== .tip_descendants ===
+function (tr) 
+NULL
+
+ref ess = 994.5449 
+b= 60 ess=855.418902 |Δ|=1.39e+02
+b= 15 ess=1218.212150 |Δ|=2.24e+02
+b=180 ess=840.269714 |Δ|=1.54e+02
+b=120 ess=835.463729 |Δ|=1.59e+02
+b= 10 ess=1382.852868 |Δ|=3.88e+02
+b= 20 ess=1181.352159 |Δ|=1.87e+02
+b= 30 ess=1052.313269 |Δ|=5.78e+01
+b= 50 ess=989.189961 |Δ|=5.35e+00

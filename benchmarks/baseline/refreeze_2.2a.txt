@@ -1,0 +1,23 @@
+Пакет: 4.4.0 | R: R version 4.5.1 (2025-06-13 ucrt) | RNGkind: Mersenne-Twister/Inversion/Rejection
+Старт: 2026-12-11 14:03:13
+Бэкап создан: C:/GEN/bGMYC4/benchmarks/baseline/local_B1_east10_pre2.2a.rds
+Старый слепок: 4.4.0 (до prior_check), 10 деревьев
+
+── Научные поля (обязаны совпасть побитово) ──
+  par              identical = TRUE
+  threshold_table  identical = TRUE
+  probmat          identical = TRUE
+  specprobs        identical = TRUE
+  rates            identical = TRUE
+
+── meta ──
+  meta identical = TRUE (ожидаю TRUE)
+
+── summary ──
+  identical(old, new) = FALSE (ожидаю FALSE)
+  summary без prior_check identical = TRUE (ожидаю TRUE)
+  prior_check добавлен (py/pc/th, по 9 полей); HPD-ширина порога = 21
+  note: Pooled across trees: a mixture of conditional posteriors; prior bounds from the first tree.
+
+Сохранено: C:/GEN/bGMYC4/benchmarks/baseline/B1_east10.rds (0.58 МБ)
+ГОТОВО: 2026-12-11 14:04:55

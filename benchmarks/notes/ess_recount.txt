@@ -1,0 +1,61 @@
+ESS-recount. Старт: 2026-12-10 11:56:18
+Строк: 216 (ожидаю 216 = 2 × 36 × 3)
+
+── Якорь S20 r2 V2 t300 (200k), t ──
+basic 1002.2973 (ожидаю 1002.2973)
+bulk  864.7697 (ожидаю 864.7697)
+tail  1279.0153 (ожидаю 1279.0153)
+
+── К1: ESS(t) ──
+50k: цепей 36; mcmcse<400: 8; basic<400: 6; bulk<400: 6; tail<400: 4; tail NA: 10
+   bulk: min 88; медиана 814; max 953
+   ФЛАГ bulk: S20 r2 V2 t300 = 88.2
+   ФЛАГ bulk: S20 r2 V2 t60 = 283.3
+   ФЛАГ bulk: S20 r2 V2wide t300 = 88.2
+   ФЛАГ bulk: S20 r2 V2wide t60 = 283.3
+   ФЛАГ bulk: S40 r2 V2 t300 = 232.6
+   ФЛАГ bulk: S40 r2 V2wide t300 = 232.6
+200k: цепей 36; mcmcse<400: 0; basic<400: 0; bulk<400: 0; tail<400: 0; tail NA: 8
+   bulk: min 865; медиана 3298; max 3675
+
+── Вырожденный tail у t (структурно, не провал) ──
+   50k S20 r1 V1 t300
+   50k S20 r1 V1 t60
+   50k S20 r1 V2 t300
+   50k S20 r1 V2 t60
+   50k S20 r1 V2wide t300
+   50k S20 r1 V2wide t60
+   50k S60 r2 V2 t300
+   50k S60 r2 V2 t60
+   50k S60 r2 V2wide t300
+   50k S60 r2 V2wide t60
+   200k S20 r1 V1 t300
+   200k S20 r1 V1 t60
+   200k S20 r1 V2 t300
+   200k S20 r1 V2 t60
+   200k S20 r1 V2wide t300
+   200k S20 r1 V2wide t60
+   200k S60 r2 V1 t300
+   200k S60 r2 V1 t60
+
+── Отношение к mcmcse (t) ──
+ess_basic: медиана 0.975; диапазон 0.483–1.163
+ess_bulk: медиана 0.975; диапазон 0.419–1.142
+ess_tail: медиана 0.963; диапазон 0.753–1.584
+
+── B. Bosmina (800 деревьев) ──
+tree_stats.csv: 800 строк; колонки: root_height, total_length, cherries, LTT_2pct, LTT_5pct, LTT_10pct, LTT_20pct, LTT_40pct
+  root_height        basic   761.1  bulk   780.4  tail   763.6
+  total_length       basic    68.9  bulk    68.7  tail   216.8
+  cherries           basic   664.7  bulk   663.1  tail   595.1
+  LTT_2pct           basic    95.3  bulk    96.3  tail   149.8
+  LTT_5pct           basic   114.0  bulk   114.1  tail   332.9
+  LTT_10pct          basic   277.2  bulk   272.7  tail   423.0
+  LTT_20pct          basic   240.8  bulk   239.0  tail   233.4
+  LTT_40pct          basic   258.3  bulk   261.1  tail   343.5
+clusters_by_threshold.csv: 800 строк; колонки: V1, V2, V3, V4
+  V1                 basic    89.4  bulk    89.5  tail   166.9
+  V2                 basic   146.1  bulk   146.3  tail   434.8
+  V3                 basic   218.3  bulk   220.8  tail   469.0
+  V4                 basic   243.6  bulk   244.5  tail   384.9
+Готово: 2026-12-10 11:56:18

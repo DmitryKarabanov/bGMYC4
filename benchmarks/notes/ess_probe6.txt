@@ -1,0 +1,85 @@
+2.1a конвенции. Старт: 2026-12-10 11:28:38
+posterior 1.8.1 (ожидаю 1.8.1); bGMYC4 4.4.0 (ожидаю 4.4.0)
+
+=== fold_draws ===
+function (x) 
+{
+    abs(x - median(x))
+}
+<bytecode: 0x000001f56e507d00>
+<environment: namespace:posterior>
+
+=== should_return_NA ===
+function (x, tol = .Machine$double.eps) 
+{
+    if (anyNA(x) || checkmate::anyInfinite(x)) {
+        return(TRUE)
+    }
+    is_constant(x, tol = tol)
+}
+<bytecode: 0x000001f56dd6f8f0>
+<environment: namespace:posterior>
+
+=== is_constant ===
+function (x, tol = .Machine$double.eps) 
+{
+    r <- range(x)
+    spread <- r[2] - r[1]
+    r[1] == r[2] || (is.finite(spread) && spread <= tol * max(abs(r)))
+}
+<bytecode: 0x000001f56dd6d330>
+<environment: namespace:posterior>
+
+=== rhat.default ===
+function (x, ...) 
+{
+    rhat_bulk <- .rhat(z_scale(.split_chains(x)))
+    rhat_tail <- .rhat(z_scale(.split_chains(fold_draws(x))))
+    max(rhat_bulk, rhat_tail)
+}
+<bytecode: 0x000001f56650d268>
+<environment: namespace:posterior>
+
+=== rhat_basic.default ===
+function (x, split = TRUE, ...) 
+{
+    split <- as_one_logical(split)
+    if (split) {
+        x <- .split_chains(x)
+    }
+    .rhat(x)
+}
+<bytecode: 0x000001f5664ea160>
+<environment: namespace:posterior>
+
+=== ess_bulk.default ===
+function (x, ...) 
+{
+    .ess(z_scale(.split_chains(x)))
+}
+<bytecode: 0x000001f56cdb9cc0>
+<environment: namespace:posterior>
+
+=== ess_tail.default ===
+function (x, ...) 
+{
+    q05_ess <- ess_quantile(x, 0.05)
+    q95_ess <- ess_quantile(x, 0.95)
+    min(q05_ess, q95_ess)
+}
+<bytecode: 0x000001f56cd29e50>
+<environment: namespace:posterior>
+
+=== краевые случаи: posterior против нашего .ess_basic ===
+чистый iid 200: posterior=207.2494 | ours=207.2494
+один NA: posterior=NA | ours=ERROR: пропущенное значение, а нужно TRUE/FALSE
+один Inf: posterior=NA | ours=100
+константа: posterior=NA | ours=NA
+почти-константа (отн. разброс < eps): posterior=NA | ours=204.1237
+fold чётный 1:10: 4.5 3.5 2.5 1.5 0.5 0.5 1.5 2.5 3.5 4.5
+fold нечётный 1:9: 4 3 2 1 0 1 2 3 4
+
+=== якоря Rhat для тестов 2.1b ===
+rhat(M)=1.007334866; rhat_basic(M)=1.007421433
+rhat(binary .3)=0.9997060478
+Готово: 2026-12-10 11:28:56
