@@ -26,11 +26,6 @@
   bit-identical to sequential). VI internals use guarded `tabulate()` joint counts 
   and precomputed partition entropies; the point estimate is unchanged 
   (partition identical, VI within 1e-10).
-- `bgmyc.lik_fast()`: H4 two-slot LRU cache for the powered sums (`cs` by `(t,pc)`, 
-  `last` by `(t,py)`), alphabet cap raised 10→20, and a bounded table cache 
-  (per-table and total ceilings with LRU eviction, overridable via 
-  `options(bgmyc.fast_table_max=)` / `options(bgmyc.fast_mem_max=)`); 
-  samples remain bit-identical and memory is bounded.
 - `bgmyc.lik_fast()`: alphabet cap raised 10→20 (measured neutral on small trees, 
   ~23% faster on 600-tip trees; caps below 10 are markedly slower on large trees) 
   and a bounded table cache with per-table / total memory ceilings. Cap and ceilings 
