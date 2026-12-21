@@ -1,0 +1,14 @@
+время: 2026-12-21 10:07:39
+ветка: fast-lik
+коммит: 01117db
+origin/fast-lik: 01117db == локальный
+git status:  M .gitignore
+R: R version 4.5.1 (2025-06-13 ucrt)
+bGMYC4: 4.4.0 | C:/Users/Professional/AppData/Local/R/win-library/4.5/bGMYC4
+дефолт singlephy$likelihood: bgmyc.lik_fast
+отпечатки: проверено функций 70 | расхождений: 0
+опции: bgmyc.fast_cap=NULL; bgmyc.fast_table_max=NULL; bgmyc.fast_mem_max=NULL
+файл: benchmarks/notes/k3_step0_audit.R НЕТ
+файл: benchmarks/notes/checkrates_proto.R НЕТ
+файл: benchmarks/baseline/B1_east10.rds есть
+файл: benchmarks/baseline/guard_default.R есть
