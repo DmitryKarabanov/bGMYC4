@@ -66,3 +66,11 @@ loaded via a namespace (and not attached):
 [43] pkgconfig_2.0.3      desc_1.4.3           callr_3.7.6          pillar_1.11.1        glue_1.8.1           Rcpp_1.1.1-1.1       xfun_0.60           
 [50] tibble_3.3.1         rstudioapi_0.18.0    knitr_1.51           nlme_3.1-170         testthat_3.3.2       compiler_4.5.1       roxygen2_8.1.1      
 [57] distributional_0.9.0
+
+
+К3 (21.12.2026, коммит 64d3b51): checkrates() переписан (группировка по порогу +
+алфавит, guard 0^0, dat=). Поле rates в слепках НЕ воспроизводится побитово текущим
+пакетом: наблюдаемое расхождение ≤ 4.51e-15 отн. при объявленном допуске 1e-8
+(вариант a, решение 18.12). Остальные научные поля (par / threshold_table / probmat /
+specprobs / summary, conv у MCC) по-прежнему побитово. guard_default пиннит
+likelihood = bgmyc.lik и сравнивает rates через all.equal(tolerance = 1e-8).
