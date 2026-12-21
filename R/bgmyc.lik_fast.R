@@ -1,9 +1,10 @@
-#' Fast profile GMYC log-likelihood (opt-in)
+#' Fast profile GMYC log-likelihood (default since 4.4.0)
 #'
-#' A drop-in alternative for the `likelihood` argument of [bgmyc.gibbs()],
-#' [bgmyc.singlephy()], [bgmyc.multiphylo()] and [bgmyc.chains()]. Returns the
-#' same profile log-likelihood as [bgmyc.lik()] without materialising the matrix
-#' of powered lineage counts.
+#' The default `likelihood` of [bgmyc.singlephy()], [bgmyc.multiphylo()] and
+#' [bgmyc.chains()] since K2 (4.4.0); also usable directly in [bgmyc.gibbs()].
+#' Returns the same profile log-likelihood as [bgmyc.lik()] without materialising
+#' the matrix of powered lineage counts. [bgmyc.lik()] is untouched and remains
+#' the documented bit-for-bit 4.3.x reproduction path.
 #'
 #' @param params Numeric vector `c(py, pc, t)`.
 #' @param data Output of [bgmyc.dataprep()], as passed by the sampler.

@@ -37,8 +37,12 @@
 #'   proposals; larger = more conservative) and `t` (rounded normal random walk;
 #'   larger = more liberal). Tune via acceptance rates (target roughly 0.2--0.4).
 #' @param sampler MCMC sampler function; default [bgmyc.gibbs()].
-#' @param likelihood Log-likelihood function; default [bgmyc.lik()] (profile ML
-#'   estimates of branching rates, Nee 2001).
+#' @param likelihood Log-likelihood function; default [bgmyc.lik_fast()] since
+#'   4.4.0: the same profile likelihood as [bgmyc.lik()] (profile ML estimates of
+#'   branching rates, Nee 2001) with reordered summation — sampled parameters,
+#'   acceptance rates and conspecificity matrices are bit-identical, the
+#'   log-posterior column differs by at most 1e-12. Pass [bgmyc.lik()] to
+#'   reproduce 4.3.x bit-for-bit.
 #' @param prior Log-prior function; default [bgmyc.prior()] (uniform). Replace
 #'   `dunif` with `dgamma`/`dlnorm` for other prior families.
 #'
@@ -68,7 +72,7 @@
 #' plot(res)
 #' @export
 bgmyc.singlephy <-
-  function(phylo, mcmc, burnin, thinning, py1=0, py2=2, pc1=0, pc2=2, t1=2, t2=NULL, scale=c(20, 10, 5.00), start=NULL, sampler=bgmyc.gibbs, likelihood=bgmyc.lik, prior=bgmyc.prior){
+  function(phylo, mcmc, burnin, thinning, py1=0, py2=2, pc1=0, pc2=2, t1=2, t2=NULL, scale=c(20, 10, 5.00), start=NULL, sampler=bgmyc.gibbs, likelihood=bgmyc.lik_fast, prior=bgmyc.prior){
     bgmyc.dataprep(phylo)->dat
     NNodes <- dat$tree$Nnode
     if (is.null(t2))    t2 <- NNodes

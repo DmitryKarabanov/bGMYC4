@@ -30,6 +30,24 @@ into marginal posterior probabilities of species limits and pairwise conspecific
 
 ---
 
+## What's new in 4.4.0 (development branch `fast-lik`)
+
+- **Fast likelihood is now the default.** `bgmyc.singlephy()`, `bgmyc.multiphylo()`
+  and `bgmyc.chains()` use `bgmyc.lik_fast()`: the same profile likelihood with
+  reordered summation, without materialising the matrix of powered lineage counts.
+  Measured on 50,000-iteration chains: **9.2x** (215 tips), **12.7x** (220 tips),
+  **8.3x** (601 tips); a 100-tree pool ran 628 s -> 60 s.
+- **Results do not change.** Protocol B, four fixtures, one seed, default vs
+  explicit `bgmyc.lik`: sampled parameters, acceptance rates, threshold tables,
+  conspecificity matrices, species probabilities, `summary()` and `checkrates()`
+  are bit-identical; the log-posterior column differs by at most 4.6e-13.
+  ESS and split-Rhat are bit-identical.
+- **Reproducing 4.3.x.** `bgmyc.lik()` is untouched — pass `likelihood = bgmyc.lik`
+  to reproduce earlier runs bit-for-bit.
+- The CRAN release 4.3.1 is unaffected; 4.4.0 is in development.
+
+---
+
 ## What's new in 4.3.1
 
 - **Fast post-processing.** `spec.probmat()` and `bgmyc.spec()` exploit the fact that the species

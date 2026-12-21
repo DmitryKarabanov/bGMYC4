@@ -11,6 +11,8 @@
 #'   Hastings correction; `t` uses a symmetric rounded-normal random walk
 #'   (Hastings ratio 1), rejected outside `[2, Nnode]`. Retained samples are
 #'   `seq(burnin + thinning, m, by = thinning)`.
+#'   Unlike the wrappers, `bgmyc.gibbs()` has no default for `likelihood`;
+#'   pass it explicitly (the wrappers default to [bgmyc.lik_fast()]).
 #'
 #' @return An object of class `"singlebgmyc"` (see [bgmyc.singlephy()]).
 #' @examples
@@ -29,7 +31,8 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
   NNodes <- data$tree$Nnode
   ## t2 = NULL -> full range
   if (is.null(t2)) t2 <- NNodes
-  ## Optional cache for bgmyc.lik_fast(); the default likelihood never reads it.
+  ## Cache for bgmyc.lik_fast() — the default likelihood since K2 (4.4.0).
+  ## bgmyc.lik() (the 4.3.x reproduction path) ignores it; attaching is harmless.
   ## Assigning a field makes a local shallow copy of `data`: the caller's object
   ## is not modified and the large matrices are not duplicated.
   ## Threshold tables are pure functions of (data, t), they can be shared

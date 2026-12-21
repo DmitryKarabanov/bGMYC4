@@ -2,7 +2,7 @@
 % Please edit documentation in R/bgmyc.lik_fast.R
 \name{bgmyc.lik_fast}
 \alias{bgmyc.lik_fast}
-\title{Fast profile GMYC log-likelihood (opt-in)}
+\title{Fast profile GMYC log-likelihood (default since 4.4.0)}
 \usage{
 bgmyc.lik_fast(params, data)
 }
@@ -15,10 +15,11 @@ bgmyc.lik_fast(params, data)
 Log-likelihood (scalar); \code{-Inf} for invalid states.
 }
 \description{
-A drop-in alternative for the \code{likelihood} argument of \code{\link[=bgmyc.gibbs]{bgmyc.gibbs()}},
-\code{\link[=bgmyc.singlephy]{bgmyc.singlephy()}}, \code{\link[=bgmyc.multiphylo]{bgmyc.multiphylo()}} and \code{\link[=bgmyc.chains]{bgmyc.chains()}}. Returns the
-same profile log-likelihood as \code{\link[=bgmyc.lik]{bgmyc.lik()}} without materialising the matrix
-of powered lineage counts.
+The default \code{likelihood} of \code{\link[=bgmyc.singlephy]{bgmyc.singlephy()}}, \code{\link[=bgmyc.multiphylo]{bgmyc.multiphylo()}} and
+\code{\link[=bgmyc.chains]{bgmyc.chains()}} since K2 (4.4.0); also usable directly in \code{\link[=bgmyc.gibbs]{bgmyc.gibbs()}}.
+Returns the same profile log-likelihood as \code{\link[=bgmyc.lik]{bgmyc.lik()}} without materialising
+the matrix of powered lineage counts. \code{\link[=bgmyc.lik]{bgmyc.lik()}} is untouched and remains
+the documented bit-for-bit 4.3.x reproduction path.
 }
 \details{
 Powers are taken only over the distinct values of the coalescent

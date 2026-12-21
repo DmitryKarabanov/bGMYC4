@@ -46,7 +46,7 @@ bGMYC4 точно выделяет филогенетические линии (
 - [x] К0 Замеры «до» + счётчики (время и память)
 - [x] К1a Точный пакет: A (dataprep 2.34×), C (−12.3% вызовов), D (кэш, выигрыш ≤0.15 s), H (t2=NULL), E (parLapplyLB), гигиена (guard 5param) — всё побитово
 - [x] К1b Кэш H4 (two-slot) (H4 отвергнут замером), кап 10→20 + абс. потолок, .vi tabulate + guard, median cores, probmat reorder-skip, инвариант ML 
-- [ ] К2 Дефолт bgmyc.lik_fast (протокол B)
+- [x] К2 Дефолт bgmyc.lik_fast (протокол B) — закрыт 21.12.2026: выборки/матрицы побитово, logpost ≤4.6e-13, 9.2×/12.7×/8.3×
 - [ ] К3 checkrates (H7): guard 0^0 + прототип + dat=
 - [ ] К4 hovertemplate в plot.interactive.probmat
 - [ ] К5 κ-fast в benchmarks (инструмент переноса κ)

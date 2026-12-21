@@ -2,7 +2,7 @@
 
 ## New features
 
-- `bgmyc.lik_fast()` — opt-in alternative for the `likelihood` argument of
+- `bgmyc.lik_fast()` — the default `likelihood` since 4.4.0 (K2) in
   `bgmyc.singlephy()`, `bgmyc.multiphylo()`, `bgmyc.chains()` and `bgmyc.gibbs()`.
   Powers are taken only over the distinct values of the coalescent block, and the
   column sums are obtained with a single BLAS call, so the matrix of powered
@@ -32,16 +32,28 @@
   are overridable via `options(bgmyc.fast_cap=, bgmyc.fast_table_max=, bgmyc.fast_mem_max=)`. 
   Samples and acceptance remain bit-identical.
 
-## Defaults are unchanged
+## Default likelihood changed (K2)
 
-- `bgmyc.lik()` is untouched and remains the default; results with default
-  settings are bit-for-bit identical to 4.3.1.
-- With `bgmyc.lik_fast()`, sampled parameters, acceptance rates and conspecificity
-  matrices were bit-identical in validation runs; the log-posterior column differed
-  by at most 4.6e-13 (tolerance policy: 1e-8).
-- `bgmyc.lik_fast()` falls back to `bgmyc.lik()` when the threshold has no multi-tip
-  species, when the value alphabet is large relative to the number of species, and
-  when called outside the sampler.
+- `bgmyc.lik_fast()` is now the default `likelihood` in `bgmyc.singlephy()`,
+  `bgmyc.multiphylo()` and `bgmyc.chains()`. `bgmyc.gibbs()` still requires an
+  explicit `likelihood`.
+- `bgmyc.lik()` is untouched and remains the documented bit-for-bit reproduction
+  path for 4.3.x: pass `likelihood = bgmyc.lik` to reproduce earlier runs.
+- Validated under protocol B on four fixtures (east10: 10 trees x 215 tips; a
+  100-tree posterior pool of 220 haplotypes; two MCC trees, 220 and 601 tips),
+  one seed, two arms (default vs explicit `bgmyc.lik`): sampled `py/pc/t`,
+  acceptance rates, threshold tables, `spec.probmat()`, `bgmyc.spec()`
+  probabilities, `summary()` and `checkrates()` were **bit-identical**; the
+  log-posterior column differed by at most 4.6e-13 (declared tolerance 1e-12).
+  ESS and split-Rhat were bit-identical as well.
+- The explicit-`bgmyc.lik` arm also reproduced the frozen reference snapshots
+  bit-for-bit on all four fixtures.
+- Speed (50,000-iteration chains; paired A/B in one session, arm rotation, gc,
+  canary): the default is 9.2x faster on 215 tips, 12.7x on 220 tips and 8.3x on
+  601 tips. A 100-tree pool ran 628 s -> 60 s.
+- `bgmyc.lik_fast()` falls back to `bgmyc.lik()` when the threshold has no
+  multi-tip species, when the value alphabet is large relative to the number of
+  species, and when called outside the sampler.
 
 ## Documentation
 

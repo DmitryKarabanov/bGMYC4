@@ -61,8 +61,12 @@ larger = more liberal). Tune via acceptance rates (target roughly 0.2--0.4).}
 \item{start}{Starting values for \verb{(py, pc, t)}. \code{NULL} (the default) uses
 the midpoint of each prior interval, which always lies inside the prior.}
 
-\item{likelihood}{Log-likelihood function; default \code{\link[=bgmyc.lik]{bgmyc.lik()}} (profile ML
-estimates of branching rates, Nee 2001).}
+\item{likelihood}{Log-likelihood function; default \code{\link[=bgmyc.lik_fast]{bgmyc.lik_fast()}} since
+4.4.0: the same profile likelihood as \code{\link[=bgmyc.lik]{bgmyc.lik()}} (profile ML estimates of
+branching rates, Nee 2001) with reordered summation — sampled parameters,
+acceptance rates and conspecificity matrices are bit-identical, the
+log-posterior column differs by at most 1e-12. Pass \code{\link[=bgmyc.lik]{bgmyc.lik()}} to
+reproduce 4.3.x bit-for-bit.}
 
 \item{prior}{Log-prior function; default \code{\link[=bgmyc.prior]{bgmyc.prior()}} (uniform). Replace
 \code{dunif} with \code{dgamma}/\code{dlnorm} for other prior families.}
@@ -79,6 +83,8 @@ Metropolis-within-Gibbs sampler used by \code{\link[=bgmyc.singlephy]{bgmyc.sing
 Hastings correction; \code{t} uses a symmetric rounded-normal random walk
 (Hastings ratio 1), rejected outside \verb{[2, Nnode]}. Retained samples are
 \code{seq(burnin + thinning, m, by = thinning)}.
+Unlike the wrappers, \code{bgmyc.gibbs()} has no default for \code{likelihood};
+pass it explicitly (the wrappers default to \code{\link[=bgmyc.lik_fast]{bgmyc.lik_fast()}}).
 }
 \examples{
 set.seed(123)

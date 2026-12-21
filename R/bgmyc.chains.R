@@ -22,7 +22,7 @@ bgmyc.chains <- function(phylo, mcmc, burnin, thinning,
                          py1 = 0, py2 = 2, pc1 = 0, pc2 = 2,
                          t1 = 2, t2 = NULL,
                          scale = c(20, 10, 5), start = NULL,
-                         sampler = bgmyc.gibbs, likelihood = bgmyc.lik,
+                         sampler = bgmyc.gibbs, likelihood = bgmyc.lik_fast,
                          prior = bgmyc.prior,
                          nchains = 4L, seed = NULL, cores = 1L,
                          dispersed = TRUE) {
