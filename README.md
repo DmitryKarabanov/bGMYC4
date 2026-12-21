@@ -45,6 +45,12 @@ into marginal posterior probabilities of species limits and pairwise conspecific
 - **Reproducing 4.3.x.** `bgmyc.lik()` is untouched — pass `likelihood = bgmyc.lik`
   to reproduce earlier runs bit-for-bit.
 - The CRAN release 4.3.1 is unaffected; 4.4.0 is in development.
+- **Faster, safer `checkrates()`.** Branching-rate diagnostics are grouped by threshold
+  and collapsed over the alphabet of lineage counts: **3.6-13x** in paired benchmarks.
+  A new `dat=` argument reuses a prepared tree for single-tree results (**26-57x**).
+  Empty intervals no longer contribute rate at exponent 0 (`0^0` bug), and thresholds
+  without multi-tip species return `NA`. Rates change by at most 4.5e-15 relative;
+  sampler output is untouched.
 
 ---
 

@@ -4,16 +4,23 @@
 \alias{checkrates}
 \title{Branching rates and model-fit diagnostics}
 \usage{
-checkrates(result)
+checkrates(result, dat = NULL)
 }
 \arguments{
 \item{result}{A \code{"singlebgmyc"} or \code{"multibgmyc"} object.}
+
+\item{dat}{Optional output of \code{\link[=bgmyc.dataprep]{bgmyc.dataprep()}} for \code{result$tree}, to avoid
+preparing the same tree again. \strong{Single-tree results only}: for a
+\code{"multibgmyc"} pool every tree is prepared in turn, and passing \code{dat} is an
+error (a list of preparations for a large pool would be enormous).}
 }
 \value{
 Object of class \code{"bgmycrates"}: matrix with columns \code{p.div}, \code{p.coal},
 \code{threshold}, \code{lambda.div}, \code{lambda.coal}, \code{lambda.div.mod}. The last is
 \code{lambda.div * t^p.div / t}, i.e. the fold change in speciation rate from
 the root to the last speciation event (Reid & Carstens 2012).
+Rows with a threshold outside \verb{2..Nnode} (or \code{NA}) are \code{NA}; a threshold
+with no multi-tip species gives \code{lambda.coal = NA}.
 }
 \description{
 Recomputes the Yule and coalescent branching rates for every retained MCMC
@@ -21,10 +28,20 @@ sample. GMYC assumes the two processes act on very different time scales
 (roughly an order of magnitude apart); if the rates are similar, the
 threshold is indistinct and results unreliable.
 }
+\details{
+Samples are grouped by threshold and each denominator is collapsed
+over the alphabet of lineage counts, so the cost follows the number of
+distinct thresholds rather than the number of samples. Empty intervals
+contribute zero rate for any exponent, including \code{p = 0} (\code{0^0} is treated
+as 0, not 1).
+}
 \examples{
 set.seed(123)
 data(east10)
 res <- bgmyc.singlephy(east10[[1]], mcmc = 100, burnin = 10, thinning = 10)
 rates <- checkrates(res)
 plot(rates)
+
+## single tree: reuse an existing preparation
+rates2 <- checkrates(res, dat = bgmyc.dataprep(res$tree))
 }

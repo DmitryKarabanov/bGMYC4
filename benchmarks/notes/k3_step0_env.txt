@@ -1,14 +1,14 @@
-время: 2026-12-21 10:07:39
+время: 2026-12-21 11:15:05
 ветка: fast-lik
-коммит: 01117db
-origin/fast-lik: 01117db == локальный
-git status:  M .gitignore
+коммит: 02f1c6c
+origin/fast-lik: 02f1c6c == локальный
+git status:  M .gitignore |  M R/checkrates.R |  M man/checkrates.Rd | ?? R/utils_checkrates.R | ?? benchmarks/notes/checkrates_proto.R | ?? benchmarks/notes/k3_g3_diag.R | ?? benchmarks/notes/k3_step1b_gates.R | ?? benchmarks/notes/k3_step1b_gates.txt
 R: R version 4.5.1 (2025-06-13 ucrt)
 bGMYC4: 4.4.0 | C:/Users/Professional/AppData/Local/R/win-library/4.5/bGMYC4
 дефолт singlephy$likelihood: bgmyc.lik_fast
-отпечатки: проверено функций 70 | расхождений: 0
+отпечатки: проверено функций 74 | расхождений: 0
 опции: bgmyc.fast_cap=NULL; bgmyc.fast_table_max=NULL; bgmyc.fast_mem_max=NULL
-файл: benchmarks/notes/k3_step0_audit.R НЕТ
-файл: benchmarks/notes/checkrates_proto.R НЕТ
+файл: benchmarks/notes/k3_step0_audit.R есть
+файл: benchmarks/notes/checkrates_proto.R есть
 файл: benchmarks/baseline/B1_east10.rds есть
 файл: benchmarks/baseline/guard_default.R есть

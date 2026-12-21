@@ -1,7 +1,7 @@
 version: 4.4.0
 likelihood: bgmyc.lik (явный пин; путь воспроизведения 4.3.x)
 rates: all.equal tolerance=1e-8 (K3, variant a); other fields identical
-rates max|d|: 0e+00 max rel: 0e+00
+rates max|d|: 1.136868e-12 max rel: 2.697322e-15
 par TRUE
 threshold_table TRUE
 probmat TRUE

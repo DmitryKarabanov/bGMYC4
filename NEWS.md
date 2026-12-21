@@ -31,6 +31,26 @@
   and a bounded table cache with per-table / total memory ceilings. Cap and ceilings 
   are overridable via `options(bgmyc.fast_cap=, bgmyc.fast_table_max=, bgmyc.fast_mem_max=)`. 
   Samples and acceptance remain bit-identical.
+- **Bug fix — `checkrates()` and `0^0`.** Empty intervals no longer contribute rate
+  when the rate-change exponent is `0`. Previously `0^0` evaluated to `1`, inflating
+  the denominator and underestimating `lambda.coal` (7.7% on a boundary probe).
+  Empty intervals now contribute zero for any exponent, consistent with
+  `gmyc.5parameter.lik()`.
+- **Bug fix — degenerate thresholds.** `checkrates()` returns `lambda.coal = NA`
+  for a threshold with no multi-tip species (previously `NaN`), and `NA` rows for
+  thresholds outside `2..Nnode` or equal to `NA`.
+- **Faster `checkrates()`.** Samples are grouped by threshold and each denominator
+  is collapsed over the alphabet of lineage counts, so cost follows the number of
+  distinct thresholds rather than the number of samples; the result matrix is
+  preallocated. Paired same-session benchmarks: **4.1x** (10 trees x 215 tips),
+  **3.6x** (100 x 220), **13.1x** (MCC, 220 tips), **3.9x** (MCC, 601 tips).
+- **New `dat=` argument.** `checkrates(result, dat = )` reuses an existing
+  `bgmyc.dataprep()` preparation for **single-tree** results: **26x** and **57x**
+  on the two MCC benchmarks. For a `"multibgmyc"` pool passing `dat` is an error
+  by design — each tree is prepared in turn.
+- **Numerics.** Rates differ from 4.3.x by at most `4.5e-15` relative (observed
+  maximum over four frozen fixtures; declared tolerance `1e-8`). Class, columns
+  and row order are unchanged; sampler output is unaffected.
 
 ## Default likelihood changed (K2)
 
