@@ -39,7 +39,7 @@ test_that("median cores invariance and precomputed-H consistency", {
   res <- bgmyc.singlephy(east10[[1]], mcmc = 200, burnin = 20, thinning = 10)
   p <- bgmyc.partitions(res)
   m1 <- bgmyc.median(p)
-  m4 <- bgmyc.median(p, cores = 4)
+  m4 <- bgmyc.median(p, cores = safe_cores(4))
   expect_identical(m1, m4)
   vi_direct <- vapply(seq_len(nrow(p$partitions)), function(j)
     bGMYC4:::.vi(p$partitions[m1$row, ], p$partitions[j, ]), numeric(1))
