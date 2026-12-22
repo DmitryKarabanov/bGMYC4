@@ -19,6 +19,8 @@ benchmarks/bosmina/haplotypes.csv
 benchmarks/bosmina/label_map.csv
 benchmarks/baseline_backup_4.3.1/
 benchmarks/sim/m22d/
+benchmarks/notes/k4_probe_customdata*
+benchmarks/notes/k4_probe_text*
 benchmarks/sim/m22e/
 benchmarks/sim/**/*.rds
 !benchmarks/bosmina/s22e_tier2_pool.csv
