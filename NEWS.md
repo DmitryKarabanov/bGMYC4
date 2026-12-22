@@ -51,6 +51,11 @@
 - **Numerics.** Rates differ from 4.3.x by at most `4.5e-15` relative (observed
   maximum over four frozen fixtures; declared tolerance `1e-8`). Class, columns
   and row order are unchanged; sampler output is unaffected.
+- `plot.interactive.probmat()` now renders tooltips via plotly `hovertemplate`
+  (`%{y}`/`%{x}`/`%{z:.3f}`) with a 5-level interpretation matrix instead of one
+  unique hover string per cell. On a 601-tip matrix the self-contained HTML shrinks
+  ~4x (116 MB -> 29 MB); heatmap, tree alignment and interpretation thresholds are
+  unchanged (K4).
 
 ## Default likelihood changed (K2)
 

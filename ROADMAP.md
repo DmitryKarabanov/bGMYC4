@@ -50,7 +50,7 @@ bGMYC4 точно выделяет филогенетические линии (
 - [x] К1b Кэш H4 (two-slot) (H4 отвергнут замером), кап 10→20 + абс. потолок, .vi tabulate + guard, median cores, probmat reorder-skip, инвариант ML 
 - [x] К2 Дефолт bgmyc.lik_fast (протокол B) — закрыт 21.12.2026: выборки/матрицы побитово, logpost ≤4.6e-13, 9.2×/12.7×/8.3×
 - [x] К3 checkrates - закрыт 21.12.2026. Реализован wx (алфавит), cs отклонён замером. Отчёт notes/perf_k3_after.md.
-- [ ] К4 hovertemplate в plot.interactive.probmat
+- [x] К4 hovertemplate в plot.interactive.probmat — закрыт 21.12.2026, вариант (a), 4.07× на 601
 - [ ] К5 κ-fast в benchmarks (инструмент переноса κ)
 - Отложено: G (ленивый dataprep), I (адаптивный scale/темперинг), A2 (get_nested — по замеру)
 
@@ -1241,3 +1241,10 @@ MCC-220 = 0.05 s → экономия на 4 цепях ≤ 0.15 s = ≤0.75% п
    (3, повтор урока 1.6) for по multiPhylo отдаёт сырой элемент без tip.label — деревья брать из obj, обход lapply/[[. Finding: dataprep 
    теперь 70–102% времени checkrates → время для решения G собрано, память добрана 21.12 (g_memory_probe.md), решение G записано. 
    Отчёты notes/perf_k3_design.md, perf_k3_gates.md, perf_k3_timing.md, perf_k3_timing_b1_repeat.md, perf_k3_after.md. |
+| 21.12.2026 | **К4 закрыт (hovertemplate в plot.interactive.probmat).** Вариант (a): text-матрица 
+   из 5 интернированных строк + %{z:.3f}; customdata для heatmap не работает (отрицательный результат 
+   пробы, plotly.js 2.25.2) → адаптация через text. MCC-601: HTML 116.4→28.6 МБ (4.07×); (b) 8.0 МБ (14.55×) 
+   отклонён ради интерпретации (B8). Гейты: интерпретация identical ifelse на 361201 ячейках, z/layout identical, 
+   детерминизм PNG; байт-якорь снят (случайные id виджета, ±3 байта), содержимое побитово. Тесты 1681 PASS (+11). 
+   Дубль текста в сериализации виджета зафиксирован; гипотеза build-before-save опровергнута. Отчёты notes/perf_k4_design.md, 
+   perf_k4_after.md, прототип k4_proto.R. |
