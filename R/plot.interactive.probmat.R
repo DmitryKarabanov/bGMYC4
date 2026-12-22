@@ -58,26 +58,25 @@ plot.interactive.probmat <- function(x, tree,
     colors <- c("#FFFFCC", "#FFEDA0", "#FED976", "#FEB24C", "#FD8D3C", "#FC4E2A", "#E31A1C")
   }
 
-  # === 3. Heatmap data (matrix form: plotly heatmap requires 2D z) ===
+  # === 3. Heatmap data (hovertemplate; без n^2 уникальных строк) ===
   rn <- rownames(orderedmat)
   cn <- colnames(orderedmat)
-  grid <- expand.grid(row = rn, col = cn, stringsAsFactors = FALSE)
-  prob_vec <- as.vector(orderedmat)   # column-major order matches expand.grid
-  interp <- ifelse(prob_vec >= 0.95, "Same species (p>=0.95)",
-                   ifelse(prob_vec >= 0.90, "Likely same (0.9-0.95)",
-                          ifelse(prob_vec >= 0.50, "Uncertain (0.5-0.9)",
-                                 ifelse(prob_vec >= 0.05, "Likely different (0.05-0.5)",
-                                        "Different species (p<0.05)"))))
-  hover <- matrix(
-    paste0("<b>", grid$row, "</b> vs <b>", grid$col, "</b><br>",
-           "Probability: ", round(prob_vec, 3),
-           "<br>Interpretation: ", interp),
+  interp_levels <- c("Different species (p<0.05)",
+                     "Likely different (0.05-0.5)",
+                     "Uncertain (0.5-0.9)",
+                     "Likely same (0.9-0.95)",
+                     "Same species (p>=0.95)")
+  interp <- matrix(
+    interp_levels[findInterval(as.vector(orderedmat), c(0.05, 0.50, 0.90, 0.95)) + 1L],
     nrow = ntip, ncol = ntip)
+  hover_tpl <- paste0("<b>%{y}</b> vs <b>%{x}</b><br>",
+                      "Probability: %{z:.3f}<br>",
+                      "Interpretation: %{text}<extra></extra>")
   
   # === 4. Build heatmap ===
   p <- plotly::plot_ly(
     x = cn, y = rn, z = orderedmat, type = "heatmap",
-    colors = colors, text = hover, hoverinfo = "text", showscale = TRUE,
+    colors = colors, text = interp, hovertemplate = hover_tpl, showscale = TRUE,
     zmin = 0, zmax = 1,
     width = width, height = height,
     hoverlabel = list(bgcolor = "white", font = list(color = "black"))
