@@ -1,7 +1,10 @@
 #' Interactive conspecificity heatmap (plotly)
 #'
 #' HTML heatmap of pairwise conspecificity probabilities with hover details,
-#' optionally aligned with a PNG of the tree; exportable via `save_html`.
+#' optionally aligned with a tree; exportable via `save_html`. The default
+#' `tree_mode = "png"` renders the tree as a static image. With
+#' `tree_mode = "vector"` the tree becomes an interactive square panel of the
+#' same height as the square heatmap, coloured by clade posteriors.
 #' Requires suggested packages `plotly`, `base64enc`, `htmlwidgets`.
 #'
 #' @param x A `"bgmycprobmat"` matrix.
@@ -11,6 +14,13 @@
 #' @param tree_width Fraction of the figure width used by the tree (0--1).
 #' @param width,height Figure size in pixels.
 #' @param save_html Optional HTML output path (self-contained).
+#' @param tree_mode `"png"` (default, unchanged behaviour) or `"vector"` for an
+#'   interactive square tree panel coloured by clade posteriors.
+#' @param node_posterior Optional clade posteriors, named by `tree$node.label`
+#'   or positional over internal nodes; used when `tree_mode = "vector"`.
+#'   `NA` draws grey.
+#' @param color_bins Number of posterior colour bins for tree edges.
+#' @param panel_px Side of each square panel in pixels (vector mode).
 #' @param ... Passed to [ape::plot.phylo()] when drawing the tree.
 #' @return Invisibly, the `plotly` object.
 #' @examplesIf requireNamespace("plotly", quietly = TRUE) && requireNamespace("base64enc", quietly = TRUE)
@@ -26,13 +36,24 @@ plot.interactive.probmat <- function(x, tree,
                                      width = 1400,
                                      height = 1000,
                                      save_html = NULL,
+                                     tree_mode = c("png", "vector"),
+                                     node_posterior = NULL,
+                                     color_bins = 20L,
+                                     panel_px = 660,
                                      ...) {
-  oldpar <- par(no.readonly = TRUE)
-  on.exit(par(oldpar))
-
   if (!requireNamespace("plotly", quietly = TRUE)) {
     stop("Package 'plotly' is required. Please install: install.packages('plotly')")
   }
+  
+  tree_mode <- match.arg(tree_mode)
+  if (tree_mode == "vector") {
+    top <- .viz_top_block(x, tree, node_posterior, palette, color_bins,
+                          panel_px, show_tree, with_chart = FALSE)
+    return(.viz_emit(top$fig, save_html))
+  }
+  
+  # All par() changes below happen on a temporary device that is closed in
+  # finally(); the caller's device is never touched, so no save/restore is needed.
   if (!requireNamespace("base64enc", quietly = TRUE)) {
     stop("Package 'base64enc' is required. Please install: install.packages('base64enc')")
   }

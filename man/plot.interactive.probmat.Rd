@@ -13,6 +13,10 @@
   width = 1400,
   height = 1000,
   save_html = NULL,
+  tree_mode = c("png", "vector"),
+  node_posterior = NULL,
+  color_bins = 20L,
+  panel_px = 660,
   ...
 )
 }
@@ -31,6 +35,17 @@
 
 \item{save_html}{Optional HTML output path (self-contained).}
 
+\item{tree_mode}{\code{"png"} (default, unchanged behaviour) or \code{"vector"} for an
+interactive square tree panel coloured by clade posteriors.}
+
+\item{node_posterior}{Optional clade posteriors, named by \code{tree$node.label}
+or positional over internal nodes; used when \code{tree_mode = "vector"}.
+\code{NA} draws grey.}
+
+\item{color_bins}{Number of posterior colour bins for tree edges.}
+
+\item{panel_px}{Side of each square panel in pixels (vector mode).}
+
 \item{...}{Passed to \code{\link[ape:plot.phylo]{ape::plot.phylo()}} when drawing the tree.}
 }
 \value{
@@ -38,7 +53,10 @@ Invisibly, the \code{plotly} object.
 }
 \description{
 HTML heatmap of pairwise conspecificity probabilities with hover details,
-optionally aligned with a PNG of the tree; exportable via \code{save_html}.
+optionally aligned with a tree; exportable via \code{save_html}. The default
+\code{tree_mode = "png"} renders the tree as a static image. With
+\code{tree_mode = "vector"} the tree becomes an interactive square panel of the
+same height as the square heatmap, coloured by clade posteriors.
 Requires suggested packages \code{plotly}, \code{base64enc}, \code{htmlwidgets}.
 }
 \examples{

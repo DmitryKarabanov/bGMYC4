@@ -5,12 +5,13 @@
 #' to zero for coordinates only; the original tree object is not modified.
 #'
 #' @param tree An object of class `"phylo"`.
-#' @param node_posterior Optional named numeric vector
-#'   (names = `node.label`, values in [0, 1]) for edge colouring.
+#' @param node_posterior Optional named numeric vector (names = `node.label`,
+#'   values between 0 and 1) for edge colouring.
+#' @param color_bins Number of colour bins used for edge colours.
 #' @return A list with elements `segments`, `tips`, `nodes`.
 #' @keywords internal
 #' @noRd
-.tree_layout <- function(tree, node_posterior = NULL) {
+.tree_layout <- function(tree, node_posterior = NULL, color_bins = 20L) {
   
   tree <- ape::reorder.phylo(tree, "cladewise")
   ntip <- length(tree$tip.label)
@@ -44,19 +45,24 @@
   py <- y[edge[, 1]]
   cy <- y[edge[, 2]]
   
+  # Vertical segment: from (x_parent, y_parent) to (x_parent, y_child)
+  # Horizontal segment: from (x_parent, y_child) to (x_child, y_child)
   segments <- data.frame(
-    x    = c(px, cx),
-    y    = c(py, py),
+    x    = c(px, px),
+    y    = c(py, cy),
     xend = c(px, cx),
     yend = c(cy, cy),
     stringsAsFactors = FALSE
   )
   
-  # Edge colouring
+  # True posterior values; discretisation affects colour only
+  vals <- if (!is.null(node_posterior))
+    .map_node_posterior(tree, node_posterior, nnode) else rep(NA_real_, nnode)
+  vals_bin <- .discretize_pp(vals, color_bins)
+  
   segments$edge_color <- rep("#000000", nrow(segments))
   if (!is.null(node_posterior)) {
-    vals <- .map_node_posterior(tree, node_posterior, nnode)
-    ec <- vapply(vals, .get_pp_color, character(1))
+    ec <- vapply(vals_bin, .get_pp_color, character(1))
     segments$edge_color <- rep(ec, times = 2)
   }
   
@@ -67,11 +73,21 @@
     stringsAsFactors = FALSE
   )
   
+  # Descendant counts and node ages for hover
+  desc <- .tip_descendants(tree)
+  n_desc <- vapply(desc, length, integer(1))
+  max_depth <- max(x[seq_len(ntip)])
+  node_height <- max_depth - x[(ntip + 1):n]
+  
   nodes <- data.frame(
+    node_id = (ntip + 1):n,
     label = if (!is.null(tree$node.label)) tree$node.label else rep(NA_character_, nnode),
     x = x[(ntip + 1):n],
     y = y[(ntip + 1):n],
-    posterior = if (!is.null(node_posterior)) .map_node_posterior(tree, node_posterior, nnode) else rep(NA_real_, nnode),
+    posterior = vals,
+    pp_bin = vals_bin,
+    height = node_height,
+    n_desc = n_desc,
     stringsAsFactors = FALSE
   )
   
@@ -110,11 +126,11 @@
 
 #' Build plotly traces for a vector tree
 #'
-#' Converts the output of [.tree_layout()] into a list of plotly traces
+#' Converts the output of `.tree_layout()` into a list of plotly traces
 #' (segments for edges, markers for nodes and tips). These traces can be
-#' added to a plotly object with [plotly::add_trace()] or used in a subplot.
+#' added to a plotly object with `plotly::add_trace()` or used in a subplot.
 #'
-#' @param lay Output of [.tree_layout()].
+#' @param lay Output of `.tree_layout()`.
 #' @param show_tip_labels Logical; if TRUE, tip labels are drawn as
 #'   annotations. Default FALSE (labels clutter the view; use hover instead).
 #' @param marker_size Numeric; size of node/tip markers. Default 3.
@@ -142,11 +158,15 @@
   node_colors <- if (all(is.na(lay$nodes$posterior))) {
     rep("#CCCCCC", nrow(lay$nodes))
   } else {
-    vapply(lay$nodes$posterior, .get_pp_color, character(1))
+    vapply(lay$nodes$pp_bin, .get_pp_color, character(1))
   }
   
+  has_label <- !is.na(lay$nodes$label) & nzchar(lay$nodes$label)
+  node_name <- ifelse(has_label, lay$nodes$label, paste0("#", lay$nodes$node_id))
   node_hover <- paste0(
-    "Node: ", ifelse(is.na(lay$nodes$label), "unnamed", lay$nodes$label),
+    "Node ", node_name,
+    "<br>Descendants: ", lay$nodes$n_desc, " tips",
+    "<br>Height: ", format(round(lay$nodes$height, 4)),
     "<br>Posterior: ", ifelse(is.na(lay$nodes$posterior), "NA",
                               format(round(lay$nodes$posterior, 3), nsmall = 3))
   )
@@ -177,4 +197,21 @@
   )
   
   list(edges = seg_trace, nodes = node_trace, tips = tip_trace)
+}
+
+#' Discretize posterior probabilities into bins
+#'
+#' Rounds posterior values to bin centres. The default 20 bins (5% each)
+#' reduce the number of unique colours and plotly traces.
+#'
+#' @param pp Numeric vector of posterior probabilities between 0 and 1.
+#' @param bins Integer; number of bins. Default 20.
+#' @return Numeric vector of discretized values.
+#' @keywords internal
+#' @noRd
+.discretize_pp <- function(pp, bins = 20L) {
+  pp <- pmax(0, pmin(1, pp))
+  bin_idx <- floor(pp * bins)
+  bin_idx <- pmin(bin_idx, bins - 1L)
+  (bin_idx + 0.5) / bins
 }

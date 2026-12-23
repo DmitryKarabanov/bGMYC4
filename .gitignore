@@ -25,6 +25,9 @@ benchmarks/sim/m22e/
 benchmarks/sim/**/*.rds
 !benchmarks/bosmina/s22e_tier2_pool.csv
 !benchmarks/bosmina/s22e_tier2_pool_py3.csv
+benchmarks/bosmina/*.tree
+benchmarks/bosmina/*.trees
+benchmarks/bosmina/local_run/
 # Documentation build
 doc/
 Meta/
@@ -45,3 +48,5 @@ benchmarks/bosmina/local_*
 local_*
 /doc/
 /Meta/
+.Rproj.user
+.Rproj.user

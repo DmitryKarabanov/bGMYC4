@@ -127,7 +127,7 @@ test_that(".tree_traces hover text includes node info", {
   lay <- .tree_layout(tr, node_posterior = vals)
   traces <- .tree_traces(lay)
   
-  expect_true(all(grepl("Node:", traces$nodes$text)))
+  expect_true(all(grepl("Node", traces$nodes$text)))
+  expect_true(all(grepl("Descendants:", traces$nodes$text)))
   expect_true(all(grepl("Posterior:", traces$nodes$text)))
-  expect_equal(traces$tips$text, lay$tips$label)
 })

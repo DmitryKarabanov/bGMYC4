@@ -2,6 +2,7 @@
 
 S3method(plot,bgmycprobmat)
 S3method(plot,bgmycrates)
+S3method(plot,interactive.partitions)
 S3method(plot,multibgmyc)
 S3method(plot,singlebgmyc)
 S3method(print,bgmycball)
