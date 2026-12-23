@@ -107,3 +107,74 @@
   g <- round(179 * pp)
   sprintf("#%02X%02X%02X", r, g, 0)
 }
+
+#' Build plotly traces for a vector tree
+#'
+#' Converts the output of [.tree_layout()] into a list of plotly traces
+#' (segments for edges, markers for nodes and tips). These traces can be
+#' added to a plotly object with [plotly::add_trace()] or used in a subplot.
+#'
+#' @param lay Output of [.tree_layout()].
+#' @param show_tip_labels Logical; if TRUE, tip labels are drawn as
+#'   annotations. Default FALSE (labels clutter the view; use hover instead).
+#' @param marker_size Numeric; size of node/tip markers. Default 3.
+#' @param edge_width Numeric; width of edge segments. Default 1.
+#' @param hoverinfo Character; hoverinfo mode for traces. Default "text".
+#' @return A named list of plotly trace objects.
+#' @keywords internal
+#' @noRd
+.tree_traces <- function(lay, show_tip_labels = FALSE, marker_size = 3,
+                         edge_width = 1, hoverinfo = "text") {
+  
+  # Edge segments
+  seg_trace <- list(
+    type = "scatter",
+    mode = "lines",
+    x = c(rbind(lay$segments$x, lay$segments$xend, NA)),
+    y = c(rbind(lay$segments$y, lay$segments$yend, NA)),
+    line = list(width = edge_width, color = lay$segments$edge_color),
+    hoverinfo = "none",
+    name = "edges",
+    showlegend = FALSE
+  )
+  
+  # Internal node markers (coloured by posterior if available)
+  node_colors <- if (all(is.na(lay$nodes$posterior))) {
+    rep("#CCCCCC", nrow(lay$nodes))
+  } else {
+    vapply(lay$nodes$posterior, .get_pp_color, character(1))
+  }
+  
+  node_hover <- paste0(
+    "Node: ", ifelse(is.na(lay$nodes$label), "unnamed", lay$nodes$label),
+    "<br>Posterior: ", ifelse(is.na(lay$nodes$posterior), "NA",
+                              format(round(lay$nodes$posterior, 3), nsmall = 3))
+  )
+  
+  node_trace <- list(
+    type = "scatter",
+    mode = "markers",
+    x = lay$nodes$x,
+    y = lay$nodes$y,
+    marker = list(size = marker_size, color = node_colors),
+    text = node_hover,
+    hoverinfo = hoverinfo,
+    name = "nodes",
+    showlegend = FALSE
+  )
+  
+  # Tip markers
+  tip_trace <- list(
+    type = "scatter",
+    mode = "markers",
+    x = lay$tips$x,
+    y = lay$tips$y,
+    marker = list(size = marker_size, color = "#000000"),
+    text = lay$tips$label,
+    hoverinfo = hoverinfo,
+    name = "tips",
+    showlegend = FALSE
+  )
+  
+  list(edges = seg_trace, nodes = node_trace, tips = tip_trace)
+}
