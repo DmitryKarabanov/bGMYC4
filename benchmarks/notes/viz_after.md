@@ -11,7 +11,7 @@
 
 | Файл | Содержимое |
 |---|---|
-| `R/utils_tree_layout.R` | `.tree_layout()`, `.map_node_posterior()`, `.get_pp_color()`, `.tree_traces()`, `.discretize_pp()` |
+| `R/utils_tree_layout.R` | `.tree_layout()`, `.map_node_posterior()`, `.get_pp_color()`, `.discretize_pp()` |
 | `R/utils_viz_panel.R` | `.viz_palette()`, `.viz_cluster_pal()`, `.viz_geometry()`, `.viz_normalise_x()`, `.viz_blocks()`, `.viz_top_block()`, `.viz_entries()`, `.viz_steps()`, `.viz_emit()` |
 | `R/plot.interactive.partitions.R` | новая экспортированная точка входа |
 | `R/plot.interactive.probmat.R` | расширена: `tree_mode`, `node_posterior`, `color_bins`, `panel_px`; PNG-путь не тронут |
