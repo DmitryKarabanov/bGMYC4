@@ -35,5 +35,4 @@
 #' @importFrom graphics par image plot hist points text abline
 #' @importFrom grDevices pdf png dev.off colorRampPalette heat.colors
 #' @importFrom utils write.table
-#' @importFrom parallel makeCluster parLapply clusterEvalQ stopCluster nextRNGStream
 NULL

@@ -62,13 +62,6 @@ importFrom(graphics,
   points,
   text
 )
-importFrom(parallel,
-  clusterEvalQ,
-  makeCluster,
-  nextRNGStream,
-  parLapply,
-  stopCluster
-)
 importFrom(stats,
   dgamma,
   dunif,
