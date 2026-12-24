@@ -1,9 +1,14 @@
 # version_audit.R -- read-only audit of version labels and partitions export.
+# NOTE: read.dcf() returns a one-row matrix; [1, 1] carries the column name.
+# Always unname() before identical() -- project lesson K3, repeated here.
 repo <- normalizePath(".")
-desc_ver <- read.dcf(file.path(repo, "DESCRIPTION"), "Version")[1, 1]
-news_ver <- sub("^#\\s*bGMYC4\\s*", "", readLines(file.path(repo, "NEWS.md"), n = 1))
+desc_ver <- unname(read.dcf(file.path(repo, "DESCRIPTION"), "Version")[1, 1])
+news_ver <- unname(sub("^#\\s*bGMYC4\\s*", "",
+                       readLines(file.path(repo, "NEWS.md"), n = 1)))
 inst_ver <- tryCatch(as.character(packageVersion("bGMYC4")),
                      error = function(e) NA_character_)
+stopifnot(is.character(desc_ver), length(desc_ver) == 1L,
+          is.null(names(desc_ver)))
 ns <- readLines(file.path(repo, "NAMESPACE"))
 gates <- c(
   desc_is_441       = identical(desc_ver, "4.4.1"),
