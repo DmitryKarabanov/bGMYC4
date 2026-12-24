@@ -30,7 +30,7 @@ into marginal posterior probabilities of species limits and pairwise conspecific
 
 ---
 
-## What's new in 4.4.0 (development branch `fast-lik`)
+## What's new in 4.4.1 (development branch `fast-lik`)
 
 - **Fast likelihood is now the default.** `bgmyc.singlephy()`, `bgmyc.multiphylo()`
   and `bgmyc.chains()` use `bgmyc.lik_fast()`: the same profile likelihood with
@@ -51,6 +51,7 @@ into marginal posterior probabilities of species limits and pairwise conspecific
   Empty intervals no longer contribute rate at exponent 0 (`0^0` bug), and thresholds
   without multi-tip species return `NA`. Rates change by at most 4.5e-15 relative;
   sampler output is untouched.
+- **New visualization** feature.
 
 ---
 

@@ -12,7 +12,7 @@ lineage count, the posterior weight, the VI distance to the median and
 membership of the credible ball.}
 \usage{
 \method{plot}{interactive.partitions}(
-  p,
+  x,
   m = NULL,
   b = NULL,
   tree,
@@ -25,11 +25,12 @@ membership of the credible ball.}
   color_bins = 20L,
   panel_px = 660,
   show_tree = TRUE,
-  save_html = NULL
+  save_html = NULL,
+  ...
 )
 }
 \arguments{
-\item{p}{A \code{"bgmycpartitions"} object from \code{\link[=bgmyc.partitions]{bgmyc.partitions()}}.}
+\item{x}{A \code{"bgmycpartitions"} object from \code{\link[=bgmyc.partitions]{bgmyc.partitions()}}.}
 
 \item{m}{A \code{"bgmycmedian"} object for the same \code{p}; computed if \code{NULL}.}
 
@@ -62,6 +63,9 @@ number is at most \code{max_steps}, otherwise aggregates by lineage count;
 \item{show_tree}{Logical; draw the tree panel.}
 
 \item{save_html}{Optional output path for a self-contained HTML file.}
+
+\item{...}{Currently unused; present for signature compatibility with the
+\code{plot} generic.}
 }
 \value{
 Invisibly, the \code{plotly} object.

@@ -6,7 +6,7 @@
 #' follow the selected partition, and the header reports the threshold, the
 #' lineage count, the posterior weight, the VI distance to the median and
 #' membership of the credible ball.
-#' @param p A `"bgmycpartitions"` object from [bgmyc.partitions()].
+#' @param x A `"bgmycpartitions"` object from [bgmyc.partitions()].
 #' @param m A `"bgmycmedian"` object for the same `p`; computed if `NULL`.
 #' @param b A `"bgmycball"` object for the same `p`; computed if `NULL`.
 #' @param tree A `"phylo"` object defining the tip order and the drawn topology.
@@ -26,6 +26,8 @@
 #' @param panel_px Side of each square panel in pixels.
 #' @param show_tree Logical; draw the tree panel.
 #' @param save_html Optional output path for a self-contained HTML file.
+#' @param ... Currently unused; present for signature compatibility with the
+#'   `plot` generic.
 #' @return Invisibly, the `plotly` object.
 #' @seealso [bgmyc.partitions()], [bgmyc.median()], [bgmyc.ball()],
 #'   [plot.interactive.probmat()]
@@ -35,15 +37,16 @@
 #' res <- bgmyc.singlephy(east10[[1]], mcmc = 200, burnin = 20, thinning = 10)
 #' p <- bgmyc.partitions(res)
 #' plot.interactive.partitions(p, tree = east10[[1]])
-#' @export
-plot.interactive.partitions <- function(p, m = NULL, b = NULL, tree,
+#' @export plot.interactive.partitions
+plot.interactive.partitions <- function(x, m = NULL, b = NULL, tree,
                                         probmat = NULL,
                                         by = c("auto", "partition", "k"),
                                         max_steps = 400L, level = 0.95,
                                         node_posterior = NULL,
                                         palette = "green", color_bins = 20L,
                                         panel_px = 660, show_tree = TRUE,
-                                        save_html = NULL) {
+                                        save_html = NULL, ...) {
+  p <- x
   if (!inherits(p, "bgmycpartitions"))
     stop("'p' must be a 'bgmycpartitions' object (see bgmyc.partitions()).")
   if (!inherits(tree, "phylo")) stop("'tree' must be a 'phylo' object.")

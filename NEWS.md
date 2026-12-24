@@ -1,3 +1,18 @@
+# bGMYC4 4.4.1
+
+## New features
+* `plot.interactive.partitions()` — interactive posterior explorer. A square
+  vector tree coloured by clade posterior probabilities, a square conspecificity
+  heatmap with block outlines, and a chart of posterior weight against the
+  number of lineages, all driven by a slider under the chart. The header reports
+  the threshold, lineage count, posterior weight, VI distance to the median and
+  credible-ball membership. Large posteriors are aggregated by lineage count
+  (`by = "auto"`, `max_steps`). No new dependencies.
+* `plot.interactive.probmat()` gains `tree_mode = "vector"`, `node_posterior`,
+  `color_bins` and `panel_px`: an interactive square tree panel with per-node
+  hover (node id, descendants, height, posterior). The default
+  `tree_mode = "png"` behaviour is unchanged.
+
 # bGMYC4 4.4.0
 
 * `bgmyc.lik_fast()` — the default `likelihood` since 4.4.0 (K2) in

@@ -1,4 +1,4 @@
-# ROADMAP bGMYC4 — редакция v2.5 (21.12.2026)
+# ROADMAP bGMYC4 — редакция v2.6 (24.12.2026)
 
 Пакет **bGMYC4** (GitHub: DmitryKarabanov/bGMYC4), байесовская делимитация видов
 по Reid & Carstens (2012). Разработка: `C:/GEN/bGMYC4`, Windows + RStudio + git.
@@ -56,9 +56,9 @@ bGMYC4 точно выделяет филогенетические линии (
 - Отложено: G (ленивый dataprep), I (адаптивный scale/темперинг), A2 (get_nested — по замеру)
 
 ### Визуализация (дополнительно)
-- [ ] Виз-2 дерево: чистый R-лейаут `.tree_layout` (гейт: порядок типсов identical ape, координаты ≤1e-8 на east10/MCC-220/MCC-601); `node_posterior` (именованный по `node.label`, позиционный fallback); векторные scatter-трейсы вместо PNG; hover-синхронизация. Старый PNG-режим остаётся умолчанием (`tree_mode=`), K4-гейты зелёные.
-- [ ] Виз-1 ползунок: payload из partitions/median/ball (гейты: partitions/weights **identical**, VI и ball-флаги exact, реконструкция probmat ≤1e-10, блоки контигуальны в порядке дерева); профиль весов по порогам с подсветкой шара; info-панель (k, вес, VI до медианы, бейдж «внутри 95%-шара»).
-- [ ] Финализация: тесты (+N, `safe_cores` для CI), NEWS/ROADMAP, `check --as-cran`, smoke-чеклист JS, демо на east10 (публично) и Bosmina (локально, без утверждений точности).
+- [x] Виз-2 дерево: чистый R-лейаут `.tree_layout` (гейт: порядок типсов identical ape, координаты ≤1e-8 на east10/MCC-220/MCC-601); `node_posterior` (именованный по `node.label`, позиционный fallback); векторные scatter-трейсы вместо PNG; hover-синхронизация. Старый PNG-режим остаётся умолчанием (`tree_mode=`), K4-гейты зелёные.
+- [x] Виз-1 ползунок: payload из partitions/median/ball (гейты: partitions/weights **identical**, VI и ball-флаги exact, реконструкция probmat ≤1e-10, блоки контигуальны в порядке дерева); профиль весов по порогам с подсветкой шара; info-панель (k, вес, VI до медианы, бейдж «внутри 95%-шара»).
+- [x] Финализация: тесты (+N, `safe_cores` для CI), NEWS/ROADMAP, `check --as-cran`, smoke-чеклист JS, демо на east10 (публично) и Bosmina (локально, без утверждений точности).
 
 
 ---
@@ -1298,3 +1298,10 @@ MCC-220 = 0.05 s → экономия на 4 цепях ≤ 0.15 s = ≤0.75% п
    две точки входа (plot.interactive.probmat + plot.interactive.partitions) с общим ядром .tree_panel; дефолт раскраски — рёбра=BEAST posterior, 
    типсы=разбиение при t; синхронизация hover↔hover + общий зум; клик-прыжок отложен в улучшения; продолжение на fast-lik, слияние с main 
    после закрытия; inst/scripts/bGMYC4.R перепишем заново. Цель 4.4.1. |
+| 23.12.2026 | **Виз-2 закрыт.** Векторное дерево: `.tree_layout`/`.tree_traces`/`.discretize_pp`, постериоры узлов, hover 
+   (id, потомки, высота, постериор); `plot.interactive.probmat(tree_mode="vector")`. Файлы: `R/utils_tree_layout.R`, 
+   `tests/testthat/test-tree-layout.R` (33). |
+| 23.12.2026 | **Виз-1 закрыт.** Ползунок разбиений: `plot.interactive.partitions()`, квадратная геометрия, график веса по k, 
+   бейдж шара, агрегация по k для пулов. Файлы: `R/utils_viz_panel.R`, `R/plot.interactive.partitions.R`, `tests/testthat/test-viz-panel.R`, 
+   `benchmarks/notes/viz_after.md`. |
+| 23.12.2026 | **Инфра.** Чистая переустановка под Windows; `check --as-cran` 0/0/1 (NOTE сетевая). |
