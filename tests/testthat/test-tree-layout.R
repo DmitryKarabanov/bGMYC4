@@ -89,3 +89,48 @@ test_that(".get_pp_color returns valid HEX", {
   expect_equal(.get_pp_color(1), "#00B300")
   expect_match(.get_pp_color(0.5), "^#[0-9A-F]{6}$")
 })
+
+test_that("edge colours follow the child node's posterior", {
+  tr <- ape::read.tree(text = "(((a:1,b:1):1,(c:1,d:1):1):1,(e:2,f:2):1);")
+  tr <- ape::reorder.phylo(tr, "cladewise")
+  tr$node.label <- paste0("n", seq_len(tr$Nnode))
+  pp <- setNames(seq_len(tr$Nnode) / (tr$Nnode + 1), tr$node.label)
+  lay <- bGMYC4:::.tree_layout(tr, pp, color_bins = 20L)
+  ntip <- length(tr$tip.label); E <- nrow(tr$edge); child <- tr$edge[, 2]
+  want <- rep("#CCCCCC", E)   # terminal branches carry no clade posterior
+  ii <- child > ntip
+  want[ii] <- vapply(bGMYC4:::.discretize_pp(unname(pp[child[ii] - ntip]), 20L),
+                     bGMYC4:::.get_pp_color, character(1))
+  expect_identical(nrow(lay$segments), 2L * E)
+  expect_identical(lay$segments$edge_color[seq_len(E)], want)
+  expect_identical(lay$segments$edge_color[E + seq_len(E)], want)
+})
+
+test_that("node_posterior does not break on a polytomous tree", {
+  tr <- ape::read.tree(text = "((a:1,b:1,c:1):1,d:2):0;")
+  tr$node.label <- paste0("n", seq_len(tr$Nnode))
+  pp <- setNames(rep(0.5, tr$Nnode), tr$node.label)
+  lay <- bGMYC4:::.tree_layout(tr, pp)
+  expect_identical(nrow(lay$segments), 2L * nrow(tr$edge))
+})
+
+test_that("edge colours follow the child node's posterior", {
+  tr <- ape::rcoal(6)
+  tr$node.label <- paste0("n", seq_len(tr$Nnode))
+  pp <- setNames(seq_len(tr$Nnode) / (tr$Nnode + 1), tr$node.label)
+  lay <- bGMYC4:::.tree_layout(tr, pp, color_bins = 20L)
+  ntip <- length(tr$tip.label); E <- nrow(tr$edge); child <- tr$edge[, 2]
+  want <- rep("#CCCCCC", E)                 # terminal branches: no clade posterior
+  ii <- child > ntip
+  want[ii] <- vapply(bGMYC4:::.discretize_pp(unname(pp[child[ii] - ntip]), 20L),
+                     bGMYC4:::.get_pp_color, character(1))
+  expect_identical(nrow(lay$segments), 2L * E)
+  expect_identical(lay$segments$edge_color[seq_len(E)], want)
+  expect_identical(lay$segments$edge_color[E + seq_len(E)], want)
+})
+
+test_that("without node_posterior all edges stay black", {
+  tr <- ape::rcoal(6)
+  lay <- bGMYC4:::.tree_layout(tr)
+  expect_true(all(lay$segments$edge_color == "#000000"))
+})

@@ -60,11 +60,17 @@
     .map_node_posterior(tree, node_posterior, nnode) else rep(NA_real_, nnode)
   vals_bin <- .discretize_pp(vals, color_bins)
   
-  segments$edge_color <- rep("#000000", nrow(segments))
+  # One colour per edge, taken from the node the edge leads to.
+  # Without posteriors the tree stays black. With posteriors, terminal
+  # branches and unmapped nodes carry no value and are drawn grey.
+  edge_col <- rep("#000000", nrow(edge))
   if (!is.null(node_posterior)) {
     ec <- vapply(vals_bin, .get_pp_color, character(1))
-    segments$edge_color <- rep(ec, times = 2)
+    edge_col <- rep("#CCCCCC", nrow(edge))
+    internal <- edge[, 2] > ntip
+    edge_col[internal] <- ec[edge[internal, 2] - ntip]
   }
+  segments$edge_color <- rep(edge_col, times = 2)
   
   tips <- data.frame(
     label = tree$tip.label[tip_order],
