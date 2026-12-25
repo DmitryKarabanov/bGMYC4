@@ -134,3 +134,17 @@ test_that("without node_posterior all edges stay black", {
   lay <- bGMYC4:::.tree_layout(tr)
   expect_true(all(lay$segments$edge_color == "#000000"))
 })
+
+test_that("internal node y is the arithmetic mean of its children", {
+  tr <- ape::read.tree(text = "((a:1,b:1,c:1):1,d:2);")   # 3-way polytomy
+  tr <- ape::reorder.phylo(tr, "cladewise")
+  lay <- bGMYC4:::.tree_layout(tr)
+  ntip <- length(tr$tip.label)
+  y <- numeric(ntip + tr$Nnode)
+  y[match(lay$tips$label, tr$tip.label)] <- lay$tips$y
+  y[lay$nodes$node_id] <- lay$nodes$y
+  kids <- split(tr$edge[, 2], tr$edge[, 1])
+  for (nd in lay$nodes$node_id) {
+    expect_equal(y[nd], mean(y[kids[[as.character(nd)]]]), tolerance = 1e-12)
+  }
+})

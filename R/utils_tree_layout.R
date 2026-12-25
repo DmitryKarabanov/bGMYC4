@@ -30,14 +30,20 @@
   y[tip_order] <- seq_len(ntip)
   
   edge <- tree$edge
+  # Internal nodes get the arithmetic mean of their children's y.
+  # Sums/counts (not a running average) keep this correct for polytomies;
+  # for binary nodes the arithmetic -- and the result -- is unchanged.
+  ysum <- numeric(n)
+  ycnt <- integer(n)
   for (i in rev(seq_len(nrow(edge)))) {
     parent <- edge[i, 1]
     child  <- edge[i, 2]
-    if (parent > ntip) {
-      if (y[parent] == 0) y[parent] <- y[child]
-      else y[parent] <- (y[parent] + y[child]) / 2
-    }
+    if (child > ntip) y[child] <- ysum[child] / ycnt[child]
+    ysum[parent] <- ysum[parent] + y[child]
+    ycnt[parent] <- ycnt[parent] + 1L
   }
+  root <- ntip + 1L
+  y[root] <- ysum[root] / ycnt[root]
   
   # Segments: two line segments per edge (vertical + horizontal)
   px <- x[edge[, 1]]
