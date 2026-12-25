@@ -114,3 +114,8 @@
 Под игнором: `benchmarks/bosmina/*.tree`, `*.trees`, `local_*.rds`,
 `benchmarks/notes/local_*.html`, `benchmarks/bosmina/local_run/`.
 Публичные примеры — только на встроенном `east10`.
+
+## Этап B — прогон пайплайна (25.12.2026)
+local_pipeline_bosmina.R отлажен и прогнан end-to-end на MCC-601 (якорная конфигурация).
+Интерактивная фигура bGMYC4_partitions.html собрана без ошибок (plot.interactive.partitions:
+векторное дерево + постериоры клад). Ворота сходимости прошли. Подробности: stageB_pipeline_report.md.
