@@ -1,8 +1,28 @@
 # Regression gates after the visualization integration (Viz-1 / Viz-2).
-# Run: devtools::load_all(); source("benchmarks/notes/viz_gates.R")
+# Run against the INSTALLED package, from the repo root:
+#   setwd("C:/GEN/bGMYC4"); source("benchmarks/notes/viz_gates.R")
+# Do NOT use load_all(): export_all = TRUE exposes internals and would hide
+# missing exports -- exactly what these gates must catch.
 # Public fixture: east10. Private fixture: Bosmina (local only, never committed).
-
+suppressPackageStartupMessages(library(bGMYC4))
 suppressPackageStartupMessages(library(plotly))
+
+# Bind internal helpers from the installed namespace. Derived from the
+# namespace, not a hand-maintained list, so it cannot drift as helpers change.
+local({
+  ns  <- asNamespace("bGMYC4")
+  nms <- ls(ns, all.names = TRUE)
+  nms <- nms[startsWith(nms, ".")]
+  nms <- nms[vapply(nms, function(n) is.function(get(n, envir = ns)), logical(1))]
+  for (nm in nms) assign(nm, get(nm, envir = ns), envir = globalenv())
+  cat("internals bound:", length(nms), "\n")
+  need <- c(".tree_layout", ".viz_normalise_x", ".viz_blocks",
+            ".viz_entries", ".viz_geometry")
+  miss <- setdiff(need, nms)
+  if (length(miss))
+    stop("Installed package lacks: ", paste(miss, collapse = ", "),
+         " -- reinstall from source before running the gates.")
+})
 
 gates <- logical(0)
 add <- function(nm, val) gates[[nm]] <<- isTRUE(val)
