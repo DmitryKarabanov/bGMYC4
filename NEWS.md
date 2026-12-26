@@ -24,6 +24,35 @@
   "Default likelihood changed (K2)" below (paired same-session benchmarks,
   50,000-iteration chains); the fixed cost of building the tables amortises
   over longer chains.
+  
+## New features
+
+* `bgmyc.partitions()` — posterior distribution of species partitions. Every
+  retained sample defines a partition of the tips deterministically through its
+  threshold; identical partitions are deduplicated and their frequencies become
+  posterior weights. Returns canonical cluster labels, per-sample indices and
+  (tree, threshold) provenance. Deterministic; no random numbers.
+* `bgmyc.median()` — VI-median partition: the point estimate minimising the
+  posterior expected variation of information. Exact medoid for pools with up to
+  1000 unique partitions; larger pools restrict candidates to the highest-weight
+  partitions covering 99% of the mass (the objective is still summed over the
+  full posterior). Optional `cores` workers; results are bit-identical to the
+  sequential run.
+* `bgmyc.ball()` — credible ball of partitions around the VI median in raw VI
+  distance (nats): radius, mass actually covered, range of cluster counts inside,
+  and the posterior weight of the median itself (`median_mass`).
+* `bgmyc.collapse()` / `bgmyc.expand()` — collapse a tree to one representative
+  per haplotype before analysis and expand partitions back to individuals
+  afterwards (a haplotype is never split). The map is validated: coverage,
+  idempotence, representatives present among the tips.
+* `bgmyc.treesample()` — diagnostics for a posterior sample of input trees
+  without running MCMC: Geyer ESS for tree statistics, lineages-through-time
+  counts and targeted pairwise conspecificity indicators; flags negative internal
+  branches (a TreeAnnotator artefact invisible to `is.ultrametric()`), checks
+  haplotype integrity, warns about a degenerate VI median.
+* `bgmyc.export()` — writes a partition as a two-column CSV (`tip,cluster`) for
+  downstream tools; accepts a named vector or a list of clusters, canonical
+  integer ids, UTF-8. SPART export is deferred.
 
 ## Default likelihood changed (K2)
 
@@ -60,7 +89,37 @@
   rates are bit-identical; the RNG draw order is preserved.
 * Multi-tree wrappers use `parallel::parLapplyLB()` for load balancing. Results are
   invariant to the number of workers (checked with 1 and 4 cores).
+* `checkrates()`: samples are grouped by threshold and each denominator is
+  collapsed over the alphabet of lineage counts, so the cost follows the number
+  of distinct thresholds rather than the number of samples (3.6-13x in paired
+  same-session benchmarks; numerically equivalent up to 4.5e-15 relative on the
+  benchmark fixtures). A new `dat=` argument reuses an existing
+  `bgmyc.dataprep()` preparation for single-tree results (26-57x).
+* `bgmyc.median()`: guarded `tabulate()` joint counts, precomputed entropies and
+  optional parallel workers. Full median on a 100-tree pool (18110 unique
+  partitions): 2021 s -> 31 s with 16 workers, peak memory 817 -> 132 MB; the
+  selected partition is bit-identical.
+* The `bgmyc.lik_fast()` cache is bounded: alphabet cap `L <= 20 * n`
+  (`options(bgmyc.fast_cap=)`), 64 MiB per table and 1 GiB per cache
+  (`bgmyc.fast_table_max`, `bgmyc.fast_mem_max`). Ineligible thresholds fall back
+  to `bgmyc.lik()` bit-for-bit.
 
+## Bug fixes
+
+* `checkrates()`: empty intervals no longer contribute rate at exponent 0
+  (`0^0` is treated as 0, not 1), and thresholds without multi-tip species return
+  `lambda.coal = NA` instead of a spurious rate. Rates change by at most 4.5e-15
+  relative on the benchmark fixtures; sampler output is untouched.
+
+## Diagnostics and dependencies
+
+* ESS and split-Rhat are now computed in base R (Geyer bulk/tail estimators;
+  rank-normalised split-Rhat), cross-checked against `posterior` (tolerance
+  1e-8). `mcmcse` is no longer used and was removed from `Suggests`; `posterior`
+  and `aricode` are `Suggests`-only test oracles. Diagnostic values may differ
+  from 4.3.x (the estimator changed); sampled parameters and all partition-level
+  results are unchanged.
+  
 ## Documentation
 
 - Corrected the demographic interpretation of the coalescent rate-change parameter

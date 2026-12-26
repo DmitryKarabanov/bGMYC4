@@ -44,14 +44,22 @@ into marginal posterior probabilities of species limits and pairwise conspecific
   ESS and split-Rhat are bit-identical.
 - **Reproducing 4.3.x.** `bgmyc.lik()` is untouched — pass `likelihood = bgmyc.lik`
   to reproduce earlier runs bit-for-bit.
-- The CRAN release 4.3.1 is unaffected; 4.4.0 is in development.
+- The CRAN release 4.3.1 is unaffected; 4.4.1 is the current development version.
 - **Faster, safer `checkrates()`.** Branching-rate diagnostics are grouped by threshold
   and collapsed over the alphabet of lineage counts: **3.6-13x** in paired benchmarks.
   A new `dat=` argument reuses a prepared tree for single-tree results (**26-57x**).
   Empty intervals no longer contribute rate at exponent 0 (`0^0` bug), and thresholds
   without multi-tip species return `NA`. Rates change by at most 4.5e-15 relative;
   sampler output is untouched.
-- **New visualization** feature.
+- **Interactive posterior explorer.** New `plot.interactive.partitions()`: a square
+  vector tree coloured by clade posteriors, a conspecificity heatmap with block
+  outlines and a posterior-weight-vs-lineages chart, driven by a slider; the header
+  reports threshold, lineage count, posterior weight, VI distance to the median and
+  credible-ball membership. `plot.interactive.probmat()` gains `tree_mode = "vector"`
+  with per-node hover. No new dependencies.
+- **Partition-level summaries.** bgmyc.partitions()/median()/ball() 
+  (VI median + credible ball), haplotype collapse/expand, input-tree diagnostics 
+  (bgmyc.treesample()), CSV export (bgmyc.export()).
 
 ---
 
@@ -127,6 +135,7 @@ install.packages("path/to/bGMYC4.tar.gz", repos = NULL, type = "source")
   - `plotly`, `base64enc`, `htmlwidgets` — interactive heatmaps and HTML export
   - `knitr`, `rmarkdown` — vignettes
   - `treeio`, `ggtree`, `dplyr` — BEAST annotation handling in the helper script
+  - testthat, posterior, aricode — tests only, not needed at runtime.
 
 ---
 
