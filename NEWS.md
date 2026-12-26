@@ -19,6 +19,17 @@
   relying on R's integer-overflow semantics. Relevant only when
   `bgmyc.fast_table_max` is raised above ~16 GiB; the default path is unchanged
   (bit-identical).
+  
+## Improvements
+
+* `bgmyc.point()`: overlapping-membership warnings are now emitted once per call
+  instead of once per affected tip, and merge progress is reported as a single
+  message with the number of merge operations; the warning wording is clarified.
+  Clustering is unchanged (single linkage). Internally, clusters are built by tip
+  position with the probability row extracted once per tip and the merge loop
+  using a preallocated mask and a single `unlist()` per pass. Output is identical
+  across the cutoff sweep (215- and 601-tip fixtures); the positional rewrite is
+  ~4.5x faster on a 601-tip matrix (paired same-session benchmark).
 
 # bGMYC4 4.4.0
 
