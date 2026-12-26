@@ -1345,3 +1345,11 @@ MCC-220 = 0.05 s → экономия на 4 цепях ≤ 0.15 s = ≤0.75% п
    test_local 1754 PASS/0 FAIL (+3: оракул .vi для точной ветки). Тайминг парный U=297 cores=1, R=4 по быстрому плечу, 
    канарейка B/A 0.939: new/old AB 0.509 / BA 0.505 → 1.96/1.98× = 98–99% идеала (модель: ровно вдвое меньше вызовов). 
    Память U²×8 = 8 МБ при max_exact=1000. Протокол B не требуется (K1b-2). |
+| 26.12.2026 | Единая валидация cores: новый R/utils_cores.R (.validate_cores; семантика дословно как в median — as.integer[1L], 
+   усечение дробных, первый элемент, тот же текст ошибки). Три точки: median (замена двух строк), multiphylo (после force()), 
+   chains (после проверки nchains, до dataprep). Аудит поправил исходное описание: под стражем cores <= 1L отрицательное тоже 
+   молча уходило в последовательный режим и до makeCluster не доходило; невнятные ошибки давали NA/NULL/строка/вектор 
+   (в multiphylo при одном дереве NA || TRUE тоже молчал). Гейты: multiphylo cores=4 old-vs-new TRUE и cores=1-vs-4 TRUE; 
+   chains cores=2 old-vs-new TRUE и cores=1-vs-2 TRUE; median cores=1/4 old-vs-new TRUE; test_local 1775 PASS/0 FAIL 
+   (+21: test-cores-validation.R). Пайплайн Bosmina проверен: cores нормализуется (max(1L,...) + откат при NA/<1 + кап по n_log), 
+   невалидное в пакет не попадает. CI-политика 2 ядер не тронута (safe_cores/.check_ncores). Roxygen не менялся, man/ не перегенерирован. |

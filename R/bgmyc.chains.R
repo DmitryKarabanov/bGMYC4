@@ -37,6 +37,7 @@ bgmyc.chains <- function(phylo, mcmc, burnin, thinning,
 
   nchains <- as.integer(nchains)
   if (nchains < 2L) stop("nchains must be >= 2 (Gelman-Rubin needs >= 2 chains).")
+  cores <- .validate_cores(cores)
   if (is.null(seed))
     message("NOTE: seed = NULL -> chains are not reproducible.")
 

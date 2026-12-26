@@ -19,6 +19,12 @@
   relying on R's integer-overflow semantics. Relevant only when
   `bgmyc.fast_table_max` is raised above ~16 GiB; the default path is unchanged
   (bit-identical).
+* `bgmyc.multiphylo()` and `bgmyc.chains()` now validate `cores` through the same
+  helper as `bgmyc.median()`. Previously `cores = 0` or a negative value silently
+  ran sequentially (the branch is `cores <= 1L`), while `NA`, `NULL`, character or
+  vector input failed with obscure errors from `if` or `min`. Invalid values now
+  raise `'cores' must be a positive integer.` in all three functions. Valid values
+  are unaffected: sequential and parallel results are bit-identical to before.
   
 ## Improvements
 

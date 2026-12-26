@@ -49,8 +49,7 @@ bgmyc.median <- function(p, top = NULL, cover = 0.99,
   if (!inherits(p, "bgmycpartitions"))
     stop("bgmyc.median() expects a 'bgmycpartitions' object (see bgmyc.partitions()).")
   if (cover <= 0 || cover > 1) stop("'cover' must be in (0, 1].")
-  cores <- as.integer(cores)[1L]
-  if (is.na(cores) || cores < 1L) stop("'cores' must be a positive integer.")
+  cores <- .validate_cores(cores)
   P <- p$partitions
   w <- p$weights
   U <- nrow(P)

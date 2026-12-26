@@ -41,6 +41,7 @@ bgmyc.multiphylo <- function(multiphylo, mcmc, burnin, thinning,
   force(py1); force(py2); force(pc1); force(pc2); force(t1); force(t2)
   force(scale); force(start); force(sampler); force(likelihood); force(prior)
   force(cores); force(seed)
+  cores <- .validate_cores(cores)
 
   ntre <- length(multiphylo)
   if (ntre < 1L) stop("multiphylo is empty.")
