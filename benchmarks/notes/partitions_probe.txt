@@ -1,0 +1,123 @@
+2.1c-prep. Старт: 2026-12-10 14:03:02
+bGMYC4 4.4.0
+
+=== str singlebgmyc (max.level 1) ===
+List of 5
+ $ par   : num [1:9, 1:4] 1.59 1.98 1.78 1.94 1.78 ...
+ $ accept: num [1:3] 0.565 0.705 0.645
+ $ tree  :List of 4
+  ..- attr(*, "class")= chr "phylo"
+ $ mrca  :List of 214
+ $ priors: Named num [1:6] 0 2 0 2 2 214
+  ..- attr(*, "names")= chr [1:6] "py1" "py2" "pc1" "pc2" ...
+ - attr(*, "class")= chr "singlebgmyc"
+
+=== mrca: длина и первые элементы ===
+length(res$mrca) = 214
+List of 5
+ $ : NULL
+ $ : int [1:2] 2 42
+ $ : int [1:3] 3 6 42
+ $ : int [1:4] 3 6 43 73
+ $ : int [1:5] 3 6 43 74 99
+
+=== par: первые строки ===
+         [,1]       [,2] [,3]     [,4]
+[1,] 1.590951 0.08679662   59 1849.521
+[2,] 1.978163 0.08479575   38 1853.567
+[3,] 1.778098 0.19703831   32 1855.558
+
+=== bgmyc.partitions: структура результата ===
+List of 8
+ $ tips        : chr [1:215] "JP_133_isolate_133_1" "JP_137_isolate_137_1" "JP_137_isolate_137_2" "JP_137_isolate_137_3" ...
+ $ partitions  : int [1:7, 1:215] 1 1 1 1 1 1 1 2 2 2 ...
+  ..- attr(*, "dimnames")=List of 2
+ $ counts      : int [1:7] 2 1 1 1 2 1 1
+ $ weights     : num [1:7] 0.222 0.111 0.111 0.111 0.222 ...
+ $ sample_index: int [1:9] 7 6 4 5 5 1 3 1 2
+ $ provenance  :'data.frame':	7 obs. of  4 variables:
+  ..$ tree     : int [1:7] 1 1 1 1 1 1 1
+  ..$ threshold: int [1:7] 19 24 28 32 34 38 59
+  ..$ count    : int [1:7] 2 1 1 1 2 1 1
+  ..$ row      : int [1:7] 1 2 3 4 5 6 7
+ $ n_samples   : int 9
+ $ n_unique    : int 7
+ - attr(*, "class")= chr "bgmycpartitions"
+names(p): tips, partitions, counts, weights, sample_index, provenance, n_samples, n_unique
+
+=== тело bgmyc.partitions ===
+function(res) {
+  if (inherits(res, "singlebgmyc")) {
+    trees <- list(res)
+  } else if (inherits(res, "multibgmyc")) {
+    trees <- res
+  } else {
+    stop("bgmyc.partitions() expects a 'singlebgmyc' or 'multibgmyc' object.")
+  }
+  ref <- trees[[1]]$tree$tip.label
+  n <- length(ref)
+  samp_vec <- vapply(trees, function(r) nrow(r$par), integer(1))
+  if (length(trees) > 1L && length(unique(samp_vec)) > 1L)
+    warning("Trees contributed unequal numbers of samples; ",
+            "pooled partitions then weight trees by sample count. ",
+            "Use identical mcmc/burnin/thinning for equal-weight model averaging (Reid & Carstens 2012).")
+  
+  blocks <- vector("list", length(trees))
+  prov_tree <- integer(0); prov_thr <- integer(0); prov_cnt <- integer(0)
+  sample_index <- integer(sum(samp_vec))
+  pos <- 0L        # position in the sample stream
+  row_offset <- 0L # rows accumulated in blocks
+  for (q in seq_along(trees)) {
+    r <- trees[[q]]
+    tr <- r$tree
+    numtip <- length(tr$tip.label)
+    ord <- match(ref, tr$tip.label)
+    if (anyNA(ord))
+      stop("All trees must share the same tip label set (prune or rename tips before analysis).")
+    desc <- .tip_descendants(tr)
+    freq <- table(factor(r$par[, 3], levels = seq_len(tr$Nnode)))
+    keep <- as.integer(names(freq[freq > 0]))
+    cnt <- as.integer(freq[freq > 0])
+    Pq <- matrix(0L, nrow = length(keep), ncol = n, dimnames = list(NULL, ref))
+    for (i in seq_along(keep)) {
+      cid <- .threshold_clusters(r, keep[i], desc, numtip)
+      cid <- cid[ord]                     # reference tip order
+      Pq[i, ] <- match(cid, unique(cid))  # canonical cluster labels
+    }
+    blocks[[q]] <- Pq
+    prov_tree <- c(prov_tree, rep.int(q, length(keep)))
+    prov_thr <- c(prov_thr, keep)
+    prov_cnt <- c(prov_cnt, cnt)
+    thr <- as.integer(r$par[, 3])
+    sample_index[pos + seq_len(samp_vec[q])] <- row_offset + match(thr, keep)
+    pos <- pos + samp_vec[q]
+    row_offset <- row_offset + length(keep)
+  }
+  
+  P_all <- do.call(rbind, blocks)
+  key <- do.call(paste, c(as.data.frame(P_all), sep = ","))
+  first <- !duplicated(key)
+  row_of <- match(key, key[first])
+  P <- P_all[first, , drop = FALSE]
+  rownames(P) <- NULL
+  n_samples <- sum(samp_vec)
+  sample_index <- row_of[sample_index]              # per-sample -> unique row
+  # frequencies are counted per SAMPLE, not per unique threshold
+  counts <- tabulate(sample_index, nbins = nrow(P))
+  provenance <- data.frame(tree = prov_tree, threshold = prov_thr,
+                           count = prov_cnt, row = row_of)
+  stopifnot(sum(counts) == n_samples, length(sample_index) == n_samples)
+  out <- list(tips = ref, partitions = P, counts = counts,
+              weights = counts / n_samples, sample_index = sample_index,
+              provenance = provenance, n_samples = n_samples,
+              n_unique = nrow(P))
+  class(out) <- "bgmycpartitions"
+  out
+}
+<bytecode: 0x000001f8cd99c5c0>
+<environment: namespace:bGMYC4>
+
+=== функции пакета: разбиения/типсы/узлы ===
+.partitions_probmat, .threshold_clusters, .tip_descendants, bgmyc.multiphylo, bgmyc.partitions, bgmyc.spec, plot.bgmycprobmat, plot.interactive.probmat, print.bgmycpartitions, spec.probmat
+
+Готово: 2026-12-10 14:03:03

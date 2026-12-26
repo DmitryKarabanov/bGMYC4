@@ -31,7 +31,7 @@ bgmyc.multiphylo <- function(multiphylo, mcmc, burnin, thinning,
                              py1 = 0, py2 = 2, pc1 = 0, pc2 = 2,
                              t1 = 2, t2 = NULL,
                              scale = c(20, 10, 5), start = NULL,
-                             sampler = bgmyc.gibbs, likelihood = bgmyc.lik,
+                             sampler = bgmyc.gibbs, likelihood = bgmyc.lik_fast,
                              prior = bgmyc.prior, cores = 1L, seed = NULL) {
   # Force all arguments so run_one's closure captures plain values, not lazy
   # promises. On parallel workers the caller's frame (e.g. a script-local
@@ -41,6 +41,7 @@ bgmyc.multiphylo <- function(multiphylo, mcmc, burnin, thinning,
   force(py1); force(py2); force(pc1); force(pc2); force(t1); force(t2)
   force(scale); force(start); force(sampler); force(likelihood); force(prior)
   force(cores); force(seed)
+  cores <- .validate_cores(cores)
 
   ntre <- length(multiphylo)
   if (ntre < 1L) stop("multiphylo is empty.")
@@ -91,7 +92,7 @@ bgmyc.multiphylo <- function(multiphylo, mcmc, burnin, thinning,
     cl <- parallel::makeCluster(min(cores, ntre))
     on.exit(parallel::stopCluster(cl), add = TRUE)
     parallel::clusterEvalQ(cl, { library(bGMYC4); library(ape); NULL })
-    out <- parallel::parLapply(cl, seq_len(ntre), run_one)
+    out <- parallel::parLapplyLB(cl, seq_len(ntre), run_one)
   }
   class(out) <- "multibgmyc"
   out

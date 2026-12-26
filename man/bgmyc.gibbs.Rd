@@ -14,7 +14,7 @@ bgmyc.gibbs(
   pc1,
   pc2,
   t1,
-  t2,
+  t2 = NULL,
   scale = c(20, 10, 5),
   start = c(1, 0.5, 50),
   likelihood,
@@ -36,13 +36,19 @@ samples is \code{floor((mcmc - burnin) / thinning)}.}
 (Pons et al. 2006). With 50 species, \code{py = 2} allows a 50-fold rate increase
 from root to tips, blurring the Yule/coalescent transition; \code{py2 <= 1.5}
 (about 7-fold) is more realistic, and Reid & Carstens (2012) also used
-U(0, 1.2). This is the most influential of the three priors.}
+U(0, 1.2). This is the most influential of the three priors. Values above 2
+admit a degenerate 'every tip separate' mode (benchmarks 2.2); the point
+estimate can also shift as \code{py2} varies from 1.2 to 2 on empirical data, so
+report prior sensitivity alongside the point estimate.}
 
 \item{pc1, pc2}{Bounds of the uniform prior on the coalescent rate change
 parameter \code{pc}; the within-species rate is proportional to \code{(n(n-1))^pc}.
-In principle \code{pc < 1} mimics population decline and \code{pc > 1} growth, but
-because identical haplotypes must be excluded, a strict demographic
-interpretation is not possible.}
+\code{pc = 1} is the standard neutral coalescent with constant population size.
+\code{pc < 1} means a deficit of recent coalescent events (populations growing,
+or a selective sweep); \code{pc > 1} means an excess of recent coalescent events
+(populations declining, geographic subdivision, or balancing selection)
+(Fujisawa & Barraclough 2013). Because identical haplotypes must be excluded
+before analysis, a strict demographic interpretation is not possible.}
 
 \item{t1, t2}{Lower and upper bounds of the threshold prior. \code{t2 = NULL}
 (the default) means the full range \verb{[max(2, t1), Nnode]}; the effective
@@ -55,8 +61,12 @@ larger = more liberal). Tune via acceptance rates (target roughly 0.2--0.4).}
 \item{start}{Starting values for \verb{(py, pc, t)}. \code{NULL} (the default) uses
 the midpoint of each prior interval, which always lies inside the prior.}
 
-\item{likelihood}{Log-likelihood function; default \code{\link[=bgmyc.lik]{bgmyc.lik()}} (profile ML
-estimates of branching rates, Nee 2001).}
+\item{likelihood}{Log-likelihood function; default \code{\link[=bgmyc.lik_fast]{bgmyc.lik_fast()}} since
+4.4.0: the same profile likelihood as \code{\link[=bgmyc.lik]{bgmyc.lik()}} (profile ML estimates of
+branching rates, Nee 2001) with reordered summation — sampled parameters,
+acceptance rates and conspecificity matrices are bit-identical, the
+log-posterior column differs by at most 1e-12. Pass \code{\link[=bgmyc.lik]{bgmyc.lik()}} to
+reproduce 4.3.x bit-for-bit.}
 
 \item{prior}{Log-prior function; default \code{\link[=bgmyc.prior]{bgmyc.prior()}} (uniform). Replace
 \code{dunif} with \code{dgamma}/\code{dlnorm} for other prior families.}
@@ -73,6 +83,8 @@ Metropolis-within-Gibbs sampler used by \code{\link[=bgmyc.singlephy]{bgmyc.sing
 Hastings correction; \code{t} uses a symmetric rounded-normal random walk
 (Hastings ratio 1), rejected outside \verb{[2, Nnode]}. Retained samples are
 \code{seq(burnin + thinning, m, by = thinning)}.
+Unlike the wrappers, \code{bgmyc.gibbs()} has no default for \code{likelihood};
+pass it explicitly (the wrappers default to \code{\link[=bgmyc.lik_fast]{bgmyc.lik_fast()}}).
 }
 \examples{
 set.seed(123)

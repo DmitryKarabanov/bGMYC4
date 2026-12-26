@@ -1,17 +1,50 @@
+citHeader("To cite bGMYC4, please cite the software and the relevant foundational work:")
+
 bibentry(
   bibtype = "Manual",
-  title = "bGMYC4: Bayesian General Mixed Yule-Coalescent Model for Species Delimitation",
-  author = c(
-    person("Dmitry", "Karabanov",
-           email = "dk@ibiw.ru",
-           comment = c(ORCID = "0000-0001-6008-7441"))
-  ),
-  year = "2026",
-  note = "R package version 4.3.1",
-  url = "https://github.com/DmitryKarabanov/bGMYC4",
-  textVersion = paste(
-    "Karabanov D (2026). bGMYC4: Bayesian General Mixed Yule-Coalescent Model",
-    "for Species Delimitation. R package version 4.3.1.",
-    "https://github.com/DmitryKarabanov/bGMYC4"
-  )
+  title   = "bGMYC4: Bayesian General Mixed Yule-Coalescent Model for Species Delimitation",
+  author  = person("Dmitry", "Karabanov"),
+  year    = "2026",
+  note    = paste("R package version", meta$Version),
+  url     = "https://github.com/DmitryKarabanov/bGMYC4"
+)
+
+bibentry(
+  bibtype = "Article",
+  title   = "Phylogenetic estimation error can decrease the accuracy of species delimitation: a Bayesian implementation of the general mixed Yule-coalescent model",
+  author  = personList(person("Noah M.", "Reid"), person("Bryan C.", "Carstens")),
+  journal = "BMC Evolutionary Biology",
+  year    = "2012",
+  volume  = "12",
+  pages   = "196",
+  doi     = "10.1186/1471-2148-12-196"
+)
+
+bibentry(
+  bibtype = "Article",
+  title   = "Sequence-based species delimitation for the DNA taxonomy of undescribed insects",
+  author  = personList(
+    person("J.", "Pons"), person("T. G.", "Barraclough"),
+    person("J.", "Gomez-Zurita"), person("A.", "Cardoso"),
+    person("D. P.", "Duran"), person("S.", "Hazell"),
+    person("S.", "Kamoun"), person("W. D.", "Sumlin"),
+    person("A. P.", "Vogler")),
+  journal = "Systematic Biology",
+  year    = "2006",
+  volume  = "55",
+  number  = "4",
+  pages   = "595--609",
+  doi     = "10.1080/10635150600852011"
+)
+
+bibentry(
+  bibtype = "Article",
+  title   = "Delimiting species using single-locus data and the Generalized Mixed Yule Coalescent approach: a revised method and evaluation on simulated data sets",
+  author  = personList(person("Tomochika", "Fujisawa"), person("Timothy G.", "Barraclough")),
+  journal = "Systematic Biology",
+  year    = "2013",
+  volume  = "62",
+  number  = "5",
+  pages   = "707--724",
+  doi     = "10.1093/sysbio/syt033"
 )

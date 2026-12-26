@@ -2,19 +2,34 @@
 % Please edit documentation in R/bgmyc.chains.R
 \name{bgmyc.convergence}
 \alias{bgmyc.convergence}
-\title{Convergence diagnostics for replicate chains of one tree}
+\title{Convergence diagnostics for replicate chains of one tree (2.1d v2)}
 \usage{
-bgmyc.convergence(chains)
+bgmyc.convergence(
+  chains,
+  focal_tips = NULL,
+  pairs = NULL,
+  rhat_limit = 1.01,
+  ess_limit = 400
+)
 }
 \arguments{
 \item{chains}{A \code{"bgmycchains"} object from \code{\link[=bgmyc.chains]{bgmyc.chains()}}.}
+
+\item{focal_tips, pairs}{Optional tip labels / tip-label pairs forwarded to
+the label-invariant quantity extractor.}
+
+\item{rhat_limit, ess_limit}{Gate thresholds.}
 }
 \value{
-List: \code{summary} (data frame with Rhat, ESS, acceptance, flags),
-\code{per_chain_accept}, \code{per_chain_ess}, \code{rhat}, \code{ess_total}.
+List with \code{summary} (data frame), per-chain acceptance and bulk-ESS,
+and named vectors \code{rhat}, \code{rhat_basic}, \code{ess_bulk}, \code{ess_tail}, \code{ess_basic}.
 }
 \description{
-Split-Rhat (target < 1.05) and per-chain ESS (target > 200; requires
-\code{mcmcse}). Rhat is computed ONLY across chains of the same tree, never
-across trees.
+Rank-normalized split-Rhat (own base-R, matches \pkg{posterior}) and the
+Geyer ESS triple (basic/bulk/tail), computed on label-invariant quantities:
+\code{py}, \code{pc}, \code{threshold}, \code{logpost}, and optionally cluster size / singleton /
+pairwise conspecificity for \code{focal_tips} and \code{pairs}. Rhat is computed ONLY
+across chains of the SAME tree, never across trees. Gates (declared up
+front): Rhat < \code{rhat_limit}, ESS_bulk >= \code{ess_limit}, ESS_tail >= \code{ess_limit};
+ESS_tail is reported but not gated for the discrete \code{threshold}.
 }

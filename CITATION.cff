@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "bGMYC4: Bayesian General Mixed Yule-Coalescent Model for Species Delimitation"
+type: software
+authors:
+  - family-names: Karabanov
+    given-names: Dmitry
+    email: dk@ibiw.ru
+    orcid: "https://orcid.org/0000-0001-6008-7441"
+    affiliation: "Institute for Biology of Inland Waters, Russian Academy of Sciences"
+version: "4.4.0"
+date-released: "2026-12-16"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/DmitryKarabanov/bGMYC4"
+url: "https://github.com/DmitryKarabanov/bGMYC4"
+keywords:
+  - species delimitation
+  - GMYC
+  - Bayesian
+  - phylogenetics
+  - DNA taxonomy
+  - coalescent
+  - Yule
+  - R
+  

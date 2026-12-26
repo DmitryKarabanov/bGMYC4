@@ -8,14 +8,12 @@ suppressPackageStartupMessages(library(bGMYC4))
 .git  <- function(...) { r <- suppressWarnings(try(system2("git", c("-C", REPO, ...),
                                                            stdout = TRUE, stderr = TRUE), silent = TRUE)); if (inherits(r, "try-error")) NA_character_ else r }
 .head <- function() .git("rev-parse", "HEAD")[1]
-stopifnot(as.character(packageVersion("bGMYC4")) == "4.3.1",
-          requireNamespace("mcmcse", quietly = TRUE))
+stopifnot(as.character(packageVersion("bGMYC4")) == "4.4.0")
 h <- .head()
-if (is.na(h) || substr(h, 1, 7) == "1d17d51")
-  stop("HEAD всё ещё 1d17d51: сначала закоммить заплатки 1b (.gitignore, findings.md).")
 st <- .git("status", "--porcelain")
-if (any(grepl("\\.gitignore$|findings\\.md$", st)))
-  stop(".gitignore / findings.md изменены, но не закоммичены — сначала коммит 1b.")
+if (length(st) && any(nzchar(st)))
+  message("ВНИМАНИЕ: ", length(st), " изменённых файлов в рабочей директории — ",
+          "слепок будет привязан к незакоммиченному коду.")
 
 ## Канонические контрольные суммы входов (аудит 01.12.2026)
 MD5 <- c("Bosmina.trees" = "ebebabb1b324eee071a7ac3d8ddfe635",
@@ -129,7 +127,9 @@ make_lock <- function() {
   tmp <- tempfile("renvlock_"); dir.create(tmp)
   on.exit(unlink(tmp, recursive = TRUE), add = TRUE)
   renv::snapshot(project = tmp, library = .libPaths(),
-                 packages = c("bGMYC4", "ape", "mcmcse", "aricode"),
+# bGMYC4 исключён: ставится из локальных исходников, renv не знает источника;
+# его состояние фиксируется версией и коммитом в паспорте.
+packages = c("ape", "aricode", "posterior", "renv"),
                  lockfile = file.path(tmp, "renv.lock"), prompt = FALSE)
   if (!file.exists(file.path(tmp, "renv.lock")))
     stop("renv.lock не создан во временной папке")
@@ -151,8 +151,7 @@ write_passport <- function() {
          "ОС: Windows 11 x64 build 26100 (Sys.info() на Windows 11 занижает до «10»).",
          paste0("Ядер: ", parallel::detectCores(), "; воркеров: 16."),
          paste0("bGMYC4 ", packageVersion("bGMYC4"), " (CRAN; код == репозиторий, сверено 01.12.2026);",
-                " ape ", packageVersion("ape"), "; mcmcse ", packageVersion("mcmcse"),
-                "; aricode ", packageVersion("aricode"), "; renv ", packageVersion("renv")),
+                " ape ", packageVersion("ape"), "; aricode ", packageVersion("aricode"), "; renv ", packageVersion("renv")),
          paste0("BLAS: встроенный эталонный R (extSoftVersion()[\"BLAS\"] = \"\"); LAPACK ", La_version()),
          "", "## Конфигурации и точные scale",
          paste0("B1_east10: ", paste(sprintf("%.17g", SCALE$B1_east10), collapse = " / ")),
@@ -166,7 +165,7 @@ write_passport <- function() {
          "sampler_est = mcmc_total − prep_dry (оценка); wall_total = mcmc_total + постобработка.",
          "Слепки не содержат дат и хешей коммита — они живут здесь и в timings.csv.",
          "", "## Контрольные суммы входов", paste0(unname(tools::md5sum(mf)), "  ", mf),
-         "", "## Публикация",
+         "", "## Публикация (renv.lock фиксирует сторонние зависимости (ape, aricode, posterior, renv); bGMYC4 ставится из локальных исходников — его состояние задано версией и коммитом выше.)",
          "Публичны: make_baseline.R, README.md, renv.lock, timings.csv, B1_east10.rds, логи.",
          "Слепки B2 (деревья и метки неопубликованного набора) — строго локально (.gitignore).",
          "", "## sessionInfo()", si)
@@ -234,7 +233,7 @@ run_mcc <- function(tag) {
   message("Слепок: ", f, " (", round(file.size(f)/1e6, 1), " МБ); порог ",
           round(s$threshold["mean"], 2), " HPD [", s$threshold["hpd_lo"], ", ",
           s$threshold["hpd_hi"], "]; Rhat ", paste(round(p$snap$conv$rhat, 3), collapse="/"),
-          "; ESS ", paste(round(p$snap$conv$ess_total, 0), collapse="/"),
+          "; ESS_bulk ", paste(round(p$snap$conv$ess_bulk, 0), collapse= "/ "),
           "; wall ", round(p$tim$seconds[p$tim$phase == "wall_total"], 1), " с")
   invisible(p$snap)
 }

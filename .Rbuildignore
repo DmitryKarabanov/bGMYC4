@@ -27,3 +27,6 @@
 ^ROADMAP\.md$
 ^benchmarks$
 benchmarks/bosmina/*.rds
+^LICENSE$
+^CITATION\.cff$
+^CONTRIBUTING\.md$

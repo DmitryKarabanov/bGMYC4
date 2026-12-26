@@ -1,0 +1,9 @@
+"fid","param","ESS_bulk","ESS_tail","Rhat","gate"
+"s4_S40_r06__base","py",488.3,680.2,1.00764,TRUE
+"s4_S40_r06__base","pc",96.9,248.3,1.03896,FALSE
+"s4_S40_r06__base","t",93,64.7,1.04376,FALSE
+"s4_S40_r06__base","logpost",1778.7,18889.6,1.0027,TRUE
+"s4_S20_r19__A_rand_40","py",2680.3,4112.2,1.002,TRUE
+"s4_S20_r19__A_rand_40","pc",220.9,580.2,1.0219,FALSE
+"s4_S20_r19__A_rand_40","t",212.6,271.7,1.02307,FALSE
+"s4_S20_r19__A_rand_40","logpost",4397.3,7890,1.00048,TRUE

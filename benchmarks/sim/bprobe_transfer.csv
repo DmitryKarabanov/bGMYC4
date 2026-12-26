@@ -1,0 +1,7 @@
+"fid","role","safe","d_profile","d_post","gap_inf","gap_k1"
+"x24_S20_r28","cure_strong",TRUE,0.6037,0.6038,0,0
+"x24_S60_r53","cure_weak",TRUE,0.0502,0,0.0013,0.0489
+"x24_S20_r01","neutral_up",TRUE,2e-04,0,0,2e-04
+"x24_S20_r14","neutral_eq",TRUE,0,-0.0049,0.0049,0
+"x24_S60_r31","damage_worst",FALSE,-0.324,-0.1613,0.0022,0.1605
+"x24_S20_r02","neutral_down",FALSE,0.009,0.0077,0.0013,0

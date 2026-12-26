@@ -16,12 +16,18 @@
 #'   (Pons et al. 2006). With 50 species, `py = 2` allows a 50-fold rate increase
 #'   from root to tips, blurring the Yule/coalescent transition; `py2 <= 1.5`
 #'   (about 7-fold) is more realistic, and Reid & Carstens (2012) also used
-#'   U(0, 1.2). This is the most influential of the three priors.
+#'   U(0, 1.2). This is the most influential of the three priors. Values above 2
+#'   admit a degenerate 'every tip separate' mode (benchmarks 2.2); the point
+#'   estimate can also shift as `py2` varies from 1.2 to 2 on empirical data, so
+#'   report prior sensitivity alongside the point estimate.
 #' @param pc1,pc2 Bounds of the uniform prior on the coalescent rate change
 #'   parameter `pc`; the within-species rate is proportional to `(n(n-1))^pc`.
-#'   In principle `pc < 1` mimics population decline and `pc > 1` growth, but
-#'   because identical haplotypes must be excluded, a strict demographic
-#'   interpretation is not possible.
+#'   `pc = 1` is the standard neutral coalescent with constant population size.
+#'   `pc < 1` means a deficit of recent coalescent events (populations growing,
+#'   or a selective sweep); `pc > 1` means an excess of recent coalescent events
+#'   (populations declining, geographic subdivision, or balancing selection)
+#'   (Fujisawa & Barraclough 2013). Because identical haplotypes must be excluded
+#'   before analysis, a strict demographic interpretation is not possible.
 #' @param t1,t2 Lower and upper bounds of the threshold prior. `t2 = NULL`
 #'   (the default) means the full range `[max(2, t1), Nnode]`; the effective
 #'   prior is always clamped to `[2, Nnode]`.
@@ -31,8 +37,12 @@
 #'   proposals; larger = more conservative) and `t` (rounded normal random walk;
 #'   larger = more liberal). Tune via acceptance rates (target roughly 0.2--0.4).
 #' @param sampler MCMC sampler function; default [bgmyc.gibbs()].
-#' @param likelihood Log-likelihood function; default [bgmyc.lik()] (profile ML
-#'   estimates of branching rates, Nee 2001).
+#' @param likelihood Log-likelihood function; default [bgmyc.lik_fast()] since
+#'   4.4.0: the same profile likelihood as [bgmyc.lik()] (profile ML estimates of
+#'   branching rates, Nee 2001) with reordered summation — sampled parameters,
+#'   acceptance rates and conspecificity matrices are bit-identical, the
+#'   log-posterior column differs by at most 1e-12. Pass [bgmyc.lik()] to
+#'   reproduce 4.3.x bit-for-bit.
 #' @param prior Log-prior function; default [bgmyc.prior()] (uniform). Replace
 #'   `dunif` with `dgamma`/`dlnorm` for other prior families.
 #'
@@ -52,7 +62,8 @@
 #'   \item{priors}{Named vector `py1, py2, pc1, pc2, t1, t2`.}
 #'
 #' @references Reid & Carstens (2012) \doi{10.1186/1471-2148-12-196};
-#'   Pons et al. (2006) \doi{10.1080/10635150600852011}.
+#'   Pons et al. (2006) \doi{10.1080/10635150600852011};
+#'   Fujisawa & Barraclough (2013) \doi{10.1093/sysbio/syt033}.
 #' @seealso [bgmyc.multiphylo()], [bgmyc.chains()], [spec.probmat()], [checkrates()]
 #' @examples
 #' set.seed(123)
@@ -61,7 +72,7 @@
 #' plot(res)
 #' @export
 bgmyc.singlephy <-
-  function(phylo, mcmc, burnin, thinning, py1=0, py2=2, pc1=0, pc2=2, t1=2, t2=NULL, scale=c(20, 10, 5.00), start=NULL, sampler=bgmyc.gibbs, likelihood=bgmyc.lik, prior=bgmyc.prior){
+  function(phylo, mcmc, burnin, thinning, py1=0, py2=2, pc1=0, pc2=2, t1=2, t2=NULL, scale=c(20, 10, 5.00), start=NULL, sampler=bgmyc.gibbs, likelihood=bgmyc.lik_fast, prior=bgmyc.prior){
     bgmyc.dataprep(phylo)->dat
     NNodes <- dat$tree$Nnode
     if (is.null(t2))    t2 <- NNodes
