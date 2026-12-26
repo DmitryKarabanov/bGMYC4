@@ -167,3 +167,17 @@ test_that("K1b-3 cap option changes eligibility but not the answer", {
   }
   expect_gt(run(2), run(1000))
 })
+
+test_that(".fast_build refuses key spaces beyond 32-bit integer range (R1)", {
+  N <- 46341L
+  expect_gt(N^2, .Machine$integer.max)          # 2147488281 > 2147483647
+  expect_lt((N - 1L)^2, .Machine$integer.max)   # граница снизу
+  mat <- rbind(seq_len(N), rep(0L, N))
+  dat <- list(n = list(1L),
+              list.i.mat = list(mat),
+              list.s.nod = list(matrix(1L, nrow = 2L, ncol = N)))
+  old <- options(bgmyc.fast_cap = 1e6, bgmyc.fast_table_max = 1e12)
+  on.exit(options(old), add = TRUE)
+  expect_silent(res <- bGMYC4:::.fast_build(dat, 1L))
+  expect_false(res)
+})

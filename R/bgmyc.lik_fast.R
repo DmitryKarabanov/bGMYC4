@@ -108,6 +108,7 @@ bgmyc.lik_fast <- function(params, data) {
   if (L > .fast_cap() * n) return(FALSE)
   NN <- ncol(mat)
   if (as.double(L) * NN * 8 > .fast_table_max()) return(FALSE)
+  if (as.double(L) * NN > .Machine$integer.max) return(FALSE)  # key/nbins are 32-bit integer; refuse -> fallback
   idx <- match(blk, vc); dim(idx) <- dim(blk)
   key <- (rep(seq_len(NN), each = n) - 1L) * L + as.vector(idx)
   # as.double() is essential: crossprod() would coerce an integer table on every call.

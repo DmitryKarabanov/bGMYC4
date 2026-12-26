@@ -12,6 +12,13 @@
   `color_bins` and `panel_px`: an interactive square tree panel with per-node
   hover (node id, descendants, height, posterior). The default
   `tree_mode = "png"` behaviour is unchanged.
+  
+## Bug fixes
+* `bgmyc.lik_fast()`: tables whose key space `L * NN` exceeds the 32-bit integer
+  range are now refused up front (clean fallback to `bgmyc.lik()`) instead of
+  relying on R's integer-overflow semantics. Relevant only when
+  `bgmyc.fast_table_max` is raised above ~16 GiB; the default path is unchanged
+  (bit-identical).
 
 # bGMYC4 4.4.0
 

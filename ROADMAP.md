@@ -1327,3 +1327,7 @@ MCC-220 = 0.05 s → экономия на 4 цепях ≤ 0.15 s = ≤0.75% п
    K3 checkrates (перф + багфиксы 0^0/n=0→NA), base-R ESS/R̂ и смена Suggests (mcmcse удалён; posterior/aricode — тестовые оракулы);
    README: «4.4.0 is in development» → 4.4.1, placeholder визуализации заменён описанием. Сверено по NAMESPACE main vs fast-lik 
    (9 новых экспортов) и истории коммитов. Код и тесты не менялись; протокол B не требуется. |
+| 26.12.2026 | R1: целочисленный гвард в .fast_build — явный отказ таблиц с L*NN > 2^31−1 (побитовый fallback на bgmyc.lik; 
+   прежде NA+warning→ошибка при table_max > 16 ГиБ). Одна добавленная строка, арифметика eligible-пути не тронута. 
+   Гейты: юнит-фикстура 1×46341 (красная до / зелёная после), test_local PASS/0 FAIL, smoke east10 seed42 50k — par/logpost/accept 
+   побитово identical, max L*NN=37236 ≪ INT_MAX. Протокол B не требуется (K3-прецедент). NEWS 4.4.1 Bug fixes. |
