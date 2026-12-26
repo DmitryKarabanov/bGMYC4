@@ -86,3 +86,16 @@ test_that("на одиночном дереве VI-медиана = разбие
   # VI = |разность энтропий|, энтропия строго растёт с порогом -> медиана по VI
   expect_equal(m$n_clusters, median(r$par[, 3]))
 })
+
+test_that("точный режим: $vi совпадает с независимым оракулом .vi", {
+  set.seed(123)
+  data(east10)
+  res <- bgmyc.singlephy(east10[[1]], mcmc = 200, burnin = 20, thinning = 10)
+  p <- bgmyc.partitions(res)
+  m <- bgmyc.median(p)
+  expect_true(m$exact)
+  vi_or <- vapply(seq_len(p$n_unique), function(j)
+    bGMYC4:::.vi(unname(m$partition), p$partitions[j, ]), numeric(1))
+  expect_equal(m$vi, vi_or, tolerance = 1e-12)
+  expect_equal(m$expected_vi, sum(p$weights * vi_or), tolerance = 1e-12)
+})

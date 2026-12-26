@@ -30,6 +30,14 @@
   using a preallocated mask and a single `unlist()` per pass. Output is identical
   across the cutoff sweep (215- and 601-tip fixtures); the positional rewrite is
   ~4.5x faster on a 601-tip matrix (paired same-session benchmark).
+* `bgmyc.median()`: in exact mode (all unique partitions are candidates) the
+  symmetric VI matrix is computed once over its upper triangle and mirrored, and
+  the median's own row is reused for `$vi` — U(U+1)/2 joint-entropy calls instead
+  of U(U+1). Measured 1.97x faster at U=297 (paired same-session benchmark,
+  sequential). The selected partition and its row are unchanged; `$vi` may differ
+  by ~1e-16 because mirrored entries are copied rather than recomputed. The top-K
+  path for large pools is unchanged (bit-identical), so pooled results are
+  unaffected. Memory: U^2 doubles (8 MB at the default `max_exact = 1000`).
 
 # bGMYC4 4.4.0
 

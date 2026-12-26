@@ -74,31 +74,70 @@ bgmyc.median <- function(p, top = NULL, cover = 0.99,
   cand <- sort(cand)
   
   H <- vapply(seq_len(U), function(u) .vi_entropy(P[u, ]), numeric(1))
-  # Private work env: parent = namespace, so serialising obj to workers never
-  # touches the median frame (which holds the cluster object itself).
-  work <- new.env(parent = environment(.vi_joint))
-  work$P <- P; work$w <- w; work$H <- H; work$U <- U
-  work$obj <- function(i) {
-    pi <- P[i, ]; Hi <- H[i]
-    sum(w * vapply(seq_len(U), function(j)
-      max(0, 2 * .vi_joint(pi, P[j, ]) - Hi - H[j]), numeric(1)))
+  
+  ## Private work env: parent = namespace, so serialising the worker closure
+  ## never touches the median frame (which holds the cluster object itself).
+  if (length(cand) == U) {
+    ## Exact mode: every row is a candidate. VI is symmetric, so the upper
+    ## triangle (diagonal included) is computed once and mirrored: U(U+1)/2
+    ## joint calls instead of U^2. Copied entries carry ~1e-16 (tabulate order
+    ## differs between .vi_joint(a,b) and .vi_joint(b,a)); gate: partition/row
+    ## identical, expected_vi/vi within 1e-12. Memory U^2*8 = 8 MB at the
+    ## default max_exact = 1000.
+    work <- new.env(parent = environment(.vi_joint))
+    work$P <- P; work$H <- H; work$U <- U
+    work$row <- function(i) {
+      pi <- P[i, ]; Hi <- H[i]
+      vapply(i:U, function(j)
+        max(0, 2 * .vi_joint(pi, P[j, ]) - Hi - H[j]), numeric(1))
+    }
+    if (cores > 1L && U > 1L) {
+      cl <- parallel::makeCluster(min(cores, U))
+      on.exit(parallel::stopCluster(cl), add = TRUE)
+      invisible(parallel::clusterEvalQ(cl, { library(bGMYC4); NULL }))
+      parallel::clusterExport(cl, "row", envir = work)
+      rows <- parallel::parLapplyLB(cl, seq_len(U), work$row)
+    } else {
+      rows <- lapply(seq_len(U), work$row)
+    }
+    V <- matrix(0, U, U)
+    for (i in seq_len(U)) V[i, i:U] <- rows[[i]]
+    for (i in seq_len(U)[-1L]) V[i, seq_len(i - 1L)] <- V[seq_len(i - 1L), i]
+    ## same summation order as the per-candidate objective: sum(w * row)
+    f <- vapply(seq_len(U), function(i) sum(w * V[i, ]), numeric(1))
+  } else {
+    ## Top-K / explicit top: unchanged streaming path. The sum over all U rows
+    ## is unavoidable; only candidate-candidate pairs would be redundant (~3%
+    ## at K=1000/U=18110), not worth a K x U matrix. Keeps pooled answers
+    ## bit-identical.
+    work <- new.env(parent = environment(.vi_joint))
+    work$P <- P; work$w <- w; work$H <- H; work$U <- U
+    work$obj <- function(i) {
+      pi <- P[i, ]; Hi <- H[i]
+      sum(w * vapply(seq_len(U), function(j)
+        max(0, 2 * .vi_joint(pi, P[j, ]) - Hi - H[j]), numeric(1)))
+    }
+    if (cores > 1L && length(cand) > 1L) {
+      cl <- parallel::makeCluster(min(cores, length(cand)))
+      on.exit(parallel::stopCluster(cl), add = TRUE)
+      invisible(parallel::clusterEvalQ(cl, { library(bGMYC4); NULL }))
+      parallel::clusterExport(cl, "obj", envir = work)
+      f <- unlist(parallel::parLapplyLB(cl, cand, work$obj), use.names = FALSE)
+    } else {
+      f <- vapply(cand, work$obj, numeric(1))
+    }
   }
   
-  if (cores > 1L && length(cand) > 1L) {
-    cl <- parallel::makeCluster(min(cores, length(cand)))
-    on.exit(parallel::stopCluster(cl), add = TRUE)
-    invisible(parallel::clusterEvalQ(cl, { library(bGMYC4); NULL }))
-    parallel::clusterExport(cl, "obj", envir = work)
-    f <- unlist(parallel::parLapplyLB(cl, cand, work$obj), use.names = FALSE)
-  } else {
-    f <- vapply(cand, work$obj, numeric(1))
-  }
   fmin <- min(f)
   ties <- cand[abs(f - fmin) <= 1e-12]
   best <- ties[order(-w[ties], ties)][1L]
   
-  vi_best <- vapply(seq_len(U), function(j)
-    max(0, 2 * .vi_joint(P[best, ], P[j, ]) - H[best] - H[j]), numeric(1))
+  if (length(cand) == U) {
+    vi_best <- V[best, ]                 # reuse the median row (exact mode)
+  } else {
+    vi_best <- vapply(seq_len(U), function(j)
+      max(0, 2 * .vi_joint(P[best, ], P[j, ]) - H[best] - H[j]), numeric(1))
+  }
   part <- P[best, ]
   names(part) <- p$tips
   out <- list(partition = part, probability = w[best],
