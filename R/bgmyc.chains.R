@@ -115,6 +115,10 @@ bgmyc.chains <- function(phylo, mcmc, burnin, thinning,
 #' @param rhat_limit,ess_limit Gate thresholds.
 #' @return List with `summary` (data frame), per-chain acceptance and bulk-ESS,
 #'   and named vectors `rhat`, `rhat_basic`, `ess_bulk`, `ess_tail`, `ess_basic`.
+#' @details Every chain's `par` matrix must have at least 4 columns
+#'   (`py`, `pc`, `threshold`, `logpost`); a clear error reports any chain with
+#'   fewer. Extra columns are ignored. Guards against custom `sampler`
+#'   implementations returning a non-standard `par`.
 #' @export
 bgmyc.convergence <- function(chains, focal_tips = NULL, pairs = NULL,
                               rhat_limit = 1.01, ess_limit = 400) {
@@ -123,6 +127,15 @@ bgmyc.convergence <- function(chains, focal_tips = NULL, pairs = NULL,
   runs <- chains$chains
   m <- length(runs)
   n <- min(vapply(runs, function(r) nrow(r$par), integer(1)))
+  ncols <- vapply(runs, function(r) ncol(r$par), integer(1))
+  if (any(ncols < 4L)) {
+    bad <- which(ncols < 4L)
+    stop("bgmyc.convergence(): 'par' must have at least 4 columns ",
+         "(py, pc, threshold, logpost) in every chain; chain(s) ",
+         paste(bad, collapse = ", "), " have ",
+         paste(ncols[bad], collapse = ", "), " column(s). ",
+         "Check the sampler's return value.")
+  }
   
   # Per-chain quantity matrices: par columns first ...
   qmats <- lapply(runs, function(r) {

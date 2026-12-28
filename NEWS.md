@@ -31,6 +31,10 @@
   for such input (previously an internal assertion failure, or silent
   misassignment for non-integer thresholds). Valid sampler output is unaffected
   (bit-identical).
+* `bgmyc.convergence()` now checks that every chain's `par` matrix has at least
+  4 columns (`py`, `pc`, `threshold`, `logpost`) and reports the offending
+  chain(s) and their column count, instead of an obscure subscript error.
+  Chains with extra columns are unaffected (bit-identical).
   
 ## Improvements
 
