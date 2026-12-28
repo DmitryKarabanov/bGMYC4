@@ -32,7 +32,9 @@
 #'   pairwise matrix can be reconstructed from the weighted partitions up to
 #'   floating-point tolerance. For pooled results with unequal numbers of
 #'   samples per tree, a warning is issued (trees are then weighted by sample
-#'   count, as in [spec.probmat()]).
+#'   count, as in [spec.probmat()]). 
+#'   Samples whose threshold is `NA`, non-integer, or outside `1..Nnode` cause
+#'   an error: the per-sample partition layer cannot silently drop samples.
 #' @seealso [spec.probmat()], [bgmyc.spec()], [bgmyc.point()]
 #' @examples
 #' data(east10)
@@ -71,6 +73,11 @@ bgmyc.partitions <- function(res) {
       stop("All trees must share the same tip label set (prune or rename tips before analysis).")
     desc <- .tip_descendants(tr)
     freq <- table(factor(r$par[, 3], levels = seq_len(tr$Nnode)))
+    ndrop <- nrow(r$par) - sum(freq)
+    if (ndrop > 0L)
+      stop("bgmyc.partitions(): tree ", q, " has ", ndrop,
+           " sample(s) with NA or out-of-range thresholds; ",
+           "the partitions layer requires valid integer thresholds.")
     keep <- as.integer(names(freq[freq > 0]))
     cnt <- as.integer(freq[freq > 0])
     Pq <- matrix(0L, nrow = length(keep), ncol = n, dimnames = list(NULL, ref))

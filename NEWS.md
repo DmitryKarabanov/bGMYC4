@@ -25,6 +25,12 @@
   vector input failed with obscure errors from `if` or `min`. Invalid values now
   raise `'cores' must be a positive integer.` in all three functions. Valid values
   are unaffected: sequential and parallel results are bit-identical to before.
+* `spec.probmat()` and `bgmyc.spec()` now warn (with the number of dropped
+  samples) when retained thresholds are `NA`, non-integer, or out of range,
+  instead of silently renormalizing; `bgmyc.partitions()` raises a clear error
+  for such input (previously an internal assertion failure, or silent
+  misassignment for non-integer thresholds). Valid sampler output is unaffected
+  (bit-identical).
   
 ## Improvements
 

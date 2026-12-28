@@ -1353,3 +1353,12 @@ MCC-220 = 0.05 s → экономия на 4 цепях ≤ 0.15 s = ≤0.75% п
    chains cores=2 old-vs-new TRUE и cores=1-vs-2 TRUE; median cores=1/4 old-vs-new TRUE; test_local 1775 PASS/0 FAIL 
    (+21: test-cores-validation.R). Пайплайн Bosmina проверен: cores нормализуется (max(1L,...) + откат при NA/<1 + кап по n_log), 
    невалидное в пакет не попадает. CI-политика 2 ядер не тронута (safe_cores/.check_ncores). Roxygen не менялся, man/ не перегенерирован. |
+| 28.12.2026 | Честная обработка отброшенных порогов (трио): spec.probmat/bgmyc.spec — warning
+   с числом отброшенных сэмплов (NA/нецелые/вне 1..Nnode) вместо тихой перенормировки tot=sum(freq);
+   bgmyc.partitions — явная ошибка вместо невнятного stopifnot(sum(counts)==n_samples) и тихого
+   приписывания нецелого порога (3.5→3). ndrop = nrow(par) − sum(freq) считается из того же freq;
+   строка table(factor(...)) и арифметика не тронуты → валидный путь identical по построению.
+   Гейты: self-paired east10 single+pool (seed 42, 1000/100/10, load_all) — probmat/spec/partitions
+   identical TRUE×6; test_local 1782 PASS/0 FAIL (+7); check --as-cran 0/0/0. Протокол B не требуется
+   (сэмплер/умолчание не менялись, прецедент K3/Q5). Артефакты: benchmarks/notes/threshold_drop_gate.R
+   + threshold_drop_A.rds. |

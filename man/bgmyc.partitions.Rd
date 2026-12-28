@@ -45,6 +45,8 @@ pairwise matrix can be reconstructed from the weighted partitions up to
 floating-point tolerance. For pooled results with unequal numbers of
 samples per tree, a warning is issued (trees are then weighted by sample
 count, as in \code{\link[=spec.probmat]{spec.probmat()}}).
+Samples whose threshold is \code{NA}, non-integer, or outside \verb{1..Nnode} cause
+an error: the per-sample partition layer cannot silently drop samples.
 }
 \examples{
 data(east10)

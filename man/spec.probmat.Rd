@@ -20,3 +20,10 @@ to the same species, pooling over all retained MCMC samples (and, for
 instead of looping over every retained sample, which is much faster on
 large outputs.
 }
+\details{
+Samples whose threshold is \code{NA}, non-integer, or outside \verb{1..Nnode}
+are dropped from the threshold tabulation. If any are present, a warning
+reports their number and the probabilities are renormalized over the
+remaining samples. The package sampler never produces such thresholds;
+this guards against hand-built or external-sampler inputs.
+}

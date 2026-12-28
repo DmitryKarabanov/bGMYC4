@@ -10,6 +10,11 @@
 #' @param filename Optional path; the cluster table is also written to this file.
 #' @param cmatrix Optional tips-by-localities matrix (rownames = tip labels).
 #' @return A list with `specprobs` and, optionally, `matrices`.
+#' @details Samples whose threshold is `NA`, non-integer, or outside `1..Nnode`
+#'   are dropped from the threshold tabulation. If any are present, a warning
+#'   reports their number and the probabilities are renormalized over the
+#'   remaining samples. The package sampler never produces such thresholds;
+#'   this guards against hand-built or external-sampler inputs.
 #' @export
 bgmyc.spec <- function(res, filename = NULL, cmatrix = NULL) {
     ## validate cmatrix BEFORE agg_tree() uses it
@@ -25,6 +30,11 @@ bgmyc.spec <- function(res, filename = NULL, cmatrix = NULL) {
     numtip <- length(tr$tip.label)
     desc   <- .tip_descendants(tr)
     freq   <- table(factor(single$par[, 3], levels = seq_len(tr$Nnode)))
+    ndrop <- nrow(single$par) - sum(freq)
+    if (ndrop > 0L)
+      warning("bgmyc.spec(): ", ndrop,
+              " sample(s) with NA or out-of-range threshold were dropped; ",
+              "probabilities are renormalized over the remaining samples.")
     keep   <- as.integer(names(freq[freq > 0]))
     strings <- character(0)
     counts  <- integer(0)
