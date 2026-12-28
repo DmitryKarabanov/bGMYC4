@@ -35,6 +35,10 @@
   4 columns (`py`, `pc`, `threshold`, `logpost`) and reports the offending
   chain(s) and their column count, instead of an obscure subscript error.
   Chains with extra columns are unaffected (bit-identical).
+* `hpd_discrete()` now validates `prob` in (0, 1] and errors clearly otherwise,
+  matching `bgmyc.ball()`/`bgmyc.median()`. Previously `prob > 1` silently
+  returned the full value range and `prob <= 0` a degenerate interval. This also
+  protects `summary()`, which forwards `prob`. Valid coverage is unchanged.
   
 ## Improvements
 

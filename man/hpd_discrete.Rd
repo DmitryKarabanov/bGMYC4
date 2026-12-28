@@ -9,7 +9,7 @@ hpd_discrete(x, prob = 0.95)
 \arguments{
 \item{x}{Numeric/integer vector of posterior samples (e.g. threshold column).}
 
-\item{prob}{Coverage probability (default 0.95).}
+\item{prob}{Coverage probability in \verb{(0, 1]} (default 0.95). Values outside this range raise an error.}
 }
 \value{
 Integer vector \code{c(lo, hi)}.

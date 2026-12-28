@@ -33,3 +33,9 @@ across chains of the SAME tree, never across trees. Gates (declared up
 front): Rhat < \code{rhat_limit}, ESS_bulk >= \code{ess_limit}, ESS_tail >= \code{ess_limit};
 ESS_tail is reported but not gated for the discrete \code{threshold}.
 }
+\details{
+Every chain's \code{par} matrix must have at least 4 columns
+(\code{py}, \code{pc}, \code{threshold}, \code{logpost}); a clear error reports any chain with
+fewer. Extra columns are ignored. Guards against custom \code{sampler}
+implementations returning a non-standard \code{par}.
+}

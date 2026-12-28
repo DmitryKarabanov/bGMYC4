@@ -5,10 +5,11 @@
 #' disjoint; this is the standard shortest-interval analogue used for the
 #' threshold (number of species).
 #' @param x Numeric/integer vector of posterior samples (e.g. threshold column).
-#' @param prob Coverage probability (default 0.95).
+#' @param prob Coverage probability in `(0, 1]` (default 0.95). Values outside this range raise an error.
 #' @return Integer vector `c(lo, hi)`.
 #' @export
 hpd_discrete <- function(x, prob = 0.95) {
+  if (prob <= 0 || prob > 1) stop("'prob' must be in (0, 1].")
   tb <- table(as.integer(x))
   v  <- as.integer(names(tb))
   p  <- as.numeric(tb) / sum(tb)
