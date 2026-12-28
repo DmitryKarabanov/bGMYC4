@@ -27,7 +27,7 @@ saveRDS(out, tag)
 cat("saved:", tag, "\n")
 
 if (arm == "B") {
-  a <- readRDS(file.path("benchmarks", "notes", "threshold_drop_B.rds"))
+  a <- readRDS(file.path("benchmarks", "notes", "threshold_drop_A.rds"))
   ok <- vapply(names(out), function(nm) identical(out[[nm]], a[[nm]]), logical(1))
   print(ok)
   stopifnot(all(ok))

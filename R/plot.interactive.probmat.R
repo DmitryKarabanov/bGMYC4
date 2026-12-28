@@ -67,17 +67,8 @@ plot.interactive.probmat <- function(x, tree,
   orderedmat <- probmat[tiplab, ]
   orderedmat <- orderedmat[, tiplab]
 
-  # === 2. Color palette ===
-  if (palette == "green") {
-    colors <- c("#F7FCF5", "#E5F5E0", "#C7E9C0", "#A1D99B",
-                "#74C476", "#41AB5D", "#238B45", "#005A32")
-  } else if (palette == "viridis") {
-    colors <- c("#440154", "#31688E", "#35B779", "#FDE725")
-  } else if (palette == "RdYlBu") {
-    colors <- c("#2166AC", "#92C5DE", "#F7F7F7", "#F4A582", "#B2182B")
-  } else {
-    colors <- c("#FFFFCC", "#FFEDA0", "#FED976", "#FEB24C", "#FD8D3C", "#FC4E2A", "#E31A1C")
-  }
+  ## === 2. Color palette (single source of truth: .viz_palette) ===
+  colors <- vapply(.viz_palette(palette), function(z) z[[2]], character(1))
 
   # === 3. Heatmap data (hovertemplate; без n^2 уникальных строк) ===
   rn <- rownames(orderedmat)
