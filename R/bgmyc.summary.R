@@ -167,7 +167,7 @@ print.bgmycsummary <- function(x, ...) {
       if (!is.null(x$prior_check_note)) cat(x$prior_check_note, "\n")
     } else {
       cat("Prior contraction (1 - post/prior 95% width):\n")
-      print(sapply(x$prior_check, function(z) z$contraction))
+      print(vapply(x$prior_check, function(z) z$contraction, numeric(1)))
     }
   }
   if (!is.null(x$per_tree)) { cat("Per-tree diagnostics:\n"); print(x$per_tree, row.names = FALSE) }

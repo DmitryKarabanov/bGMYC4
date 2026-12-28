@@ -226,8 +226,8 @@ bgmyc.pool <- function(chains) {
     par    = do.call(rbind, lapply(runs, function(r) r$par)),
     accept = colMeans(do.call(rbind, lapply(runs, function(r) as.numeric(r$accept)))),
     tree   = runs[[1]]$tree,
-    mrca   = runs[[1]]$mrca,          # <- запятая обязательна
-    priors = runs[[1]]$priors         # <- новое поле
+    mrca   = runs[[1]]$mrca,          
+    priors = runs[[1]]$priors         
   )
   class(out) <- "singlebgmyc"
   out
