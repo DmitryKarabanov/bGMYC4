@@ -21,8 +21,18 @@
 * Interactive panels: the diagonal block outlines for the selected partition are
   drawn with a thicker line, keeping per-cluster colours so cluster identity
   remains readable.
-  
+* Vignettes: the new `bGMYC4` vignette is a complete workflow and function
+  reference on the bundled `east10` data. It covers every exported function,
+  the collapse/expand cycle for duplicate individuals, the 100,000 x 4
+  single-tree protocol and the interactive pipeline script
+  `inst/scripts/bGMYC4_pipeline.R` (English, replacing `inst/scripts/bGMYC4.R`).
+  It supersedes the `bGMYC4-interactive` vignette; `index` was updated,
+  `reliability` is unchanged.
+
 ## Bug fixes
+* `inst/scripts/bGMYC4_pipeline.R` now stops with an informative error when it
+  is sourced outside an interactive session. Previously `readline()` returned
+  an empty string there and the prompts for the tree files looped forever.
 * `bgmyc.lik_fast()`: tables whose key space `L * NN` exceeds the 32-bit integer
   range are now refused up front (clean fallback to `bgmyc.lik()`) instead of
   relying on R's integer-overflow semantics. Relevant only when

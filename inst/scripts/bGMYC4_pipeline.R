@@ -6,6 +6,12 @@
 # Outputs go to a folder you choose (default: bGMYC4_output).
 # =====================================================================
 
+## Interactive-only: readline() returns "" outside an interactive session,
+## which would make ask_path() loop forever. Fail fast instead.
+if (!interactive())
+  stop("bGMYC4_pipeline.R is interactive: source() it in an interactive R session ",
+       "(e.g. the RStudio console). Non-interactive use is not supported.")
+
 suppressPackageStartupMessages({
   library(ape); library(plotly); library(bGMYC4)
 })

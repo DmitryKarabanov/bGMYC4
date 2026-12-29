@@ -1,0 +1,1276 @@
+---
+title: "bGMYC4: delimitation of lineages (mOTUs) with the Bayesian GMYC"
+author: "Dmitry Karabanov"
+date: "`r Sys.Date()`"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{bGMYC4: delimitation of lineages (mOTUs) with the Bayesian GMYC}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  message = FALSE, warning = FALSE,
+  fig.align = "center", fig.width = 8, fig.height = 6
+)
+```
+
+# What bGMYC4 does, and what it delimits
+
+bGMYC4 implements the Bayesian general mixed Yule-coalescent model (GMYC) of
+Reid & Carstens (2012), the Bayesian counterpart of the single-locus delimitation
+method of Pons et al. (2006). On an ultrametric (time-calibrated) tree the model
+splits the branching events into two processes separated by a time threshold:
+below the threshold (towards the present) lineages coalesce within
+"coalescent processes", above it lineages split by a pure-birth Yule process.
+Markov chain Monte Carlo (MCMC) samples the threshold, which is an integer number
+of lineages, together with two rate-change parameters, and every retained sample
+implies one partition of the tips.
+
+**What is delimited.** The units that bGMYC4 delimits are phylogenetic lineages,
+that is, molecular operational taxonomic units (mOTUs). They are not biological
+species. Calling a lineage a species requires independent evidence (morphology,
+ecology, geography, nuclear markers). Throughout this vignette the output of the
+model is called a *lineage* or an *mOTU*; the package code and its print methods
+historically say "species" (for example `bgmyc.spec()` or `Threshold (species)`)
+and this should be read as "lineage".
+
+**Duplicates.** Identical sequences carry no coalescent information and break the
+premises of the model. If the alignment contains several individuals of the same
+haplotype, collapse them to one representative per haplotype *before* the
+analysis (`bgmyc.collapse()`) and expand the resulting partitions back to the
+individuals *after* it (`bgmyc.expand()`). A haplotype is then never split. The
+result is a lineage (mOTU) delimitation, not a delimitation of individuals.
+
+**Two inference modes with two protocols.**
+
+* *One tree* (a summary tree such as an MCC or consensus tree). Run several
+  independent chains from dispersed starting values and judge them together with
+  split-Rhat and ESS. The recommended protocol for single-tree inference is
+  **100,000 iterations x 4 chains** (`mcmc = 1e5`, `nchains = 4`). ESS never
+  stands alone: it always accompanies a multistart, because a single chain can
+  report a large ESS while sitting in the wrong mode.
+* *A posterior sample of trees* (BEAST output). One short chain per tree, pooled
+  across trees, propagates phylogenetic uncertainty into marginal probabilities
+  of conspecificity (Reid & Carstens 2012: about 10,000 iterations per tree,
+  burn-in 1,000, thinning 100, 100 trees). Rhat is not computed across trees:
+  each tree defines its own conditional posterior.
+
+This vignette walks through every exported function on the bundled `east10`
+data, following the order of the interactive pipeline script that ships with the
+package (`inst/scripts/bGMYC4_pipeline.R`, described in the last sections). It is
+a function reference with runnable code, not a reliability checklist: for the
+measured behaviour of the diagnostics and the gates see the vignette
+*When to trust the result* (`vignette("reliability")`).
+
+# Setup and the example data
+
+```{r load}
+library(bGMYC4)
+library(ape)
+data(east10)
+tree <- east10[[1]]
+```
+
+`east10` is ten ultrametric trees with 215 tips each, sampled from the BEAST
+posterior of a simulated single-locus dataset (the example data of the original
+bGMYC). The ten trees share their tip labels (here in the same order, which the package
+does not require) but differ in topology, exactly like a real posterior sample. All trees are already ultrametric,
+fully bifurcating and free of zero-length terminal branches, so they meet the
+requirements of `bgmyc.singlephy()`:
+
+```{r checks}
+c(n_trees = length(east10), n_tips = length(tree$tip.label), n_nodes = tree$Nnode,
+  ultrametric = is.ultrametric(tree), binary = is.binary(tree),
+  zero_terminal = any(tree$edge.length[tree$edge[, 2] <= 215] == 0))
+```
+
+## `fix_ultrametric()`: repair rounding noise, refuse non-clock trees
+
+BEAST exports often differ from ultrametricity by rounding noise at the level
+of the printed digits. `fix_ultrametric(tr, digits = 8)` rounds branch lengths to
+`digits` decimals, aligns all tips to the deepest one by extending *only the
+terminal branches*, and stops with an error if the root-to-tip spread exceeds a
+rounding budget (`10^-digits` times the largest number of edges on a root-to-tip
+path). `digits` should therefore match the precision of the file: noise printed
+at six decimals needs `digits = 6`. A genuinely non-clock tree (an undated
+maximum-likelihood tree, for example) is refused at any precision instead of being
+silently stretched; such a tree has to be dated first (BEAST, treePL, r8s, LSD).
+
+```{r fix}
+## rounding-level noise: rounding the edge lengths of east10[[1]] to 6 decimals
+tr6 <- tree
+tr6$edge.length <- round(tr6$edge.length, 6)
+is.ultrametric(tr6)
+
+## the noise is at the 6th decimal, so the default budget (10^-8 per edge)
+## is exceeded and the tree is refused...
+tryCatch(fix_ultrametric(tr6), error = function(e) conditionMessage(e))
+
+## ...while matching `digits` to the precision of the export repairs it
+is.ultrametric(fix_ultrametric(tr6, digits = 6))
+
+## a genuinely non-clock tree is refused at any precision
+tr_bad <- tree
+i <- which(tr_bad$edge[, 2] == 1)
+tr_bad$edge.length[i] <- tr_bad$edge.length[i] + 0.01
+tryCatch(fix_ultrametric(tr_bad, digits = 6), error = function(e) conditionMessage(e))
+```
+
+# Before any MCMC: diagnose the tree sample with `bgmyc.treesample()`
+
+`bgmyc.treesample()` reports the properties of a *posterior sample of input
+trees* without running a single iteration. It needs at least two trees with
+identical tip label sets (the order may differ); the first tree is the reference
+for the pair statistics.
+
+```{r treesample}
+ts <- bgmyc.treesample(east10, thresholds = c(0.005, 0.01, 0.02, 0.04))
+ts
+```
+
+The function returns an object of class `"bgmyctreesample"` with these elements:
+
+* `stats`: for each tree, the root height, total tree length, number of cherries
+  and the number of lineages at fixed fractions of the root height
+  (`ltt_fractions`, default 2, 5, 10, 20 and 40 %), summarised by mean, standard
+  deviation and ESS (basic, bulk and tail, Geyer estimators in base R).
+* `thresholds`: cutting every tree at fixed times (`thresholds`, **in
+  branch-length units**) gives a number of clusters per tree; the table reports
+  its mean and ESS per threshold. The default thresholds (`c(2, 5, 10, 20)`) are
+  meant for deep trees with long branches; `east10` has root heights of only
+  0.07--0.11, so thresholds of 0.005 to 0.04 are used here.
+* `pairs`: per threshold, a set of targeted tip pairs sampled around nodes whose
+  height is within a factor of two of the threshold; for the pairs whose
+  probability of falling in one cluster is informative (between 0.05 and 0.95)
+  the ESS is reported. The ESS is computed over the informative pairs only, whereas 
+  `p_min`, `p_median` and `p_max` describe all sampled pairs; this is why they read 
+  0 and 1 even when many pairs are informative. With ten trees every ESS sits 
+  at its ceiling (about 5), which is a property of the sample size, not a sign 
+  of good mixing; these ESS values become informative with the hundreds of trees 
+  of a real posterior sample.
+* `edges`: negative internal branches and non-monotone branching times. These
+  are annotation artefacts of MCC trees produced by TreeAnnotator that
+  `is.ultrametric()` cannot see because the tip depths still telescope to the
+  root height.
+* `haplotypes`, `lnp`, `warnings`, `median`: optional tables (see below).
+
+```{r treesample-parts}
+ts$stats
+ts$thresholds
+names(ts$pairs[[3]])
+ts$pairs[[3]][c("threshold", "n_nodes_window", "n_informative", "ess_bulk_median",
+                "p_min", "p_median", "p_max")]
+ts$edges$summary
+```
+
+How to read it: a tree statistic with ESS close to the number of trees means
+the posterior sample is informative for that statistic; a near-constant
+statistic (ESS 1, `constant = TRUE`) means the sample carries little
+information about it. Here the tree statistics all vary across the ten trees
+and the targeted pairs at the deeper thresholds are informative (their cluster
+probabilities lie between 0 and 1), which is what phylogenetic uncertainty looks
+like before it reaches the delimitation. The `edges` summary reports no negative
+internal branches, as expected for a clean posterior sample.
+
+An `lnp` argument (a log-posterior trace) is reported, never flagged, and a
+`median` argument (a `bgmyc.median()` result) is used only to warn about a
+degenerate median (two clusters with a large expected VI, a sign of conflicting
+trees). The `haplotypes` argument is demonstrated in the next section.
+
+# Duplicates: `bgmyc.hapmap()`, `bgmyc.collapse()` and `bgmyc.expand()`
+
+## `bgmyc.hapmap()`: build the individual-to-haplotype map from an alignment
+
+`bgmyc.hapmap(x, phylo = NULL, ignore_case = TRUE)` accepts the path to an
+aligned FASTA file or a character matrix of aligned sequences (one row per
+sequence, `rownames` = labels) and returns a named character vector: names are
+the individuals, values the representative label of their haplotype. Sequences
+are compared literally after case normalisation; gaps and ambiguity codes are
+ordinary characters, so sequences that differ at an ambiguous position are not
+merged. The representative is the *first* label in the requested order, which
+guarantees that it is a tip of the tree when `phylo` is supplied.
+
+```{r hapmap}
+seqs <- c(ind_A = "ACGTACGT", ind_B = "ACGTACGT", ind_C = "ACGTACGA", ind_D = "acgtacgt")
+aln <- do.call(rbind, strsplit(seqs, ""))
+rownames(aln) <- names(seqs)
+bgmyc.hapmap(aln)
+```
+
+`ind_A`, `ind_B` and `ind_D` share one haplotype (case-insensitive) and are
+mapped to `ind_A`; `ind_C` differs by one substitution and stays separate.
+
+## `bgmyc.collapse()`: one tip per haplotype
+
+`bgmyc.collapse(phylo, map)` prunes the duplicate tips with `ape::drop.tip()`,
+which preserves ultrametricity and bifurcation. The `map` can be the named
+vector from `bgmyc.hapmap()`, a data frame with the columns `haplotype_id`,
+`tree_label` and `is_representative` (the `haplotypes.csv` layout), or a
+previous `"bgmyccollapse"` object. The map is validated: it must cover every tip
+label, be idempotent (`map[map[i]] == map[i]`) and its representatives must be
+tips of the tree.
+
+`east10` ships with one tip per haplotype, so there is nothing to collapse. To
+show the mechanics on the real tree, the code below *pretends* that tips sharing
+an isolate code (for example `JP_137_isolate_137_1` to `_4`) are four
+individuals of one haplotype. The numbers in this section are not a statement
+about the dataset.
+
+```{r collapse}
+code  <- sub("_isolate.*$", "", tree$tip.label)      # e.g. "JP_137"
+first <- !duplicated(code)                           # first label = representative
+map   <- setNames(tree$tip.label[first][match(code, code[first])], tree$tip.label)
+head(map, 6)
+cc <- bgmyc.collapse(tree, map)
+cc
+```
+
+```{r collapse-details}
+## the collapsed tree keeps the properties the model needs
+c(n_tips = length(cc$tree$tip.label), ultrametric = is.ultrametric(cc$tree),
+  binary = is.binary(cc$tree),
+  zero_terminal = any(cc$tree$edge.length[cc$tree$edge[, 2] <= cc$n_haplotypes] == 0))
+
+## the same map as a data frame
+df_map <- data.frame(haplotype_id = unname(map), tree_label = names(map),
+                     is_representative = names(map) == unname(map))
+identical(bgmyc.collapse(tree, df_map)$tree, cc$tree)
+```
+
+The `haplotypes` argument of `bgmyc.treesample()` checks that cutting the trees
+at a time threshold never splits the individuals of one haplotype. With the
+fictitious map the check reports "broken" haplotypes at every threshold, which is
+the expected outcome: the tips sharing an isolate code are not identical
+sequences. With a genuine map the counts of broken haplotypes should be zero.
+
+```{r treesample-hap}
+hap <- unname(map); names(hap) <- names(map)
+ts_hap <- bgmyc.treesample(east10, haplotypes = hap, thresholds = c(0.005, 0.01, 0.02, 0.04))
+ts_hap$haplotypes
+```
+
+## `bgmyc.expand()`: back to the individuals
+
+`bgmyc.expand(x, map)` is the inverse of `bgmyc.collapse()`: every individual
+inherits the cluster of its haplotype representative. `x` is either a named
+vector (representative to cluster id, for example `bgmyc.median()$partition`) or
+a list of character vectors of representative labels (for example the output of
+`bgmyc.point()`). The same map is passed, so the two steps always stay in
+balance. The expansion is demonstrated at the end of the section on export,
+after a partition has been estimated on the collapsed tree.
+
+# The model and the single-tree sampler
+
+## Parameters and priors
+
+Each state of the chain is a triple `(py, pc, t)`:
+
+* `py`: the Yule rate-change parameter. The speciation rate with `n` lineages
+  is proportional to `n^py`. `py1`, `py2` bound its uniform prior. `py2` is the
+  most influential of the prior bounds: `py2 <= 1.5` is realistic, 
+  Reid & Carstens used U(0, 1.2), and values above 2 admit a degenerate mode 
+  in which every tip becomes its own lineage. The realised fold change of the 
+  speciation rate from the root to the last speciation event is reported by 
+  `checkrates()` as `lambda.div.mod`.
+* `pc`: the coalescent rate-change parameter. The within-lineage rate is
+  proportional to `(n (n - 1))^pc`. `pc = 1` is the neutral coalescent with a
+  constant population size, `pc < 1` a deficit of recent coalescent events
+  (growing populations, a selective sweep) and `pc > 1` an excess (declining or
+  subdivided populations, balancing selection).
+* `t`: the threshold, an integer number of lineages between `t1` and `t2`. With
+  `t2 = NULL` the prior covers the full range `[max(2, t1), Nnode]`.
+
+The branching rates `lambda` are *not sampled*: at every step they are fixed at
+their maximum-likelihood estimates conditional on `(py, pc, t)` (Nee 2001), as
+in Reid & Carstens (2012). The result is therefore a profile posterior. The
+wrapper functions default to `py2 = 2` and `pc2 = 2`; the pipeline script and this
+vignette set the priors explicitly to `py ~ U(0, 1.5)`, `pc ~ U(0, 2)`,
+`t ~ U{2, Nnode}`:
+
+```{r priors}
+pr <- list(py1 = 0, py2 = 1.5, pc1 = 0, pc2 = 2, t1 = 2)
+```
+
+`bgmyc.prior(params, py1, py2, pc1, pc2, t1, t2)` is the default log-prior: the
+sum of three uniform log-densities. A custom prior can be plugged into
+`bgmyc.gibbs()` through the `prior` argument (for example replacing `dunif` by
+`dgamma` or `dlnorm`); the parameters must stay in the same order. For the integer 
+threshold this continuous density is a discrete uniform up to a constant, 
+which cancels in the Metropolis-Hastings ratio.
+
+```{r prior-fun}
+bgmyc.prior(c(1, 0.5, 26), pr$py1, pr$py2, pr$pc1, pr$pc2, pr$t1, 214)
+log(1 / 1.5) + log(1 / 2) + log(1 / (214 - 2))
+```
+
+## `bgmyc.dataprep()`: precompute everything that depends on the tree
+
+`bgmyc.dataprep(tr)` validates the tree (ultrametric, fully bifurcating, no
+zero-length terminal branches, at least three tips) and precomputes, for every
+possible threshold, the lineage-count matrices (`list.i.mat`, with the
+coalescent rows holding `n (n - 1)`) and the event-count matrices
+(`list.s.nod`) of the two processes, together with the MRCA nodes
+(`mrca.nodes`), the node types (`nod.types`: 0 = Yule, 1 = coalescent,
+2 = lineage MRCA), the number of multi-tip coalescent processes per threshold
+(`n`) and the waiting times between branching events (`internod`). This is the
+expensive preparation step; its memory grows roughly with the cube of the number
+of tips.
+
+```{r dataprep}
+dat <- bgmyc.dataprep(tree)
+names(dat)
+c(nodes = length(dat$mrca.nodes), waiting_times = length(dat$internod))
+dat$n[c(2, 10, 26, 100, 214)]        # multi-tip coalescent processes per threshold
+format(object.size(dat), units = "MB")
+```
+
+`bgmyc.dataprep()` is called by every sampler, so it is rarely needed directly.
+Its output can be reused by `checkrates(..., dat = )` and by `bgmyc.gibbs()`.
+
+## Likelihoods
+
+`bgmyc.lik(params, data)` is the profile log-likelihood of Reid & Carstens
+(2012): `L(x_i) = b_i exp(-b_i x_i)` over the waiting times, with the rate in
+interval `i` equal to `lambda_y n_i^py + sum_j lambda_c (n_ij (n_ij - 1))^pc` and
+the rates at their ML estimates. `bgmyc.lik_fast()` computes the same value
+without materialising the matrix of powered lineage counts: powers are taken
+only over the distinct values of the coalescent block, and the tables are built
+lazily per threshold and cached in `data$.fastcache`. It is the default
+`likelihood` of `bgmyc.singlephy()`, `bgmyc.multiphylo()` and `bgmyc.chains()`
+since version 4.4.0; sampled parameters and acceptance rates are bit-identical
+to `bgmyc.lik()` and the log-posterior differs by at most 1e-12. Pass
+`likelihood = bgmyc.lik` to reproduce runs made with version 4.3.x.
+
+```{r lik}
+params <- c(py = 1, pc = 0.5, t = 26)
+dat$.fastcache <- new.env(parent = emptyenv())   # what the sampler does
+c(bgmyc.lik = bgmyc.lik(params, dat), bgmyc.lik_fast = bgmyc.lik_fast(params, dat))
+bgmyc.lik_fast(params, dat) - bgmyc.lik(params, dat)
+bgmyc.lik(c(py = 1, pc = 0.5, t = 1), dat)       # invalid threshold: -Inf
+```
+
+The cache of `bgmyc.lik_fast()` is bounded by three options: `bgmyc.fast_cap`
+(the alphabet cap, at most `cap * n` distinct lineage counts per threshold,
+default 20), `bgmyc.fast_table_max` (default 128 MiB per table) and
+`bgmyc.fast_mem_max` (default 4 GiB per cache). Ineligible thresholds fall back
+to `bgmyc.lik()` bit-for-bit. `gmyc.5parameter.lik()` keeps the experimental
+variant with all five parameters free (`py`, `pc`, `lambda_y`, `lambda_c`, `t`);
+it is not used by the sampler because the free-rate likelihood surface is flat
+and the profile version was found to be empirically better.
+
+```{r lik5}
+gmyc.5parameter.lik(c(1, 0.5, 20, 600, 26), dat)
+```
+
+## `bgmyc.gibbs()`: the Metropolis-within-Gibbs sampler
+
+`bgmyc.gibbs(data, m, burnin, thinning, py1, py2, pc1, pc2, t1, t2, scale, start,
+likelihood, prior)` is the sampler behind the three wrappers and is rarely called
+directly. `py` and `pc` use mean-preserving gamma proposals with the correct
+Hastings correction; the larger `scale`, the more conservative the move. `t` uses
+a symmetric rounded-normal random walk with standard deviation `scale[3]`,
+rejected outside `[2, Nnode]`. The prior is evaluated before the likelihood, so
+states outside the prior cost nothing. Retained samples are
+`seq(burnin + thinning, m, by = thinning)`. Unlike the wrappers,
+`bgmyc.gibbs()` has no default for `likelihood`: pass it explicitly.
+
+```{r gibbs, message = TRUE}
+set.seed(123)
+g <- bgmyc.gibbs(dat, m = 200, burnin = 20, thinning = 10,
+                 py1 = pr$py1, py2 = pr$py2, pc1 = pr$pc1, pc2 = pr$pc2,
+                 t1 = pr$t1, t2 = 214, scale = c(20, 10, 5), start = c(1, 0.5, 50),
+                 likelihood = bgmyc.lik_fast, prior = bgmyc.prior)
+class(g); dim(g$par)
+```
+
+The sampler validates its input and stops for an impossible configuration
+(`burnin >= mcmc`, `thinning < 1`, non-positive `scale`, prior bounds that are
+not strictly increasing, starting values outside the priors or a zero posterior
+density at the start). It warns for `py2 > 2`, `pc2 > 2`, `t1 < 2`, `t2 > Nnode`,
+`mcmc < 100` and a burn-in that eats more than 90 % of the chain.
+
+## `bgmyc.singlephy()`: one tree, one chain
+
+`bgmyc.singlephy(phylo, mcmc, burnin, thinning, py1 = 0, py2 = 2, pc1 = 0,
+pc2 = 2, t1 = 2, t2 = NULL, scale = c(20, 10, 5), start = NULL,
+sampler = bgmyc.gibbs, likelihood = bgmyc.lik_fast, prior = bgmyc.prior)`
+prepares the tree, applies the adaptive defaults (`t2 = NULL` gives the full
+range, `start = NULL` the midpoint of every prior interval) and runs the
+sampler. It reports the settings by `message()`:
+
+```{r single-messages, message = TRUE}
+set.seed(2)
+res0 <- bgmyc.singlephy(tree, mcmc = 200, burnin = 20, thinning = 10)
+```
+
+The number of retained samples is `floor((mcmc - burnin) / thinning)`. The
+returned object of class `"singlebgmyc"` has
+
+* `par`: the retained samples, a matrix with the columns `py`, `pc`, `t` and the
+  log-posterior (no column names);
+* `accept`: the acceptance rates of the three parameters, computed over all
+  iterations including the burn-in;
+* `tree`, `mrca` (the MRCA nodes per threshold) and `priors` (the named bounds).
+
+## Tuning the proposal scale
+
+The default `scale = c(20, 10, 5)` is conservative. On `east10[[1]]` it leaves the
+acceptance rates between 0.5 and 0.7, well above the target of roughly 0.2 to
+0.4, so the chain moves less than it could. The pipeline script tunes the scale
+with ten short chains: after each round the width of a parameter is multiplied by
+the square root of the ratio of target to observed acceptance, with the per-round
+change limited to a factor between 0.5 and 2 (targets 0.30, 0.30, 0.35).
+
+```{r tune}
+sc     <- c(20, 10, 5)
+target <- c(0.30, 0.30, 0.35)
+set.seed(2026)
+for (r in 1:10) {
+  tr <- suppressMessages(bgmyc.singlephy(
+    tree, mcmc = 10000, burnin = 2000, thinning = 20,
+    py1 = pr$py1, py2 = pr$py2, pc1 = pr$pc1, pc2 = pr$pc2, t1 = pr$t1,
+    scale = sc))
+  acc <- as.numeric(tr$accept)[1:3]
+  cat(sprintf("round %2d: acceptance %.3f / %.3f / %.3f   scale %s\n",
+              r, acc[1], acc[2], acc[3], paste(round(sc, 4), collapse = " / ")))
+  fac    <- sqrt(target[1:2] / pmax(acc[1:2], 0.05))
+  sc[1:2] <- sc[1:2] * pmin(pmax(fac, 0.5), 2)
+  sc[3]   <- max(1, round(sc[3] * min(max(sqrt(pmax(acc[3], 0.05) / target[3]), 0.5), 2)))
+}
+sc[1:2] <- round(sc[1:2], 4)
+```
+
+The tuned scale is now used in every run below. Acceptance is a property of
+tree, priors and scale together, so tune again when any of them changes. As a
+rule of thumb: acceptance below 0.15 calls for a smaller `scale`, above 0.5 for a
+larger one. The script re-seeds every tuning round (`set.seed(par_seed + r)`), while 
+this vignette seeds once before the loop; the rule and the targets are identical, 
+but the tuned sc of a script run with the same base seed differs slightly.
+
+# One chain: diagnostics with `plot()`, `summary()` and `checkrates()`
+
+```{r single}
+set.seed(1)
+res1 <- bgmyc.singlephy(
+  tree, mcmc = 1e5, burnin = 2e4, thinning = 50,
+  py1 = pr$py1, py2 = pr$py2, pc1 = pr$pc1, pc2 = pr$pc2, t1 = pr$t1, scale = sc)
+names(res1)
+res1$accept
+res1$par[1:3, ]
+res1$priors
+```
+
+100,000 iterations with a burn-in of 20,000 and thinning 50 give 1600 retained
+samples, the chain length of the recommended single-tree protocol.
+
+## Trace plots
+
+```{r plot-single}
+plot(res1)
+```
+
+`plot()` for a `"singlebgmyc"` object draws the traces of `py`, `pc`, the
+threshold and the log-posterior (2 x 2 panel). After the burn-in the traces
+should oscillate around a stable mean without trends; a sticky staircase means
+`scale` is too large, a lazy smooth curve that it is too small, a line glued to
+a prior bound that the bound deserves a second thought. The `burnin` and
+`thinning` arguments of `plot.singlebgmyc()` re-filter the *retained* samples and
+should be left at their defaults (a warning is issued otherwise).
+
+## `summary()`: posterior and ESS
+
+```{r summary1}
+s1 <- summary(res1)
+names(s1)
+s1$threshold
+s1$ESS
+s1$prior_check$th
+```
+
+```{r summary1-print}
+s1
+```
+
+`summary()` returns a `"bgmycsummary"` object. For a single tree it contains
+`threshold` (mean, median, shortest credible interval `hpd_lo`/`hpd_hi` and the
+equal-tailed 95 % interval `q025`/`q975`), `params` (posterior means and 95 %
+intervals of `py` and `pc`), `accept`, `ESS` (bulk ESS, Geyer estimator in base
+R, of the four columns of `par`) and `prior_check`, which compares each posterior
+with its prior: `prior_width95` and `post_width95` are the widths of the prior
+and posterior 95 % intervals, `contraction = 1 - post/prior`, `edge_mass` is the
+posterior mass within 2.5 % of the prior range at either bound (a chain that
+piles up against a bound), `post_hpd_width` the integer width of the credible
+interval. A small contraction says that the prior still matters: here `py` contracts 
+by only 0.322, while the threshold contracts by 0.911 because one chain is narrow 
+relative to a prior spanning the whole tree. A large `edge_mass` says that a bound 
+is binding (0.063 for `py` here; 0.144 in the pooled four-chain summary below, 
+where the trapped chain sits against `py2`). `informative` is simply `contraction > 0.2`. 
+The ESS of a single chain measures only its mixing, not its correctness.
+
+## `checkrates()`: are the two processes separable?
+
+```{r rates}
+cr1 <- checkrates(res1)
+head(cr1, 3)
+median(cr1[, "lambda.coal"] / cr1[, "lambda.div"])
+```
+
+`checkrates(result, dat = NULL)` recomputes the Yule and coalescent branching
+rates for every retained sample from the profile ML estimates. It returns a
+`"bgmycrates"` matrix with the columns `p.div` (`py`), `p.coal` (`pc`),
+`threshold`, `lambda.div`, `lambda.coal` and `lambda.div.mod` (the fold change
+of the speciation rate from the root to the last speciation event). GMYC assumes
+that the coalescent runs about an order of magnitude faster than the Yule
+process; the package convention is a gap of at least 10 between the median
+`lambda.coal / lambda.div` and 1. Below 10 the threshold is indistinct and the
+delimitation is exploratory. A threshold without multi-tip lineages gives
+`lambda.coal = NA`. For a single-tree result `dat` reuses an existing
+preparation, which avoids re-running `bgmyc.dataprep()`:
+
+```{r rates-dat}
+identical(checkrates(res1, dat = bgmyc.dataprep(tree)), cr1)
+```
+
+```{r plot-rates}
+plot(cr1)
+```
+
+`plot()` for a `"bgmycrates"` object shows the trace of `lambda.coal /
+lambda.div.mod` on the log10 and raw scales and their histograms. Values near 1
+mark an indistinct threshold.
+
+## `hpd_discrete()`: the shortest credible interval of an integer
+
+`hpd_discrete(x, prob = 0.95)` returns the shortest contiguous interval of
+integer values that carries at least `prob` posterior mass, the discrete
+analogue of a highest-posterior-density interval used for the threshold. For a
+multimodal posterior the true HPD set can be disjoint; the function returns the
+shortest interval, so compare it with the equal-tailed interval printed by
+`summary()` and with the per-chain tables when the two disagree.
+
+```{r hpd}
+hpd_discrete(res1$par[, 3])
+hpd_discrete(res1$par[, 3], prob = 0.5)
+```
+
+# Multistart chains: `bgmyc.chains()`, `bgmyc.convergence()`, `bgmyc.pool()`
+
+## The 100k x 4 protocol
+
+`bgmyc.chains(phylo, mcmc, burnin, thinning, ..., nchains = 4, seed = NULL,
+cores = 1, dispersed = TRUE)` runs independent chains on *one* tree. With
+`dispersed = TRUE` every chain starts from values drawn from the priors, which is
+what makes a trapped chain visible. With a `seed`, each chain receives its own
+L'Ecuyer-CMRG substream and the caller's RNG state is restored on exit. The
+chains share the prepared tree (and, with `cores = 1`, the table cache of
+`bgmyc.lik_fast()`).
+
+```{r chains}
+ch <- bgmyc.chains(
+  tree, mcmc = 1e5, burnin = 2e4, thinning = 50,
+  py1 = pr$py1, py2 = pr$py2, pc1 = pr$pc1, pc2 = pr$pc2, t1 = pr$t1,
+  scale = sc, nchains = 4, seed = 2026, cores = 1)
+class(ch); ch$nchains; ch$dispersed
+sapply(ch$chains, function(r) nrow(r$par))
+```
+
+`bgmyc.convergence(chains, focal_tips = NULL, pairs = NULL, rhat_limit = 1.01,
+ess_limit = 400)` computes the rank-normalised split-Rhat and the Geyer ESS
+triple (basic, bulk, tail) for `py`, `pc`, `threshold` and `logpost`, label by
+label, on chains of the same tree. It returns a `summary` data frame, the
+per-chain acceptance rates and bulk ESS, and the named vectors `rhat`,
+`rhat_basic`, `ess_bulk`, `ess_tail`, `ess_basic`. Every quantity carries a
+`flag`: `OK`, or the gates it fails. The gates are Rhat < 1.01, bulk ESS >= 400
+and tail ESS >= 400 (the tail gate is not applied to the discrete threshold).
+`ESS_bulk_min_chain` is the smallest per-chain ESS, and `accept_mean` the average
+acceptance rate of each parameter over the chains.
+
+```{r conv}
+conv <- bgmyc.convergence(ch)
+names(conv)
+conv$summary
+conv$per_chain_accept
+```
+
+```{r conv-ess}
+conv$per_chain_ess_bulk[, "threshold"]
+```
+
+## ESS accompanies multistart
+
+The gates fail on this tree, and the failure is instructive. The chains disagree
+because the posterior has a second, degenerate mode in which every tip is its
+own lineage (threshold at `Nnode = 214`), which a chain reaches when `py` stays
+close to its upper bound. In the run shown here three chains agree on two
+well-populated modes of the threshold (at 17--18 and at 26) and one of the four
+sits in the degenerate mode for the whole run. That trapped chain is *well mixed
+inside its mode*: its bulk ESS for the threshold is the largest of the four
+chains, above its own number of retained samples (ESS can exceed the sample size
+under antithetic autocorrelation). A single chain with such an ESS looks
+perfectly healthy and is still wrong. ESS measures mixing within the region a chain visits; only a
+multistart can reveal that the region is the wrong one. This is why every ESS in
+the package is reported next to split-Rhat across chains, and why the single-tree
+protocol is four chains, not one long one.
+
+```{r modes}
+for (i in seq_along(ch$chains)) {
+  tb <- sort(table(ch$chains[[i]]$par[, 3]), decreasing = TRUE)[1:3]
+  cat(sprintf("chain %d: median threshold %3d, most frequent thresholds %s\n",
+              i, median(ch$chains[[i]]$par[, 3]),
+              paste(names(tb), as.integer(tb), sep = ":", collapse = "  ")))
+}
+deg <- sapply(ch$chains, function(r) median(r$par[, 3]) > 0.9 * tree$Nnode)
+cat(sprintf("chains with a median threshold above 90%% of Nnode: %d of %d (chain %s)\n",
+            sum(deg), length(deg), paste(which(deg), collapse = ", ")))
+```
+
+Tabulating the threshold per chain shows the disagreement directly: the modes of
+the agreeing chains carry comparable weights, while a trapped chain has no
+samples in the main mode. The traces show the same picture. The chain with the
+largest median threshold is the one closest to the degenerate mode:
+
+```{r plot-chains-stuck}
+stuck <- which.max(sapply(ch$chains, function(r) median(r$par[, 3])))
+plot(ch$chains[[stuck]], main = sprintf("chain %d: trapped", stuck))
+```
+
+```{r plot-chains-free}
+plot(ch$chains[[if (stuck == 1) 2 else 1]], main = "an agreeing chain")
+```
+
+What to do when the gates fail, in the order of the pipeline script:
+
+1. Lengthen the chains or retune `scale` (the script prints this message).
+2. Inspect the per-chain tables, as above. A chain in the degenerate mode at
+   `t = Nnode` is a known property of the model at the upper bound of `py`; it is
+   a reason to report prior sensitivity (`py2` between 1.2 and 1.5 changes the
+   point estimate on this tree) and to keep `py2 <= 1.5`, not a reason to
+   discard the chain silently.
+3. Treat the single-tree inference as provisional and prefer the pooled mode of
+   the next section, where ten short chains on ten trees are averaged.
+
+## Label-invariant quantities: `focal_tips` and `pairs`
+
+`bgmyc.convergence()` can also monitor quantities of the partition itself that do
+not depend on the numbering of clusters: the size of the cluster of a focal tip,
+whether it is a singleton, and the indicator that two tips fall in one cluster.
+They are computed from the partitions of every retained sample, with the same
+machinery as `bgmyc.partitions()`.
+
+```{r conv-quant}
+conv2 <- bgmyc.convergence(
+  ch, focal_tips = c("JP_85_isolate_85_1", "JP_137_isolate_137_1"),
+  pairs = cbind(c("JP_85_isolate_85_1", "JP_133_isolate_133_1"),
+                c("JP_85_isolate_85_2", "JP_137_isolate_137_1")))
+conv2$summary[5:10, c("parameter", "Rhat", "ESS_bulk", "ESS_tail", "flag")]
+```
+
+`NA` means that the quantity never varies (the two tips in the second pair are
+never conspecific in any chain); that is a hard flag to look at, not a pass.
+
+## `bgmyc.pool()`: concatenate the chains of one tree
+
+`bgmyc.pool(chains)` binds the retained samples of the chains of *one* tree into
+a single `"singlebgmyc"` object, which can then be passed to every post-processing
+function. `summary()` on a `"bgmycchains"` object does exactly this and adds the
+Rhat and ESS columns of `bgmyc.convergence()`.
+
+```{r pool}
+smp <- bgmyc.pool(ch)
+dim(smp$par)
+summary(ch)
+```
+
+Pooling chains of the same tree is legitimate only once the gates pass; here the
+pooled summary is shown to make the consequence of the trap visible: the pooled
+mean of the threshold is pulled towards `Nnode` by the trapped chain.
+
+# Pooling over a posterior sample of trees: `bgmyc.multiphylo()`
+
+`bgmyc.multiphylo(multiphylo, mcmc, burnin, thinning, ..., cores = 1,
+seed = NULL)` runs one independent chain per tree and returns a `"multibgmyc"`
+object, a list of `"singlebgmyc"`. Pooling the samples over trees integrates over
+phylogenetic uncertainty; the precision comes from the number of trees. All trees
+must share the same tip label set. With a `seed`, every tree gets its own
+L'Ecuyer-CMRG substream, so results are reproducible for any number of workers.
+`cores` sets the number of PSOCK workers (`parallel::makeCluster()`); `cores = 1`
+runs sequentially and `options(mc.cores = )` has no effect. The package must be
+installed, not only loaded with `devtools::load_all()`, for workers to see it.
+
+```{r multi}
+mp <- bgmyc.multiphylo(
+  east10, mcmc = 2e4, burnin = 4e3, thinning = 50,
+  py1 = pr$py1, py2 = pr$py2, pc1 = pr$pc1, pc2 = pr$pc2, t1 = pr$t1,
+  scale = sc, seed = 2026, cores = 1)
+class(mp); length(mp)
+sapply(mp, function(r) nrow(r$par))
+```
+
+```{r multi-summary}
+summary(mp)
+```
+
+For a `"multibgmyc"` object `summary()` reports the pooled marginal threshold
+summary, the prior-versus-posterior table of the pooled sample, and a per-tree
+table with the mean and credible interval of the threshold, the acceptance rates
+and the bulk ESS of the three parameters. ESS is a per-tree diagnostic here:
+each chain is short by design, and no Rhat is computed across trees. With the 320 
+retained samples per tree of this demonstration the per-tree ESS stays below 
+the gate of 400 (here 74--386 over the three parameters); a value slightly above 
+the number of retained samples is possible under antithetic autocorrelation, 
+as for `py` on tree 5 (321.8 with 320 samples). The per-tree chains of a production 
+run should be long enough for the gate, which the 100,000 iterations of the pipeline 
+script deliver.
+
+```{r multi-acc}
+acc <- t(sapply(mp, function(r) as.numeric(r$accept)[1:3]))
+colnames(acc) <- c("py", "pc", "t")
+apply(acc, 2, median)
+dim(plot(mp, plot = FALSE))     # the pooled parameter matrix instead of a plot
+```
+
+```{r plot-multi}
+plot(mp)
+```
+
+`plot()` for a `"multibgmyc"` object draws the pooled traces; the jumps between
+trees are expected (each tree has its own conditional posterior), which is why
+they must not be read as a single chain.
+
+# Posterior summaries
+
+## `spec.probmat()`: the matrix of pairwise conspecificity
+
+`spec.probmat(res)` returns the marginal posterior probability that two tips
+belong to the same lineage, pooled over all retained samples and, for a
+`"multibgmyc"` object, over all trees. The partition implied by a sample is a
+deterministic function of the tree and the threshold, so samples are tabulated
+by unique threshold and each cluster is built once per threshold; the cost follows
+the number of distinct thresholds, not the number of samples. The result is a
+square matrix of class `"bgmycprobmat"` with the diagonal equal to 1.
+
+```{r probmat}
+pm <- spec.probmat(mp)
+dim(pm)
+round(pm[1:5, 1:5], 3)
+```
+
+The matrix is *marginal*: a value of 0.3 means that the two tips were in one
+lineage in 30 % of the samples. It is not comparable to a clade posterior: a
+well-supported lineage can show pairwise values well below 0.5 simply because the
+threshold posterior is broad or the trees disagree, whereas tips of different
+lineages sit close to 0. When trees contributed unequal numbers of samples the
+probabilities weight trees by sample count and a warning says so; use identical
+`mcmc`, `burnin` and `thinning` for equal-weight averaging.
+
+```{r plot-probmat, fig.width = 10, fig.height = 8}
+plot(pm, east10[[1]], legend_cex = 0.7)
+```
+
+`plot()` for a `"bgmycprobmat"` matrix draws the tree to the left and the matrix
+ordered by the topology of the tree given as second argument (cf. Fig. 5 of Reid
+& Carstens 2012). Blocks along the diagonal are lineages; dark off-diagonal
+squares are pairs whose membership is uncertain across trees. `palette` offers
+`"classic"` (heat colours, default), `"viridis"` and `"RdYlBu"`, `legend_cex`
+sets the size of the legend text, and `save_pdf` writes the figure to a PDF
+file (10 x 8 in).
+
+## `bgmyc.partitions()`: the posterior over partitions
+
+`bgmyc.partitions(res)` extracts the partition-level posterior. Every retained
+sample defines a partition of the tips; identical partitions are deduplicated
+and their frequencies become posterior weights. The function is deterministic
+and uses no random numbers.
+
+```{r partitions}
+p <- bgmyc.partitions(mp)
+p
+```
+
+```{r partitions-parts}
+names(p)
+dim(p$partitions)
+p$partitions[1, 1:12]
+head(p$provenance)
+p$weights[1:3]
+p$sample_index[1:10]
+```
+
+The object of class `"bgmycpartitions"` contains
+
+* `tips`: the tip labels in reference order (the tip order of the first tree);
+* `partitions`: an integer matrix with one row per unique partition, cluster
+  labels `1..k` numbered by first appearance along `tips`, so the same partition
+  found in different trees shares a row;
+* `counts` and `weights`: frequencies and posterior weights of the rows
+  (`weights` sum to 1);
+* `sample_index`: the row of `partitions` for every retained sample, tree by
+  tree;
+* `provenance`: which `(tree, threshold)` pairs contributed to each row, with
+  the number of samples (`tree`, `threshold`, `count`, `row`);
+* `n_samples`, `n_unique`.
+
+One threshold can give rise to several partitions when different trees place the
+threshold MRCA differently; conversely, nested MRCA pairs can clamp two
+thresholds to the same partition. The `provenance` table exposes both. Unlike
+`spec.probmat()`, which drops invalid thresholds with a warning, the partitions
+layer raises an error for a sample with an `NA` or out-of-range threshold.
+
+## `bgmyc.median()`: the VI-median partition
+
+`bgmyc.median(p, top = NULL, cover = 0.99, max_exact = 1000, max_candidates =
+1000, cores = 1)` returns the partition minimising the posterior expected
+variation of information (VI) to all unique partitions: the point estimate of
+the delimitation. Up to `max_exact` unique partitions the exact medoid is
+computed over all rows; for larger pools the candidates are restricted to the
+highest-weight partitions covering `cover` of the mass (the objective is still
+summed over the whole posterior). `top` forces an explicit number of candidates.
+Results are deterministic and bit-identical for any number of `cores`.
+
+```{r median}
+m <- bgmyc.median(p)
+m
+```
+
+```{r median-parts}
+m$partition[1:6]
+table(m$partition)
+m$candidates; m$exact
+```
+
+`partition` is a named vector (tip label to cluster id), `probability` the
+posterior weight of the median partition, `expected_vi` its expected VI in nats,
+`vi` its VI distance to every unique partition (the input of the credible
+ball), `row` its row in `p$partitions`, `n_clusters` the number of lineages of
+the point estimate. Ties in the objective (within 1e-12) are broken by the largest 
+posterior weight and then by the smallest row index, so the answer is deterministic. 
+`candidates` reports how many partitions were evaluated and `exact` whether all of them 
+were (`FALSE` marks the top-K approximation on large pools).
+
+## `bgmyc.ball()`: the credible ball
+
+`bgmyc.ball(p, m = NULL, level = 0.95)` returns the smallest ball around the
+median in raw VI distance (nats, not normalised) that contains at least `level`
+of the posterior mass. It is a set of partitions, not a set of pairwise
+probabilities, and no cutoff on the conspecificity matrix can produce it.
+
+```{r ball}
+b <- bgmyc.ball(p, m)
+b
+c(radius = b$radius, mass = b$mass, median_mass = b$median_mass,
+  n_inside = b$n_inside, n_unique = b$n_unique)
+```
+
+Read `radius`, `median_mass` and `n_unique` together. A radius of 0 with a
+median mass of 1 is a degenerate posterior (a point mass), not a very precise
+one; a large radius with a small median mass is a flat posterior whose point
+estimate is one of many plausible partitions. The ball is not calibrated: its
+coverage of the truth measured on simulations is well below its nominal level
+(see the reliability vignette), so it is a diagnostic of the shape of the
+posterior, not a confidence region. `median_exact` carries the median's `exact` 
+flag into the ball: with a top-K median the ball is centred on an approximate 
+medoid, and the print method says so.
+
+## The script's lineage table
+
+The pipeline script derives three tables from `p`, `m` and `b`. The one below,
+one row per lineage count, is the tabular twin of the bottom chart of the
+interactive explorer: the posterior weight of every lineage count, how many
+unique partitions carry it, the mass of the credible ball at that count, and
+the representative partition (the heaviest of the count).
+
+```{r lineage-table}
+k_all <- apply(p$partitions, 1, max)
+tab_k <- do.call(rbind, lapply(sort(unique(k_all)), function(g) {
+  rows <- which(k_all == g)
+  w <- sum(p$weights[rows])
+  data.frame(k = g, weight = w, n_partitions = length(rows),
+             ball_share = sum(p$weights[rows][b$inside[rows]]) / w,
+             rep_row = rows[which.max(p$weights[rows])])
+}))
+tab_k$cum_weight <- cumsum(tab_k$weight)
+head(tab_k, 8)
+```
+
+The weighted quantiles of the lineage count summarise where the posterior mass
+sits; the script writes them to `membership_quantiles.csv` as the membership
+of the representative partition at the 2.5, 50 and 97.5 % quantiles:
+
+```{r k-quantiles}
+wq <- function(x, w, probs) {
+  o <- order(x); x <- x[o]; w <- w[o]
+  cw <- cumsum(w) / sum(w)
+  vapply(probs, function(pp) x[which(cw >= pp)[1L]], numeric(1))
+}
+qk <- wq(k_all, p$weights, c(0.025, 0.5, 0.975))
+names(qk) <- c("2.5%", "50%", "97.5%")
+qk
+```
+
+## `bgmyc.point()`: a point estimate from the conspecificity matrix
+
+`bgmyc.point(probmat, ppcutoff)` applies single-linkage clustering to the
+conspecificity matrix: a tip joins a cluster if its probability with *any*
+member exceeds `ppcutoff`, and clusters merge transitively. Because
+`spec.probmat()` returns marginal probabilities, the informative cutoffs are
+low; the original bGMYC documentation uses 0.05. A lineage is held together by
+its weakest link: raising the cutoff removes bridges between intraspecific
+lineages and fragments them, while pairs of different lineages usually stay
+near 0 whatever the cutoff. Choose the cutoff from a sweep over several values,
+look for a plateau and report it.
+
+```{r point-sweep}
+sweep <- c(0.001, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 0.9)
+data.frame(cutoff = sweep,
+           clusters = vapply(sweep, function(p)
+             length(suppressWarnings(suppressMessages(bgmyc.point(pm, p)))), integer(1)))
+```
+
+```{r point}
+pt <- bgmyc.point(pm, ppcutoff = 0.05)
+length(pt)
+lengths(pt)[1:5]
+```
+
+The warning is expected whenever members of a cluster are connected only through
+intermediate tips; a message reports merged overlapping clusters when the greedy
+pass produced them. The output is a list of character vectors. At the documented
+cutoff of 0.05 the single-linkage estimate has 17 lineages against 21 for the VI
+median, and the plateau of the sweep (17 clusters between 0.05 and 0.1) lies
+below the median's count: single linkage holds a lineage together through its
+weakest link and therefore merges lineages that are only occasionally separate.
+The two point estimates answer different questions (a lumping rule on marginal
+probabilities against a partition of the posterior); report the cutoff and the
+plateau next to the VI median.
+
+## `bgmyc.spec()`: the posterior over clusters
+
+`bgmyc.spec(res, filename = NULL, cmatrix = NULL)` tabulates every distinct
+cluster (as a string of tab-separated labels) with its posterior probability,
+which makes it the natural input for downstream tools that need lineage
+membership with probabilities. With `cmatrix`, a tips-by-localities matrix whose
+`rownames` cover the tip labels, it also returns the species-by-locality matrix
+of every retained sample (cluster rows, localities as columns, abundances summed
+within a cluster), ready for community analyses with packages such as vegan or
+picante.
+
+```{r spec}
+sp <- bgmyc.spec(mp)
+head(sp$specprobs[, 1:2])
+nrow(sp$specprobs)
+strsplit(sp$specprobs$cluster[1], "\t")[[1]]
+```
+
+```{r spec-cmatrix}
+## a one-column presence matrix ("every tip was sampled at site_1") is the
+## smallest valid cmatrix: the cluster rows then reduce to cluster sizes
+cmat <- matrix(1, nrow = length(tree$tip.label), dimnames = list(tree$tip.label, "site_1"))
+spc <- bgmyc.spec(mp, cmatrix = cmat)
+length(spc$matrices)
+head(spc$matrices[[1]])
+```
+
+The same partition is built once per unique threshold and weighted by its
+frequency, so `bgmyc.spec()` is fast even for long chains. A `filename` writes
+the table of clusters and probabilities to disk.
+
+# Export with `bgmyc.export()`
+
+`bgmyc.export(x, file)` writes a partition as a two-column CSV file
+(`tip,cluster`) for downstream tools. `x` is a named vector (tip label to
+cluster id, for example `m$partition`) or a list of character vectors of labels
+(for example the output of `bgmyc.point()`); cluster ids are canonical integers
+`1..k` numbered by first appearance in the row order, labels are quoted and the
+file is UTF-8. The function returns the written data frame invisibly.
+
+```{r export}
+f <- file.path(tempdir(), "median_partition.csv")
+out <- bgmyc.export(m$partition, f)
+head(out, 4)
+readLines(f)[1:3]
+nrow(bgmyc.export(pt, file.path(tempdir(), "point_partition.csv")))
+```
+
+## Collapse, analyse, expand: the complete cycle on east10
+
+With a haplotype map, the workflow is `collapse -> MCMC -> summaries -> expand
+-> export`. On the collapsed tree `east10[[1]]` has 52 tips, so the chain is
+fast; the partition is then expanded to the 215 individuals with the same `cc`
+object and exported. `sc` was tuned on the 215-tip tree and is kept fixed here 
+so that the two runs stay comparable; on 52 tips the acceptance rates shift 
+(printed below), which is precisely the situation in which the script would re-tune.
+
+```{r collapse-cycle}
+set.seed(7)
+res_c <- bgmyc.singlephy(
+  cc$tree, mcmc = 2e4, burnin = 4e3, thinning = 50,
+  py1 = pr$py1, py2 = pr$py2, pc1 = pr$pc1, pc2 = pr$pc2, t1 = pr$t1, scale = sc)
+res_c$accept
+p_c  <- bgmyc.partitions(res_c)
+m_c  <- bgmyc.median(p_c)
+m_c$n_clusters
+ex   <- bgmyc.expand(m_c$partition, cc)
+length(ex)
+length(unique(ex))
+all(tapply(ex, unname(map), function(z) length(unique(z)) == 1))  # no haplotype split
+ex[1:6]
+nrow(bgmyc.export(ex, file.path(tempdir(), "median_expanded.csv")))
+```
+
+`bgmyc.expand()` with a list, as returned by `bgmyc.point()` on the collapsed
+tree, returns a list over the individuals:
+
+```{r collapse-cycle-list}
+pts_c <- bgmyc.point(spec.probmat(res_c), ppcutoff = 0.5)
+lengths(bgmyc.expand(pts_c, cc))[1:5]
+```
+
+The expanded partition is the lineage (mOTU) delimitation of the individuals:
+each individual inherits the cluster of its haplotype, and no haplotype is
+split. The pipeline script performs exactly this cycle when the alignment
+contains duplicates.
+
+# Interactive visualisation
+
+Two functions render interactive figures with `plotly` and export them as
+self-contained HTML files (the suggested packages `plotly`, `base64enc` and
+`htmlwidgets` are needed). The files embed the plotly library, so each one is
+4 to 8 MB; for that reason the vignette saves them to temporary files instead of
+embedding them here.
+
+## `plot.interactive.probmat()`: the conspecificity heatmap
+
+`plot.interactive.probmat(x, tree, palette = "green", show_tree = TRUE,
+tree_width = 0.3, width = 1400, height = 1000, save_html = NULL,
+tree_mode = c("png", "vector"), node_posterior = NULL, color_bins = 20,
+panel_px = 660, ...)` draws the conspecificity matrix ordered by the tree, with
+the probability and its interpretation band (0--0.05, 0.05--0.5, 0.5--0.9,
+0.9--0.95, 0.95--1) on hover. With the default `tree_mode = "png"` the tree is
+a static image to the left; with `tree_mode = "vector"` it is an interactive
+square panel of the same height as the matrix whose edges are coloured by clade
+posteriors supplied as `node_posterior` (named by `tree$node.label`, or positional
+over the internal nodes; `NA` draws grey) and whose nodes report their id, number 
+of descendants, height and posterior on hover. `palette` offers `"green"` (default), 
+`"viridis"`, `"RdYlBu"` and `"warm"`; the same palette options apply 
+to `plot.interactive.partitions()`.
+
+The clade posteriors of a BEAST tree are read by the pipeline script with
+`treeio::read.beast()` and mapped onto the analysis tree. Here the clade support
+is computed directly from the ten trees of `east10`: for every internal node of
+the reference tree, the proportion of trees that contain the same clade.
+
+```{r interactive, fig.keep = "none"}
+clade_support <- prop.clades(tree, east10) / length(east10)
+summary(clade_support)
+
+f_png <- file.path(tempdir(), "probmat_png.html")
+plot.interactive.probmat(pm, tree, save_html = f_png)
+
+f_vec <- file.path(tempdir(), "probmat_vector.html")
+plot.interactive.probmat(pm, tree, tree_mode = "vector", node_posterior = clade_support,
+                         save_html = f_vec)
+```
+
+## `plot.interactive.partitions()`: the posterior explorer
+
+`plot.interactive.partitions(x, m = NULL, b = NULL, tree, probmat = NULL,
+by = c("auto", "partition", "k"), max_steps = 400, level = 0.95,
+node_posterior = NULL, palette = "green", color_bins = 20, panel_px = 660,
+show_tree = TRUE, save_html = NULL, ...)` combines three views in one widget:
+a square vector tree, a square conspecificity heatmap with the blocks of the
+selected partition outlined, and a chart of posterior weight against the number
+of lineages in which every point is a partition (grey outside the credible
+ball, green inside, the VI median in red). A slider under the chart moves through
+the posterior; the header reports the threshold, the lineage count, the posterior
+weight, the VI to the median and the membership of the ball. With
+`by = "partition"` every unique partition is a step (up to `max_steps`); with
+`by = "k"` the steps are aggregated by lineage count and the header reports the
+mass of the ball at that count. `"auto"` chooses the per-partition mode when
+there are at most `max_steps` unique partitions.
+
+For a pooled posterior, partitions coming from other trees may span several
+blocks on the reference tree; each run is then outlined separately and a
+message says so. The aggregated mode is the natural choice for a pool:
+
+```{r interactive-partitions, fig.keep = "none"}
+f_parts <- file.path(tempdir(), "partitions_by_k.html")
+plot.interactive.partitions(p, m, b, tree = tree, probmat = pm, by = "k",
+                            node_posterior = clade_support, save_html = f_parts)
+
+## the single-tree result has fewer unique partitions: one step per partition
+p1 <- bgmyc.partitions(res1)
+p1$n_unique
+f_parts1 <- file.path(tempdir(), "partitions_single.html")
+plot.interactive.partitions(p1, tree = tree, node_posterior = clade_support,
+                            save_html = f_parts1)
+```
+
+```{r interactive-files}
+round(file.info(c(f_png, f_vec, f_parts, f_parts1))$size / 1024^2, 1)
+```
+
+Both functions return the `plotly` object invisibly, print it in an interactive
+session and save it to a self-contained file with `save_html`.
+`browseURL(f_parts)` opens the explorer in a browser.
+
+# The interactive pipeline script
+
+The package ships an interactive script, `inst/scripts/bGMYC4_pipeline.R`, that
+runs the whole workflow of this vignette on a user's own trees, prompting for
+every choice and writing every table and figure to an output folder. It was
+written for BEAST output (a summary tree with annotations and a posterior sample
+of trees) and needs the installed package together with the suggested packages
+`treeio`, `htmlwidgets` and `base64enc`.
+
+```{r script, eval = FALSE}
+system.file("scripts", "bGMYC4_pipeline.R", package = "bGMYC4")   # where it lives
+source(system.file("scripts", "bGMYC4_pipeline.R", package = "bGMYC4"))
+```
+
+Run the script with the *installed* package, not with `devtools::load_all()`,
+because PSOCK workers do not see a package that was only loaded into the session.
+Run it in an interactive session: it is driven by `readline()` prompts. Outside 
+an interactive session the script stops immediately with an error asking you 
+to run it interactively; without that guard `readline()` would return nothing and 
+the prompts for the tree files would loop forever.
+
+## Steps of the script and the functions behind them
+
+| Step (prompt) | What the script does | Functions |
+|:---|:---|:---|
+| Output folder, seed | Creates the folder; an empty seed is auto-generated and recorded in `run_report.txt`. | -- |
+| Mode (1 or 2) | 1 = summary tree only; 2 = summary tree plus a posterior pool. | -- |
+| MCC tree file | Reads the annotated summary tree; reports negative edges. | `treeio::read.beast()` |
+| Posterior trees file | Reads the pool (mode 2). | `ape::read.nexus()` |
+| Outgroup patterns | Prunes tips matching comma-separated patterns (case-insensitive) from the summary tree and the pool. | `ape::drop.tip()` |
+| Collapse duplicates? | Builds the haplotype map from an alignment or a CSV map (the map must cover the tree tips: prune outgroups first), writes `haplotype_map_generated.csv` and collapses the summary tree and every tree of the pool. The script reminds that the results are lineage (mOTU) delimitations to be expanded later. | `bgmyc.hapmap()`, `bgmyc.collapse()` |
+| Apply `fix_ultrametric`? | Reports negative edges and the root-to-tip spread, and recommends dating undated ML trees; repairs rounding noise on request. | `fix_ultrametric()` |
+| Trees to sample | Discards 10 % of the pool as burn-in and samples trees with the run's seed. | -- |
+| MCMC settings | `mcmc = 100000`, `burnin = 20000`, `thinning = 50` (1600 retained samples per chain), `py ~ U(0, 1.5)`, `pc ~ U(0, 2)`, `t1 = 2`. | -- |
+| Auto-tune scale? | Ten short chains with the targets 0.30 / 0.30 / 0.35, as in the section on tuning; the tuned scale becomes the default. | `bgmyc.singlephy()` |
+| Workers | Detects logical and physical cores, recommends at most one worker fewer than logical cores, optionally benchmarks a ladder of worker counts (two passes with a drift canary; a warning when the fastest run is under 2 s), checks the memory estimate (`3e-6 n^3` MB for `n` tips) and reports the retained samples per chain. | `bgmyc.multiphylo()` |
+| Single-tree run | Runs the chain, prints acceptance rates and ESS, opens a diagnostics panel (traces with the running mean of the threshold, histograms, acceptance bars) and hints at what to adjust; reports the threshold median and 95 % CI; repeats until the user proceeds, adjusts or quits. | `bgmyc.singlephy()`, `summary()` |
+| Convergence | Four dispersed chains on the summary tree; gates Rhat < 1.01 and bulk ESS >= 400 on all four quantities (`py`, `pc`, `threshold`, `logpost`), tail ESS >= 400 on `py` and `pc` only. Prints a message when they are not met. | `bgmyc.chains()`, `bgmyc.convergence()` |
+| Pool run (mode 2) | One chain per sampled tree with the tuned settings; reports the per-tree ESS of the threshold. | `bgmyc.multiphylo()` |
+| Posterior layer | Conspecificity matrix, partitions, VI median and credible ball. | `spec.probmat()`, `bgmyc.partitions()`, `bgmyc.median()`, `bgmyc.ball()` |
+| Figures | Maps the clade posteriors of the annotated tree onto the analysis tree by clade membership and builds the posterior explorer; optionally a standalone heatmap. | `plot.interactive.partitions()`, `plot.interactive.probmat()` |
+
+The single-tree run uses the recommended protocol of this vignette: the chain
+length and burn-in are the ones entered (100,000 and 20,000 by default) and the
+convergence step runs four chains from dispersed starts. ESS accompanies the
+multistart there too: the script prints the ESS of the single chain next to the
+gates of the four-chain run, never instead of them.
+
+## Files written by the script
+
+| File | Content |
+|:---|:---|
+| `bGMYC4_partitions.html` | The interactive posterior explorer (tree, heatmap, lineage chart, slider). |
+| `bGMYC4_heatmap.html` | Optional standalone conspecificity heatmap (vector tree, no block outlines). |
+| `partitions_by_row.csv` | One row per unique partition: lineage count, weight, VI to the median, ball membership, number of samples and thresholds, number of trees, whether it is the median. Mirrors the per-partition slider. |
+| `thresholds.csv` | One row per threshold: range of lineage counts it produced, number of partitions and samples, weight, and whether the threshold equals the lineage count (clamping and nested MRCA pairs make them differ). |
+| `lineages.csv` | One row per lineage count: weight, number of partitions, mass and share of the ball inside, representative partition, cumulative weight (the table reproduced above). |
+| `membership_quantiles.csv` | Membership of the representative partition at the weighted 2.5, 50 and 97.5 % quantiles of the lineage count, expanded to individuals when haplotypes were collapsed. |
+| `median_partition.csv` | The VI-median partition (expanded to individuals when applicable). |
+| `user_partition.csv` | Optional: a partition chosen by the user at a given lineage count, or the heaviest partition of that count. |
+| `haplotype_map_generated.csv` | The haplotype map built from the alignment. |
+| `result.rds` | Everything needed to resume: the MCMC results, partitions, median, ball, clade posteriors, parameters, convergence and the tables. |
+| `run_report.txt` | The summary printed at the end: mode, seed, unique partitions, VI median, ball, lineage quantiles, thresholds, gates. |
+
+The script also writes `threshold_table_pkg.csv` when a result carries a
+threshold table; the current sampler does not add one, so the file is normally
+absent.
+
+# Function reference
+
+| Function | Input | Output | Purpose |
+|:---|:---|:---|:---|
+| `fix_ultrametric()` | phylo | phylo | Repair rounding-level non-ultrametricity; refuse non-clock trees. |
+| `bgmyc.treesample()` | list of trees, optional haplotype map, median, log-posterior trace | `"bgmyctreesample"` | Diagnose a posterior sample of input trees without MCMC. |
+| `bgmyc.hapmap()` | FASTA path or character matrix, optional tree | named vector | Build the individual-to-haplotype map. |
+| `bgmyc.collapse()` | phylo, map | `"bgmyccollapse"` | One tip per haplotype. |
+| `bgmyc.expand()` | partition or cluster list, map | partition over individuals | Inverse of the collapse. |
+| `bgmyc.dataprep()` | phylo | list | Validate and precompute the threshold-dependent quantities. |
+| `bgmyc.prior()` | `c(py, pc, t)`, bounds | scalar | Default uniform log-prior. |
+| `bgmyc.lik()`, `bgmyc.lik_fast()` | `c(py, pc, t)`, data | scalar | Profile log-likelihood (reference and fast default). |
+| `gmyc.5parameter.lik()` | `c(py, pc, lambda_y, lambda_c, t)`, data | scalar | Experimental five-parameter likelihood. |
+| `bgmyc.gibbs()` | data, settings, likelihood, prior | `"singlebgmyc"` | The sampler; rarely called directly. |
+| `bgmyc.singlephy()` | phylo, settings | `"singlebgmyc"` | One chain on one tree. |
+| `bgmyc.chains()` | phylo, settings | `"bgmycchains"` | Several chains on one tree from dispersed starts. |
+| `bgmyc.convergence()` | `"bgmycchains"`, optional focal tips and pairs | list | Split-Rhat, ESS triple and gates across chains. |
+| `bgmyc.pool()` | `"bgmycchains"` | `"singlebgmyc"` | Concatenate the chains of one tree. |
+| `bgmyc.multiphylo()` | multiPhylo, settings | `"multibgmyc"` | One chain per tree, pooled over trees. |
+| `summary()` | any result object | `"bgmycsummary"` | Threshold and parameter summaries, ESS, prior contraction, per-tree table. |
+| `checkrates()` | result, optional `dat` | `"bgmycrates"` | Branching rates and their separation. |
+| `hpd_discrete()` | integer samples, `prob` | `c(lo, hi)` | Shortest credible interval of an integer. |
+| `spec.probmat()` | result | `"bgmycprobmat"` | Pairwise marginal probabilities of conspecificity. |
+| `bgmyc.partitions()` | result | `"bgmycpartitions"` | Posterior over partitions with provenance. |
+| `bgmyc.median()` | `"bgmycpartitions"` | `"bgmycmedian"` | VI-median partition (point estimate). |
+| `bgmyc.ball()` | partitions, median, `level` | `"bgmycball"` | Credible ball around the median. |
+| `bgmyc.point()` | probmat, `ppcutoff` | list of label vectors | Single-linkage point estimate. |
+| `bgmyc.spec()` | result, optional `filename`, `cmatrix` | list | Posterior over clusters; optional cluster-by-locality matrices. |
+| `bgmyc.export()` | partition or cluster list, file | data.frame | CSV export (`tip,cluster`). |
+| `plot()` | `"singlebgmyc"`, `"multibgmyc"`, `"bgmycprobmat"` + tree, `"bgmycrates"` | -- | Traces, heatmap with tree, rate diagnostics. |
+| `plot.interactive.probmat()` | probmat, tree | plotly object | Interactive heatmap with png or vector tree. |
+| `plot.interactive.partitions()` | partitions, median, ball, tree | plotly object | Interactive posterior explorer with slider. |
+
+The print methods of the result classes (`print.bgmycpartitions`,
+`print.bgmycmedian`, `print.bgmycball`, `print.bgmyccollapse`,
+`print.bgmycsummary`, `print.bgmyctreesample`) are called by `print()` or by
+typing the name of the object.
+
+# Troubleshooting
+
+| Message | Cause and remedy |
+|:---|:---|
+| `Your input tree is not ultrametric` | `fix_ultrametric()` repairs rounding noise; a non-clock tree has to be dated first. |
+| `Your input tree is not fully bifurcating` | Resolve polytomies with zero branch lengths. |
+| `Your tree contains tip branches with zero length` | Collapse identical sequences or fix the tree; zero terminal branches break the model. |
+| `All trees must share the same tip label set` | Prune or rename tips so every tree has the same labels. |
+| `'scale' must be three positive numbers` | Proposal widths must all be positive. |
+| `Prior bounds must satisfy py1 < py2, pc1 < pc2 and t1 < t2` | Lower bounds must lie strictly below upper bounds. |
+| `No samples retained` | Check `mcmc`, `burnin` and `thinning`: `burnin + thinning` must not exceed `mcmc`. |
+| `Trees contributed unequal numbers of samples` (warning) | Use identical `mcmc`, `burnin` and `thinning` for equal-weight averaging. |
+| `'cores' must be a positive integer` | `cores` must be >= 1; `options(mc.cores = )` is not used by the package. |
+| `cmatrix must have rownames covering all tree tip labels` | Set `rownames(cmatrix)` to the tip labels. |
+| `The posterior has ... unique partitions, above 'max_steps'` | Use `by = "k"` or raise `max_steps` in `plot.interactive.partitions()`. |
+| spec.probmat(): ... sample(s) with NA or out-of-range threshold were dropped (warning) | Probabilities are renormalised over the remaining samples. The package sampler never produces such thresholds; check hand-built or external-sampler input. `bgmyc.partitions()` raises an error instead of dropping. |
+| 'prob' must be in (0, 1] | `hpd_discrete()`: the coverage probability must be positive and at most 1. |
+| dat= is supported for single-tree results only | `checkrates()` on a pool prepares every tree in turn; pass `dat` only for a single-tree result. |
+| 'par' must have at least 4 columns | `bgmyc.convergence()`: a custom `sampler` returned a non-standard `par`; the columns py, pc, threshold, logpost are required. |
+| NOTE: seed = NULL -> chains are not reproducible | Pass a `seed` to `bgmyc.chains()` / `bgmyc.multiphylo()` for reproducible per-chain (per-tree) random streams. |
+| `Package 'plotly' is required` | Install the suggested packages `plotly`, `base64enc`, `htmlwidgets`. |
+
+## Session information
+
+```{r session-info}
+sessionInfo()
+```
+
+# References
+
+Pons J, Barraclough TG, Gomez-Zurita J, Cardoso A, Duran DP, Hazell S, Kamoun S,
+Sumlin WD, Vogler AP (2006). Sequence-based species delimitation for the DNA
+taxonomy of undescribed insects. *Systematic Biology* 55:595--609.
+doi:10.1080/10635150600852011
+
+Reid NM, Carstens BC (2012). Phylogenetic estimation error can decrease the
+accuracy of species delimitation: a Bayesian implementation of the general mixed
+Yule-coalescent model. *BMC Evolutionary Biology* 12:196.
+doi:10.1186/1471-2148-12-196
+
+Fujisawa T, Barraclough TG (2013). Delimiting species using single-locus data and
+the generalized mixed Yule coalescent approach: a revised method and evaluation on
+simulated data sets. *Systematic Biology* 62:707--724. doi:10.1093/sysbio/syt033
+
+Nee S (2001). Inferring speciation rates from phylogenies. *Evolution* 55:661--668.
+doi:10.1111/j.0014-3820.2001.tb00801.x
+
+Vehtari A, Gelman A, Simpson D, Carpenter B, Buerkner PC (2021). Rank-normalization,
+folding, and localization: an improved R-hat for assessing convergence of MCMC.
+*Bayesian Analysis* 16:667--718. doi:10.1214/20-BA1221

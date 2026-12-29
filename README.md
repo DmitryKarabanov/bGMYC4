@@ -102,7 +102,7 @@ into marginal posterior probabilities of species limits and pairwise conspecific
 | 🌡️ Heatmap visualisation | Conspecificity matrices ordered by tree topology; static and interactive (`plotly`) |
 | 🧬 BEAST-friendly workflow | The helper script in `inst/scripts/` reads BEAST trees via `treeio`, prunes outgroups and checks ultrametricity |
 | 🐇 Pure-R post-processing | Threshold-aggregated, vectorised; no external `sort`/`uniq` dependencies |
-| 📖 Interactive vignette | `vignette("bGMYC4-interactive", package = "bGMYC4")` |
+| 📖 Full vignette | `vignette("bGMYC4", package = "bGMYC4")` |
 
 ---
 
@@ -185,8 +185,8 @@ summary(res)
 | Interactive tutorial | `browseVignettes("bGMYC4")` | Step-by-step workflow with diagnostics |
 | Function details | `?bgmyc.multiphylo`, `?spec.probmat` | Parameter explanations |
 | Built-in data | `?east10` | Simulated dataset for testing |
-| Performance tips | `vignette("bGMYC4-interactive", package = "bGMYC4")` | Section "Performance & Export" |
-| Example | `inst/scripts/bGMYC4.R` | Simple interactive script
+| Performance tips | `vignette("bGMYC4", package = "bGMYC4")` | Section "The interactive pipeline script" |
+| Example | `inst/scripts/bGMYC4_pipeline.R` | Interactive pipeline script (readline-driven) |
 
 ---
 
