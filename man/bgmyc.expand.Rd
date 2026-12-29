@@ -12,7 +12,7 @@ bgmyc.expand(x, map)
 representative labels, e.g. the output of \code{\link[=bgmyc.point]{bgmyc.point()}}.}
 
 \item{map}{A map as in \code{\link[=bgmyc.collapse]{bgmyc.collapse()}} (named vector, data frame, or
-a \code{"bgmyccollapse"} object).}
+a \code{"bgmyccollapse"} object). Build one from an alignment with \code{\link[=bgmyc.hapmap]{bgmyc.hapmap()}}.}
 }
 \value{
 If \code{x} is a named vector: a named vector over all individuals.
@@ -30,5 +30,5 @@ part <- stats::setNames(c(1L, 1L, 2L), cc$reps)
 bgmyc.expand(part, cc)
 }
 \seealso{
-\code{\link[=bgmyc.collapse]{bgmyc.collapse()}}, \code{\link[=bgmyc.median]{bgmyc.median()}}, \code{\link[=bgmyc.point]{bgmyc.point()}}
+\code{\link[=bgmyc.collapse]{bgmyc.collapse()}}, \code{\link[=bgmyc.median]{bgmyc.median()}}, \code{\link[=bgmyc.point]{bgmyc.point()}}, \code{\link[=bgmyc.hapmap]{bgmyc.hapmap()}}
 }

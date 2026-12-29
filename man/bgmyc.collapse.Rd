@@ -12,7 +12,8 @@ bgmyc.collapse(phylo, map)
 \item{map}{Either a named character vector (names = individual labels,
 values = representative labels), or a data frame with columns
 \code{haplotype_id}, \code{tree_label}, \code{is_representative} (the \code{haplotypes.csv}
-artifact), or a \code{"bgmyccollapse"} object.}
+artifact), or a \code{"bgmyccollapse"} object.
+Build one from an alignment with \code{\link[=bgmyc.hapmap]{bgmyc.hapmap()}}.}
 }
 \value{
 An object of class \code{"bgmyccollapse"}:
@@ -43,5 +44,5 @@ cc <- bgmyc.collapse(tr, map)
 cc
 }
 \seealso{
-\code{\link[=bgmyc.expand]{bgmyc.expand()}}
+\code{\link[=bgmyc.expand]{bgmyc.expand()}}, \code{\link[=bgmyc.hapmap]{bgmyc.hapmap()}}
 }

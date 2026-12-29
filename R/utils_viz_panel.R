@@ -79,7 +79,7 @@
     list(type = "rect", xref = "x", yref = "y",
          x0 = starts[j] - 1.5, x1 = ends[j] - 0.5,
          y0 = starts[j] - 1.5, y1 = ends[j] - 0.5,
-         line = list(color = pal[r$values[j]], width = 1.2),
+         line = list(color = pal[r$values[j]], width = 2),
          fillcolor = "rgba(0,0,0,0)")
   })
   list(shapes = shapes, colors = pal[cid],
@@ -132,7 +132,7 @@
       fig <- plotly::add_trace(fig, type = "scatter", mode = "lines",
                                x = c(rbind(lay$segments$x[idx], lay$segments$xend[idx], NA)),
                                y = c(rbind(lay$segments$y[idx], lay$segments$yend[idx], NA)),
-                               line = list(width = 2, color = col),
+                               line = list(width = 3, color = col),
                                hoverinfo = "none", showlegend = FALSE, xaxis = "x2", yaxis = "y2")
     }
     fig <- plotly::add_trace(fig, type = "scatter", mode = "markers",

@@ -12,6 +12,15 @@
   `color_bins` and `panel_px`: an interactive square tree panel with per-node
   hover (node id, descendants, height, posterior). The default
   `tree_mode = "png"` behaviour is unchanged.
+* `bgmyc.hapmap()` — build the individual-to-representative haplotype map directly
+  from an aligned FASTA (or a character matrix), ready for `bgmyc.collapse()` /
+  `bgmyc.expand()`. Sequences are compared literally (case-normalised); gaps and
+  ambiguity codes are ordinary characters, so uncertain positions never merge
+  distinct haplotypes. The representative is the first label in tree tip order.
+  No new dependencies.
+* Interactive panels: the diagonal block outlines for the selected partition are
+  drawn with a thicker line, keeping per-cluster colours so cluster identity
+  remains readable.
   
 ## Bug fixes
 * `bgmyc.lik_fast()`: tables whose key space `L * NN` exceeds the 32-bit integer
@@ -146,7 +155,7 @@
   partitions): 2021 s -> 31 s with 16 workers, peak memory 817 -> 132 MB; the
   selected partition is bit-identical.
 * The `bgmyc.lik_fast()` cache is bounded: alphabet cap `L <= 20 * n`
-  (`options(bgmyc.fast_cap=)`), 64 MiB per table and 1 GiB per cache
+  (`options(bgmyc.fast_cap=)`), 128 MiB per table and 4 GiB per cache
   (`bgmyc.fast_table_max`, `bgmyc.fast_mem_max`). Ineligible thresholds fall back
   to `bgmyc.lik()` bit-for-bit.
 

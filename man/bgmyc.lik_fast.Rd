@@ -30,8 +30,8 @@ and cached; ineligible thresholds are memoised and fall back to
 
 Eligibility is governed by an alphabet cap (\code{L <= cap * n}, default 20,
 \code{options(bgmyc.fast_cap=)}) and by memory ceilings: a single table above
-\code{options(bgmyc.fast_table_max=)} (default 64 MiB) is ineligible, and a cache
-above \code{options(bgmyc.fast_mem_max=)} (default 1 GiB) admits no new tables.
+\code{options(bgmyc.fast_table_max=)} (default 128 MiB) is ineligible, and a cache
+above \code{options(bgmyc.fast_mem_max=)} (default 4 GiB) admits no new tables.
 Measured: the cap trades fallback share against cache pressure; 20 is
 neutral on small trees and ~23\% faster on 600-tip trees, while caps below
 10 are markedly slower on large trees. Bookkeeping lives in one internal

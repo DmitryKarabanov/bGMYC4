@@ -9,7 +9,8 @@
 #' @param map Either a named character vector (names = individual labels,
 #'   values = representative labels), or a data frame with columns
 #'   `haplotype_id`, `tree_label`, `is_representative` (the `haplotypes.csv`
-#'   artifact), or a `"bgmyccollapse"` object.
+#'   artifact), or a `"bgmyccollapse"` object. 
+#'   Build one from an alignment with [bgmyc.hapmap()].
 #' @return An object of class `"bgmyccollapse"`:
 #'   \item{tree}{Tree containing only representatives.}
 #'   \item{map}{Normalised named vector: individual -> representative.}
@@ -22,7 +23,7 @@
 #'   (coverage, idempotence, representatives present among tips). Collapsing
 #'   uses [ape::drop.tip()] with single-node collapsing, which preserves
 #'   ultrametricity and bifurcation.
-#' @seealso [bgmyc.expand()]
+#' @seealso [bgmyc.expand()], [bgmyc.hapmap()]
 #' @examples
 #' set.seed(1); tr <- ape::rcoal(8)
 #' map <- stats::setNames(rep(tr$tip.label[1:3], length.out = 8), tr$tip.label)
@@ -57,10 +58,10 @@ bgmyc.collapse <- function(phylo, map) {
 #'   `bgmyc.median()$partition`, or a list of character vectors of
 #'   representative labels, e.g. the output of [bgmyc.point()].
 #' @param map A map as in [bgmyc.collapse()] (named vector, data frame, or
-#'   a `"bgmyccollapse"` object).
+#'   a `"bgmyccollapse"` object). Build one from an alignment with [bgmyc.hapmap()].
 #' @return If `x` is a named vector: a named vector over all individuals.
 #'   If `x` is a list: a list of character vectors of individual labels.
-#' @seealso [bgmyc.collapse()], [bgmyc.median()], [bgmyc.point()]
+#' @seealso [bgmyc.collapse()], [bgmyc.median()], [bgmyc.point()], [bgmyc.hapmap()]
 #' @examples
 #' set.seed(1); tr <- ape::rcoal(8)
 #' map <- stats::setNames(rep(tr$tip.label[1:3], length.out = 8), tr$tip.label)

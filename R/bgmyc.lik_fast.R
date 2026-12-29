@@ -16,8 +16,8 @@
 #'
 #'   Eligibility is governed by an alphabet cap (`L <= cap * n`, default 20,
 #'   `options(bgmyc.fast_cap=)`) and by memory ceilings: a single table above
-#'   `options(bgmyc.fast_table_max=)` (default 64 MiB) is ineligible, and a cache
-#'   above `options(bgmyc.fast_mem_max=)` (default 1 GiB) admits no new tables.
+#'   `options(bgmyc.fast_table_max=)` (default 128 MiB) is ineligible, and a cache
+#'   above `options(bgmyc.fast_mem_max=)` (default 4 GiB) admits no new tables.
 #'   Measured: the cap trades fallback share against cache pressure; 20 is
 #'   neutral on small trees and ~23% faster on 600-tip trees, while caps below
 #'   10 are markedly slower on large trees. Bookkeeping lives in one internal
@@ -68,9 +68,9 @@ bgmyc.lik_fast <- function(params, data) {
   if (is.na(v) || v <= 0) .FAST_CAP else v
 }
 #' @noRd
-.fast_table_max <- function() as.numeric(getOption("bgmyc.fast_table_max", 64 * 1024^2))
+.fast_table_max <- function() as.numeric(getOption("bgmyc.fast_table_max", 128 * 1024^2))
 #' @noRd
-.fast_mem_max   <- function() as.numeric(getOption("bgmyc.fast_mem_max", 1024 * 1024^2))
+.fast_mem_max   <- function() as.numeric(getOption("bgmyc.fast_mem_max", 4096 * 1024^2))
 
 # Bookkeeping: one dot-prefixed sub-env, invisible to ls(); the cache itself
 # keeps the original contract (threshold keys -> list or FALSE).
