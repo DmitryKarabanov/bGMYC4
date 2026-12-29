@@ -16,6 +16,7 @@
 #'   this guards against hand-built or external-sampler inputs.
 #' @export
 spec.probmat <- function(res) {
+  .require_mrca(res, "spec.probmat()")
   if (inherits(res, "singlebgmyc")) {
     tr     <- res$tree
     numtip <- length(tr$tip.label)

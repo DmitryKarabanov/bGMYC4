@@ -1244,6 +1244,7 @@ typing the name of the object.
 | dat= is supported for single-tree results only | `checkrates()` on a pool prepares every tree in turn; pass `dat` only for a single-tree result. |
 | 'par' must have at least 4 columns | `bgmyc.convergence()`: a custom `sampler` returned a non-standard `par`; the columns py, pc, threshold, logpost are required. |
 | NOTE: seed = NULL -> chains are not reproducible | Pass a `seed` to `bgmyc.chains()` / `bgmyc.multiphylo()` for reproducible per-chain (per-tree) random streams. |
+| incomplete result object - the `mrca` field is missing (from `spec.probmat()`, `bgmyc.partitions()` or `bgmyc.spec()`) | The result was saved without the per-threshold MRCA tables, e.g. with only `tree` and `par`. Restore with `res$mrca <- bgmyc.dataprep(res$tree)$mrca.nodes`, or re-run the sampler. Without the guard every sample would silently collapse to the partition in which every tip is its own lineage. |
 | `Package 'plotly' is required` | Install the suggested packages `plotly`, `base64enc`, `htmlwidgets`. |
 
 ## Session information

@@ -17,6 +17,7 @@
 #'   this guards against hand-built or external-sampler inputs.
 #' @export
 bgmyc.spec <- function(res, filename = NULL, cmatrix = NULL) {
+  .require_mrca(res, "bgmyc.spec()")
     ## validate cmatrix BEFORE agg_tree() uses it
     if (!is.null(cmatrix)) {
       tips <- if (inherits(res, "singlebgmyc")) res$tree$tip.label

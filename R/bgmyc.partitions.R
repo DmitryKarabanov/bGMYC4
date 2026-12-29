@@ -44,6 +44,7 @@
 #' sum(p$weights)
 #' @export
 bgmyc.partitions <- function(res) {
+  .require_mrca(res, "bgmyc.partitions()")
   if (inherits(res, "singlebgmyc")) {
     trees <- list(res)
   } else if (inherits(res, "multibgmyc")) {

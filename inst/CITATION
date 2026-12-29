@@ -12,7 +12,7 @@ bibentry(
 bibentry(
   bibtype = "Article",
   title   = "Phylogenetic estimation error can decrease the accuracy of species delimitation: a Bayesian implementation of the general mixed Yule-coalescent model",
-  author  = personList(person("Noah M.", "Reid"), person("Bryan C.", "Carstens")),
+  author  = c(person("Noah M.", "Reid"), person("Bryan C.", "Carstens")),
   journal = "BMC Evolutionary Biology",
   year    = "2012",
   volume  = "12",
@@ -23,7 +23,7 @@ bibentry(
 bibentry(
   bibtype = "Article",
   title   = "Sequence-based species delimitation for the DNA taxonomy of undescribed insects",
-  author  = personList(
+  author  = c(
     person("J.", "Pons"), person("T. G.", "Barraclough"),
     person("J.", "Gomez-Zurita"), person("A.", "Cardoso"),
     person("D. P.", "Duran"), person("S.", "Hazell"),
@@ -40,7 +40,7 @@ bibentry(
 bibentry(
   bibtype = "Article",
   title   = "Delimiting species using single-locus data and the Generalized Mixed Yule Coalescent approach: a revised method and evaluation on simulated data sets",
-  author  = personList(person("Tomochika", "Fujisawa"), person("Timothy G.", "Barraclough")),
+  author  = c(person("Tomochika", "Fujisawa"), person("Timothy G.", "Barraclough")),
   journal = "Systematic Biology",
   year    = "2013",
   volume  = "62",

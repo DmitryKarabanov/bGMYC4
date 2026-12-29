@@ -58,6 +58,17 @@
   matching `bgmyc.ball()`/`bgmyc.median()`. Previously `prob > 1` silently
   returned the full value range and `prob <= 0` a degenerate interval. This also
   protects `summary()`, which forwards `prob`. Valid coverage is unchanged.
+* `spec.probmat()`, `bgmyc.partitions()` and `bgmyc.spec()` now stop with an
+  informative error when a result object lacks the `mrca` field (for example a
+  `singlebgmyc` saved with only `tree` and `par`). Previously every sample
+  silently collapsed to the degenerate partition in which every tip is its own
+  lineage. Restore the field with
+  `res$mrca <- bgmyc.dataprep(res$tree)$mrca.nodes`.
+* `spec.probmat()`, `bgmyc.partitions()` and `bgmyc.spec()` now error when the
+  result object lacks the `mrca` field. Without this guard, truncated objects
+  (e.g. a `singlebgmyc` saved with only `tree` and `par`) silently collapsed
+  every sample to the degenerate partition in which every tip is its own
+  lineage. Restore with `res$mrca <- bgmyc.dataprep(res$tree)$mrca.nodes`.
   
 ## Improvements
 
