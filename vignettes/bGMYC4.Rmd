@@ -1186,7 +1186,11 @@ The single-tree run uses the recommended protocol of this vignette: the chain
 length and burn-in are the ones entered (100,000 and 20,000 by default) and the
 convergence step runs four chains from dispersed starts. ESS accompanies the
 multistart there too: the script prints the ESS of the single chain next to the
-gates of the four-chain run, never instead of them.
+gates of the four-chain run, never instead of them. In mode 1 the posterior layer 
+is built from the four chains pooled with `bgmyc.pool()` when the convergence gates 
+pass, and from the single chain otherwise; `run_report.txt` records which of the 
+two was used, because pooling chains of one tree is legitimate only after the 
+gates pass.
 
 ## Files written by the script
 

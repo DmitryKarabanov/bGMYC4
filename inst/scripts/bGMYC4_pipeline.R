@@ -503,6 +503,7 @@ if (mode == 2L) {
                        c(list(multiphylo = trees_sample), run_args,
                          list(cores = cores, seed = par_seed)))
   ref_tree <- final_res[[1]]$tree
+  post_layer <- sprintf("pool of %d trees", n_sample)
   ess_th <- vapply(final_res, function(r) {
     e <- tryCatch(as.numeric(summary(r)$ESS[3]), error = function(e) NA_real_)
     if (length(e) == 1L && is.finite(e)) e else NA_real_
@@ -511,7 +512,16 @@ if (mode == 2L) {
               round(min(ess_th, na.rm = TRUE)), round(median(ess_th, na.rm = TRUE)),
               round(max(ess_th, na.rm = TRUE))))
 } else {
-  final_res <- list(res_single); class(final_res) <- "multibgmyc"
+  ## Pooling chains of ONE tree is legitimate only once the gates pass.
+  if (gate_rhat && gate_ess) {
+    final_res <- list(bGMYC4::bgmyc.pool(ch)); class(final_res) <- "multibgmyc"
+    post_layer <- "pooled 4 chains (convergence gates passed)"
+    cat("  gates passed: the posterior layer uses the pooled 4 chains.\n")
+  } else {
+    final_res <- list(res_single); class(final_res) <- "multibgmyc"
+    post_layer <- "single chain (convergence gates NOT met - exploratory)"
+    message("  convergence gates not met: the posterior layer uses the single chain only.")
+  }
   ref_tree <- res_single$tree
 }
 
@@ -661,6 +671,7 @@ saveRDS(list(result = final_res, partitions = p, median = m, ball = b,
 n_neq <- sum(!tab_thr$t_equals_k)
 rep <- c(sprintf("tips: %d", ntip),
          sprintf("mode: %s", if (mode == 2L) sprintf("pool %d trees", n_sample) else "MCC only"),
+         sprintf("posterior layer: %s", post_layer),
          sprintf("seed: %d", par_seed),
          sprintf("unique partitions: %d", p$n_unique),
          sprintf("VI median: k = %d, weight = %.4f, expected VI = %.4f nats",
