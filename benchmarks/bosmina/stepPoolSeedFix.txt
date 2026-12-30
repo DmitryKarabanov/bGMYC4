@@ -1,0 +1,14 @@
+2.1g-fix. Старт: 2026-12-11 10:24:36
+Имя измерения замороженной threshold_table: th
+identical(table(th), frozen)   = TRUE  (ожидаю TRUE)
+identical(table(L$th), frozen) = FALSE  (ожидаю FALSE — воспроизводит баг)
+Имя измерения при table(L$th): 
+Счётчики совпадают: TRUE
+all.equal(table(L$th), frozen):
+[1] "Attributes: < Component “dimnames”: Names: 1 string mismatch >"
+
+ESS медианы (заморозка, mcmcse): 709.4 / 452.2 / 424.1
+ESS медианы (патч, Geyer):       622.2 / 494.1 / 492.2   (лог 2.1g давал 622.2 / 494.1 / 492.2)
+summary без ESS идентичен замороженному: TRUE
+Staging сохранён: local_B2_100_hap_staged_440.rds
+Готово: 2026-12-11 10:24:36

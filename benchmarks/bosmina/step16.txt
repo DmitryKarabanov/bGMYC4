@@ -1,0 +1,24 @@
+1.6 старт: 2026-12-14 16:04:30 | пакет 4.4.0
+── B1: прежние поля identical ──
+  n_trees      TRUE
+  n_tips       TRUE
+  stats        TRUE
+  thresholds   TRUE
+  pairs        TRUE
+  haplotypes   TRUE
+  lnp          TRUE
+  warnings     TRUE
+  seed         TRUE
+  n_pairs      TRUE
+  edges добавлено; negatives = 0, inversions = 0 (ожидаю 0 / 0)
+
+── сжатый multiPhylo ──
+  east10[1:3]: n_tips = 215 (ожидаю 215); negatives = 0; inversions = 0
+
+── MCC-601: якоря 2.2c ──
+ tree n_negative min_negative n_inversions
+    1         16    -0.294808           16
+    2         16    -0.294808           16
+  nested: tree 1 | n_thresholds 268 | t 126..443
+Якоря 2.2c сошлись (16 / -0.2948 / 16 инверсий / 268 / t 126..443)
+ГОТОВО: 2026-12-14 16:04:33

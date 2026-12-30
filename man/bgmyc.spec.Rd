@@ -23,3 +23,10 @@ Optionally returns the posterior collection of species-by-locality matrices
 for downstream community analyses (Picante, Vegan). Cluster strings are
 generated once per unique threshold and weighted by its frequency.
 }
+\details{
+Samples whose threshold is \code{NA}, non-integer, or outside \verb{1..Nnode}
+are dropped from the threshold tabulation. If any are present, a warning
+reports their number and the probabilities are renormalized over the
+remaining samples. The package sampler never produces such thresholds;
+this guards against hand-built or external-sampler inputs.
+}

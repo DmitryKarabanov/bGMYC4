@@ -31,3 +31,23 @@
   if (length(singles)) cid[singles] <- seq_along(singles) + length(mrc)
   cid
 }
+
+#' @noRd
+.require_mrca <- function(res, fn) {
+  if (inherits(res, "singlebgmyc")) {
+    bad <- if (is.null(res$mrca) || length(res$mrca) == 0L) TRUE else FALSE
+  } else if (inherits(res, "multibgmyc")) {
+    bad <- any(vapply(res, function(r)
+      is.null(r$mrca) || length(r$mrca) == 0L, logical(1)))
+  } else {
+    return(invisible(NULL))   # class check happens downstream
+  }
+  if (bad)
+    stop(fn, ": incomplete result object - the `mrca` field is missing. ",
+         "Without the per-threshold MRCA tables every sample would silently ",
+         "collapse to the degenerate partition in which every tip is its own ",
+         "lineage. This happens when a `singlebgmyc` is saved with only ",
+         "`tree` and `par` (e.g. a frozen fixture). Restore the field with ",
+         "`res$mrca <- bgmyc.dataprep(res$tree)$mrca.nodes`, or re-run the sampler.",
+         call. = FALSE)
+}

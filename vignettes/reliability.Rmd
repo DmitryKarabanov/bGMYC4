@@ -1,0 +1,154 @@
+---
+title: "When to trust the result: a reliability checklist"
+author: "Dmitry Karabanov"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{When to trust the result: a reliability checklist}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This vignette is a checklist, not a tutorial. Every number below was **measured on
+simulations with known truth** (reports in the project repository, `benchmarks/sim/`);
+none of them is a guarantee on empirical data. On real data we assess reliability and
+plausibility, never accuracy.
+
+## 1. Check the rate separation first
+
+GMYC assumes an order-of-magnitude gap between coalescent (within-species) and
+speciation rates. The package convention is a gap of at least 10, computed as the
+median over retained samples of `lambda.coal / lambda.div`.
+
+Measured gaps:
+
+| data | gap |
+|---|---|
+| curated simulations, shared-recipe crowns | 18.7 / 75.8 / 87.2 |
+| random Kingman-stem simulations (420 trees) | only 10–18% of trees reach 10 |
+| *Bosmina*, collapsed to haplotypes | 14.9–23.5 |
+| *Bosmina*, full tree with duplicate individuals | 1.2–1.4 |
+
+The gap is a property of the **data set**, not a constant of the method. If it is
+below 10, the model's premise is weak and the delimitation should be treated as
+exploratory. For duplicate-heavy data, collapse to haplotypes first
+(`bgmyc.collapse()` / `bgmyc.expand()`).
+
+## 2. One chain is not enough
+
+A single chain can look healthy and still be wrong. Measured case: one 50k chain
+returned ESS min 791.6; the same tree with four dispersed chains at 200k gave
+split-R̂ on the threshold of **1.128** and ESS of **24.2**.
+
+These are the defaults of `bgmyc.convergence()` (`rhat_limit = 1.01`,
+`ess_limit = 400`). In `conv$summary` the threshold appears as parameter
+`"threshold"`, the column `flag` is `"OK"` when a quantity passes, and
+`ESS_bulk_min_chain` shows the worst chain. Set the priors explicitly:
+`bgmyc.chains()` defaults to `py2 = 2`.
+
+Therefore: run several chains from dispersed starts and summarise them with
+`bgmyc.chains()` / `bgmyc.convergence()`. Gates used throughout the project:
+R̂ < 1.01, bulk ESS ≥ 400, tail ESS ≥ 400 (the threshold's tail ESS is reported but
+not gated). Two further traps:
+
+* High ESS does not imply correctness — a chain locked in a local mode can report
+  ESS near the sample ceiling with a wrong answer.
+* Zero variance gives `NA` ESS. That is a hard flag, not a pass.
+
+## 3. Inspect the threshold distribution per chain
+
+The threshold posterior can be genuinely multimodal, with slow transitions between
+modes. Measured at 500k × 4 chains: all chains visited the *same* modes but with
+different weights (dominant threshold 35 with a secondary mode at 9; dominant 7 with
+secondary 4), maximum pairwise total-variation distance 0.169 and 0.128, R̂ still
+1.044 and 1.023.
+
+Point answers were stable across 50k / 200k / 500k (F1 identical to four decimals,
+same cluster count, ball radius identical to three decimals), while the fine weight
+distribution had not equalised. Practical rule: tabulate the threshold per chain; if
+the modes carry visibly different weights, treat that tree's uncertainty as
+provisional and lengthen the chains.
+
+The per-chain bulk ESS is reported as `ESS_bulk_min_chain` in the convergence
+summary; a large gap between the pooled value and the worst chain is a warning
+sign.
+
+## 4. Read the credible ball together with the median mass
+
+`bgmyc.ball()` returns a radius in raw VI nats. The radius alone is ambiguous.
+Three measured regimes:
+
+| radius | median_mass | n_unique | interpretation |
+|---|---|---|---|
+| 0 | 1.00 | 1 | genuinely degenerate posterior (point mass). Measured with F1 = 0.348 against truth — confidently wrong, *not* "very precise" |
+| 0.0132 | 0.68 | 21 | tight but alive; point estimate correct (F1 = 0.978); the oracle fell just outside — overconfidence at a correct point |
+| 1.1262 | 0.065 | 32 | flat profile; wide, honest ball containing the oracle |
+
+Always read `radius`, `median_mass` and `n_unique` together.
+
+**The ball is not calibrated.** Coverage of the true partition was 43–78% across
+simulated incompleteness cells, 44.7% on curated shared-recipe fixtures and 64.7% on
+a Kingman control, at a nominal level of 95%. Coverage is a diagnostic, not a tuning
+target.
+
+## 5. Incomplete sampling is not the main limiter
+
+Measured on 420 paired trees: removing 20–40% of species, or thinning individuals to
+25–50%, did **not** degrade point accuracy; two cells improved significantly
+(ΔF1 +0.052 [+0.007, +0.098] and +0.046 [+0.016, +0.078]). Thinning widened the balls
+and raised coverage (0.783 versus 0.433 at base). The limiting factors are rate
+separation and posterior multimodality, not missing taxa or individuals.
+
+## 6. What is delimited
+
+The method delimits **phylogenetic lineages (mOTU)**. Interpreting them as biological
+species requires additional evidence (morphology, ecology, geography, nuclear markers).
+
+## A short demonstration
+
+The chains below are deliberately tiny — a smoke demonstration of the checks, not a
+production analysis. With such short chains the gates are expected to fail.
+
+```{r demo}
+library(bGMYC4)
+data(east10)
+tr <- east10[[1]]
+
+## priors set explicitly (note: bgmyc.chains defaults to py2 = 2)
+pr <- list(py1 = 0, py2 = 1.5, pc1 = 0, pc2 = 2)
+
+## 1. rate separation
+res <- bgmyc.singlephy(tr, mcmc = 2000, burnin = 200, thinning = 20,
+                       py1 = pr$py1, py2 = pr$py2, pc1 = pr$pc1, pc2 = pr$pc2)
+cr  <- checkrates(res)
+median(cr[, "lambda.coal"] / cr[, "lambda.div"])
+
+## 2. four chains from dispersed starts, then the built-in gates
+ch <- bgmyc.chains(tr, mcmc = 2000, burnin = 200, thinning = 20,
+                   py1 = pr$py1, py2 = pr$py2, pc1 = pr$pc1, pc2 = pr$pc2,
+                   nchains = 4L, seed = 42, cores = 1L)
+conv <- bgmyc.convergence(ch)          # defaults: rhat_limit 1.01, ess_limit 400
+conv$summary[, c("parameter", "Rhat", "ESS_bulk", "ESS_tail",
+                 "ESS_bulk_min_chain", "flag")]
+
+## 3. per-chain threshold modes -- look for disagreeing weights
+lapply(ch$chains, function(r)
+  head(sort(table(r[["par"]][, 3]), decreasing = TRUE), 3))
+
+## 4. ball on one chain (illustration): radius + median mass + partition count
+p <- bgmyc.partitions(ch$chains[[1]])
+b <- bgmyc.ball(p)
+c(radius = b$radius, median_mass = b$median_mass, n_unique = b$n_unique)
+```
+
+## Where the numbers come from
+
+Simulation reports and pre-registered criteria are in the project repository
+(<https://github.com/DmitryKarabanov/bGMYC4>, branch `fast-lik`), under
+`benchmarks/sim/` and `benchmarks/notes/`. Negative results are recorded there as
+part of the project's normal practice.

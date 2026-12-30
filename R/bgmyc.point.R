@@ -27,36 +27,51 @@
 #' @export
 bgmyc.point <- function(probmat, ppcutoff){
   seqs <- rownames(probmat)
-  if (length(seqs) < 2L) return(list(seqs))   # guard: single-taxon matrix
-  pointest <- list(seqs[1])
-  nspec <- 1
-  for(i in 2:length(seqs)){
-    flip <- 0
+  n <- length(seqs)
+  if (n < 2L) return(list(seqs))   # guard: single-taxon matrix
+  ## Clusters are built as tip POSITIONS internally (Q6: no per-access label
+  ## lookup); labels are restored once at the end, order preserved.
+  pointest <- list(1L)
+  nspec <- 1L
+  multi <- FALSE                   # Q5: any tip joined more than one cluster
+  for (i in 2:n){
+    row_i <- probmat[i, ]          # Q6: extract the numeric row once per tip
+    flip <- 0L
     for (j in seq_along(pointest)) {
-      if(any(probmat[i, pointest[[j]]] > ppcutoff)){
-        pointest[[j]] <- c(pointest[[j]], seqs[i])
-        flip <- flip + 1
+      if (any(row_i[pointest[[j]]] > ppcutoff)){
+        pointest[[j]] <- c(pointest[[j]], i)
+        flip <- flip + 1L
       }
     }
-    if(flip == 0){
-      nspec <- nspec + 1
-      pointest[[nspec]] <- seqs[i]
+    if (flip == 0L){
+      nspec <- nspec + 1L
+      pointest[[nspec]] <- i
     }
-    if(flip > 1){
-      warning("Not all members of each cluster have conspecificity probability
-              greater than specified with every other member in the cluster.")
-    }
+    if (flip > 1L) multi <- TRUE
   }
-  while(any(duplicated(unlist(pointest)))){
-    message("Merging clusters due to overlapping memberships.")
-    dupl <- duplicated(unlist(pointest))
-    dupes <- unlist(pointest)[dupl]
-    lvec <- c()
-    for (i in seq_along(pointest)) { lvec <- c(lvec, dupes[1] %in% pointest[[i]]) }
+  ## Merge overlapping clusters. Q6: one unlist()/duplicated() per pass and a
+  ## preallocated mask. Each pass removes >=2 clusters and appends one, so the
+  ## cluster count strictly decreases and the loop terminates.
+  nmerge <- 0L
+  flat <- unlist(pointest)
+  dup <- duplicated(flat)
+  while (any(dup)){
+    nmerge <- nmerge + 1L
+    target <- flat[dup][1L]
+    lvec <- logical(length(pointest))
+    for (i in seq_along(pointest)) lvec[i] <- target %in% pointest[[i]]
     newspec <- unlist(pointest[lvec])
     newspec <- newspec[!duplicated(newspec)]
     pointest <- pointest[!lvec]
-    pointest[[length(pointest) + 1]] <- newspec
+    pointest[[length(pointest) + 1L]] <- newspec
+    flat <- unlist(pointest)
+    dup <- duplicated(flat)
   }
-  return(pointest)
+  if (multi)
+    warning("Not every pair within a cluster exceeds ppcutoff: single-linkage ",
+            "members can be connected through intermediate individuals.",
+            call. = FALSE)
+  if (nmerge > 0L)
+    message("Merged overlapping clusters: ", nmerge, " merge operation(s).")
+  lapply(pointest, function(p) seqs[p])
 }

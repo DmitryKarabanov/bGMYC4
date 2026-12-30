@@ -1,7 +1,7 @@
 # Автоматическая приёмка bGMYC4 на трёх платформах
 on:
   push:
-    branches: [main]
+    branches: [main, fast-lik]
   pull_request:
     branches: [main]
   workflow_dispatch:

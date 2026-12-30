@@ -1,0 +1,46 @@
+1.5d-iv положительный контроль. 2026-12-10 10:47:01
+
+── структура результата multiphylo (seed 1) ──
+List of 5
+ $ :List of 5
+  ..- attr(*, "class")= chr "singlebgmyc"
+ $ :List of 5
+  ..- attr(*, "class")= chr "singlebgmyc"
+ $ :List of 5
+  ..- attr(*, "class")= chr "singlebgmyc"
+ $ :List of 5
+  ..- attr(*, "class")= chr "singlebgmyc"
+ $ :List of 5
+  ..- attr(*, "class")= chr "singlebgmyc"
+ - attr(*, "class")= chr "multibgmyc"
+seed 1: кластеров 2; expected VI 1.4523; U 131; вырождена TRUE; предупреждение TRUE
+seed 2: кластеров 2; expected VI 1.9044; U 100; вырождена TRUE; предупреждение TRUE
+seed 3: кластеров 2; expected VI 1.6267; U 138; вырождена TRUE; предупреждение TRUE
+seed 4: кластеров 2; expected VI 1.3364; U 99; вырождена TRUE; предупреждение TRUE
+seed 5: кластеров 2; expected VI 1.3665; U 101; вырождена TRUE; предупреждение TRUE
+
+Вырожденных пулов: 5 из 5; предупреждений: 5
+КРИТЕРИЙ 1: предупреждение срабатывает точно на вырожденных пулах — ПРОЙДЕНО
+
+── КРИТЕРИЙ 2: одиночное дерево пула seed 1 ──
+
+── продолжение: контроль одиночного дерева. 2026-12-10 10:50:31 ──
+первый вырожденный пул: seed 1
+пул воспроизведён: кластеров 2; expected VI 1.4523; U 131
+
+── что возвращает bgmyc.chains (нужно для 2.1) ──
+class = bgmycchains
+List of 3
+ $ chains   :List of 2
+ $ nchains  : int 2
+ $ dispersed: logi TRUE
+ - attr(*, "class")= chr "bgmycchains"
+
+── КРИТЕРИЙ 2: одиночное дерево через multiphylo(list(.)) ──
+class(r1) = multibgmyc
+одиночное дерево: кластеров 4; expected VI 0.4397; U 23
+предупреждение о вырожденности на одиночной медиане: FALSE
+КРИТЕРИЙ 2: одиночное дерево не вырождено, предупреждения нет — ПРОЙДЕНО
+
+ВЫВОД: вырожденная медиана — свойство КОНФЛИКТА пула, не ответа модели.
+Готово: 2026-12-10 10:50:48

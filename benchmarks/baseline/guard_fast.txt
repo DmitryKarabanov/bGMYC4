@@ -1,0 +1,16 @@
+version: 4.4.0
+default likelihood: bgmyc.lik_fast
+likelihood: NOT pinned (guards the default, K2)
+tolerances: par13/threshold_table/probmat/specprobs/summary identical; logpost <= 1e-12 (K2); rates all.equal 1e-8 (K3a)
+logpost max|d|: 2.273737e-13
+rates max|d|: 1.136868e-12 max rel: 2.697322e-15
+accept checked: FALSE
+elapsed s: 9.0
+par13 TRUE
+threshold_table TRUE
+probmat TRUE
+specprobs TRUE
+summary TRUE
+rates TRUE
+logpost TRUE
+ALL: TRUE

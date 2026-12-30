@@ -1,0 +1,10 @@
+bGMYC4: 4.4.0 | C:/Users/Professional/AppData/Local/R/win-library/4.5/bGMYC4
+функций сверено: 25; расхождений: 0
+умолчание bgmyc.singlephy: bgmyc.lik_fast (ожидаю bgmyc.lik_fast)
+умолчание bgmyc.multiphylo: bgmyc.lik_fast (ожидаю bgmyc.lik_fast)
+умолчание bgmyc.chains: bgmyc.lik_fast (ожидаю bgmyc.lik_fast)
+gibbs без умолчания: TRUE
+option bgmyc.fast_cap: NULL (ок)
+option bgmyc.fast_table_max: NULL (ок)
+option bgmyc.fast_mem_max: NULL (ок)
+ИТОГ: установка == исходники, можно гнать тесты

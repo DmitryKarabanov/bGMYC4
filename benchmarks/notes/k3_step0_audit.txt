@@ -1,0 +1,47 @@
+К3 аудит | bGMYC4 4.4.0 | дефолт bgmyc.lik_fast | BLAS  | 2026-12-21 10:23:51
+md5 B1_east10.rds  ae080eaeb9528332ee15a8fc81d44108
+md5 B2_100_hap.rds  3af865fc42e66fa5437b23af122ad6e9
+md5 B2_MCC_220.rds  a95861ca99ddfac3af7226ee52178407
+md5 B2_MCC_601.rds  25476f1b354badb8e58f90332179c236
+md5 trees_collapsed_800.rds  50b6f9dd71f317da42fdcccc7785649b
+md5 mcc_collapsed.rds  127c990321a98465fce25e872c08a87b
+md5 mcc_full.rds  0b35d8cbae9d92199ad04b8c6d433288
+A заморожен и перечитан: C:/GEN/bGMYC4/benchmarks/bosmina/local_k3_A_checkrates.rds (родитель baseenv, dataprep внутри)
+фикстуры сохранены: benchmarks/bosmina/local_k3_fixtures.rds
+E2 == установленный (B1): TRUE
+timings.csv, фаза checkrates:
+      config  mode      phase seconds cores    head                when     run
+   B1_east10 smoke checkrates    1.59    16 619bcbd 2026-12-01 11:20:01 primary
+   B1_east10 smoke checkrates    1.58    16 619bcbd 2026-12-01 11:20:10  verify
+  B2_100_hap smoke checkrates   18.33    16 619bcbd 2026-12-01 11:21:05 primary
+  B2_100_hap smoke checkrates   17.55    16 619bcbd 2026-12-01 11:21:57  verify
+ B2_100_full smoke checkrates  280.79    16 619bcbd 2026-12-01 11:28:52 primary
+ B2_100_full smoke checkrates  303.27    16 619bcbd 2026-12-01 11:35:57  verify
+   B1_east10  full checkrates    3.66    16 619bcbd 2026-12-01 11:47:25 primary
+  B2_100_hap  full checkrates   45.45    16 619bcbd 2026-12-01 11:56:13 primary
+ B2_100_full  full checkrates  326.74    16 619bcbd 2026-12-01 12:21:47 primary
+  B2_800_hap  full checkrates  381.86    16 619bcbd 2026-12-01 15:29:28 primary
+  B2_MCC_601  full checkrates    7.31     4 619bcbd 2026-12-01 15:56:55 primary
+  B2_MCC_220  full checkrates    1.38     4 619bcbd 2026-12-01 15:57:57 primary
+   B1_east10  full checkrates    5.83    16 619bcbd 2026-12-01 16:02:30  verify
+  B2_MCC_601  full checkrates    8.22     4 619bcbd 2026-12-01 16:05:27  verify
+  B2_MCC_220  full checkrates    1.74     4 619bcbd 2026-12-01 16:06:27  verify
+  B2_100_hap  full checkrates   58.47    16 619bcbd 2026-12-01 16:17:55  verify
+ B2_100_full  full checkrates  473.48    16 619bcbd 2026-12-01 16:52:20  verify
+   B1_east10  full checkrates    4.78    16 619bcbd 2026-12-01 17:05:26  verify
+  B2_MCC_601  full checkrates    7.96     4 619bcbd 2026-12-01 17:07:51  verify
+  B2_MCC_220  full checkrates    1.12     4 619bcbd 2026-12-01 17:08:45  verify
+  B2_100_hap  full checkrates   50.95    16 619bcbd 2026-12-01 17:17:39  verify
+ B2_100_full  full checkrates  443.50    16 619bcbd 2026-12-02 06:21:20  verify
+   B1_east10  full checkrates    4.36    16 619bcbd 2026-12-02 07:46:53  verify
+  B2_MCC_601  full checkrates    7.26     4 619bcbd 2026-12-02 07:49:15  verify
+  B2_MCC_220  full checkrates    1.19     4 619bcbd 2026-12-02 07:50:09  verify
+  B2_100_hap  full checkrates   48.06    16 619bcbd 2026-12-02 07:59:01  verify
+ B2_100_full  full checkrates  475.58    16 619bcbd 2026-12-02 08:32:32  verify
+  B2_800_hap  full checkrates  502.83    16 619bcbd 2026-12-02 09:52:21  verify
+B1_east10: выборок 9000 | уник.порогов 54 | min py 0.001613 | min pc 0.00116 | min n 2 | checkrates «до» 4.86 с | A==слепок: TRUE
+B2_100_hap: выборок 90000 | уник.порогов 78 | min py 0.0007503 | min pc 2.028e-05 | min n 2 | checkrates «до» 56.89 с | A==слепок: TRUE
+B2_MCC_220: выборок 3600 | уник.порогов 68 | min py 0.01109 | min pc 0.003709 | min n 2 | checkrates «до» 2.69 с | A==слепок: TRUE
+B2_MCC_601: выборок 3600 | уник.порогов 44 | min py 0.00149 | min pc 0.7615 | min n 9 | checkrates «до» 8.62 с | A==слепок: TRUE
+ГЕЙТ A==слепок rates (все фикстуры): TRUE
+Готово. Лог: benchmarks/notes/k3_step0_audit.txt

@@ -12,6 +12,7 @@
 #' @export
 gmyc.5parameter.lik <- function(params, data) {
   t_idx <- as.integer(params[5])
+  if (is.na(t_idx) || t_idx < 2 || t_idx > length(data$n)) return(-Inf)
   n     <- data$n[[t_idx]]
   p     <- c(rep(params[2], n), params[1])
   lambda <- c(rep(params[4], n), params[3])

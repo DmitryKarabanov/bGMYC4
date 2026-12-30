@@ -1,0 +1,20 @@
+К5 гейты 3a | bGMYC4 4.4.0 | 2026-12-22 14:47:46
+F1_S40_r2: сетка 288 | пороги 2..600 проверены | .fast_build FALSE 7 (накопл.) | max|dlogL| 9.095e-13 | max rel|db| 4.535e-15
+F2_east10_1: сетка 288 | пороги 2..214 проверены | .fast_build FALSE 11 (накопл.) | max|dlogL| 9.095e-13 | max rel|db| 4.535e-15
+F3_MCC_220: сетка 288 | пороги 2..219 проверены | .fast_build FALSE 15 (накопл.) | max|dlogL| 9.095e-13 | max rel|db| 4.535e-15
+F4_MCC_601: сетка 288 | пороги 2..600 проверены | .fast_build FALSE 23 (накопл.) | max|dlogL| 9.095e-13 | max rel|db| 4.535e-15
+наблюдаемое: сетка 1152 случаев, replay 26100 выборок | max|dlogL| сетка 9.095e-13 / replay 9.095e-13 | max rel|db| 4.535e-15 | max|d sum(b*x)| 1.364e-12 | .fast_build FALSE 23 | fallback-счётчик 3
+G1_logL TRUE
+G1_finite TRUE
+G1_brel TRUE
+G1_twin TRUE
+G2_recon TRUE
+G3_alphabet TRUE
+G5_replay_logL TRUE
+G5_replay_finite TRUE
+G6_off_identical TRUE
+G6_cap_identical TRUE
+G6_fb_counter TRUE
+G7_invariant TRUE
+G7b_monotone TRUE
+ВСЕ СТАТИЧЕСКИЕ ГЕЙТЫ ПРОЙДЕНЫ (13 шт.)

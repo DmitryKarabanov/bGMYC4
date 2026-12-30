@@ -9,17 +9,28 @@
 #' @param res Output of [bgmyc.singlephy()] or [bgmyc.multiphylo()].
 #' @return A square matrix of class `"bgmycprobmat"` with tip-label dimnames;
 #'   the diagonal is always 1.
+#' @details Samples whose threshold is `NA`, non-integer, or outside `1..Nnode`
+#'   are dropped from the threshold tabulation. If any are present, a warning
+#'   reports their number and the probabilities are renormalized over the
+#'   remaining samples. The package sampler never produces such thresholds;
+#'   this guards against hand-built or external-sampler inputs.
 #' @export
 spec.probmat <- function(res) {
+  .require_mrca(res, "spec.probmat()")
   if (inherits(res, "singlebgmyc")) {
     tr     <- res$tree
     numtip <- length(tr$tip.label)
     desc   <- .tip_descendants(tr)
     freq   <- table(factor(res$par[, 3], levels = seq_len(tr$Nnode)))
+    ndrop <- nrow(res$par) - sum(freq)
+    if (ndrop > 0L)
+      warning("spec.probmat(): ", ndrop,
+              " sample(s) with NA or out-of-range threshold were dropped; ",
+              "probabilities are renormalized over the remaining samples.")
     keep   <- as.integer(names(freq[freq > 0]))
     probmat <- matrix(0, numtip, numtip,
                       dimnames = list(tr$tip.label, tr$tip.label))
-    tot <- sum(freq)                       
+    tot <- sum(freq)
     for (t in keep) {
       cid <- .threshold_clusters(res, t, desc, numtip)
       w   <- freq[as.character(t)] / tot
@@ -41,7 +52,9 @@ spec.probmat <- function(res) {
     for (q in seq_along(res)) {
       sq <- spec.probmat(res[[q]])
       attr(sq, "class") <- NULL
-      sq <- sq[tr$tip.label, tr$tip.label, drop = FALSE]
+      # K1b: skip the O(n^2) re-index when this tree already uses the reference tip order.
+      if (!identical(res[[q]]$tree$tip.label, tr$tip.label))
+        sq <- sq[tr$tip.label, tr$tip.label, drop = FALSE]
       probmat <- probmat + sq * samp_vec[q]
     }
     probmat <- probmat / sum(samp_vec)

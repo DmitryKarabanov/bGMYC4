@@ -17,4 +17,14 @@ No return value; called for side effects.
 \description{
 2x2 panel of \code{lambda.coal / lambda.div.mod} (trace, log10 trace, histograms).
 Values near 1 indicate an indistinct threshold and unreliable delimitation.
+Note the denominator: it is the speciation rate at the threshold
+(\code{lambda.div.mod}), not the Yule rate constant \code{lambda.div}.
+}
+\details{
+The traces are drawn over the fixed ranges \verb{[-1, 3]} (log10) and
+\verb{[-10, 100]} (raw ratio). A range is widened only when the data fall outside
+it, so no sample is clipped; data inside the ranges are drawn as before.
+Rows with a non-finite ratio (an \code{NA} threshold or \code{lambda.coal = NA}) are
+skipped by the histograms; if no finite ratio remains, the function reports
+this and draws nothing.
 }

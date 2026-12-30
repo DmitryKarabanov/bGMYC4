@@ -11,6 +11,8 @@
 #'   Hastings correction; `t` uses a symmetric rounded-normal random walk
 #'   (Hastings ratio 1), rejected outside `[2, Nnode]`. Retained samples are
 #'   `seq(burnin + thinning, m, by = thinning)`.
+#'   Unlike the wrappers, `bgmyc.gibbs()` has no default for `likelihood`;
+#'   pass it explicitly (the wrappers default to [bgmyc.lik_fast()]).
 #'
 #' @return An object of class `"singlebgmyc"` (see [bgmyc.singlephy()]).
 #' @examples
@@ -23,10 +25,20 @@
 #'                    likelihood = bgmyc.lik, prior = bgmyc.prior)
 #' @export
 bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
-                        py1, py2, pc1, pc2, t1, t2,
+                        py1, py2, pc1, pc2, t1, t2 = NULL,
                         scale = c(20, 10, 5), start = c(1, 0.5, 50),
                         likelihood, prior) {
   NNodes <- data$tree$Nnode
+  ## t2 = NULL -> full range
+  if (is.null(t2)) t2 <- NNodes
+  ## Cache for bgmyc.lik_fast() — the default likelihood since K2 (4.4.0).
+  ## bgmyc.lik() (the 4.3.x reproduction path) ignores it; attaching is harmless.
+  ## Assigning a field makes a local shallow copy of `data`: the caller's object
+  ## is not modified and the large matrices are not duplicated.
+  ## Threshold tables are pure functions of (data, t), they can be shared
+  ## between chains of a SINGLE tree (see bgmyc.chains). Field assignment makes
+  ## a local shallow copy of data: the caller’s object is not modified.
+  if (is.null(data$.fastcache)) data$.fastcache <- new.env(parent = emptyenv())
   p <- length(start)
   
   ## The threshold is an integer number of types, the fractional start is rounded..
@@ -51,8 +63,12 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
       start[3] < t1  || start[3] > t2)
     stop("start values must lie inside the priors.")
   if (py2 > 2)
-    warning("'py2' > 2: Reid & Carstens (2012) consider such Yule rate-change values unrealistic; ",
-            "they recommend U(0, 1.2) (about 2-fold speciation rate increase) for empirical data.")
+        warning("'py2' > 2: Reid & Carstens (2012) consider such Yule rate-change values unrealistic; ",
+              "they recommend U(0, 1.2) (about 2-fold speciation rate increase) for empirical data. ",
+              "With py2 = 3 the Yule term n^py can mimic the coalescent burst near the tips, ",
+              "admitting a degenerate 'every tip is a separate species' mode that longer chains ",
+              "do not resolve (benchmarks/sim/s22_prior_sensitivity_report.md). ",
+              "Use py2 <= 2 for single-tree delimitation.")
   if (pc2 > 2)
     warning("'pc2' > 2: coalescent rate-change values above 2 are not meaningfully interpretable demographically.")
   if (t1 < 2)
@@ -84,18 +100,38 @@ bgmyc.gibbs <- function(data, m, burnin = 1, thinning = 1,
       th1[j] <- mover(j, th0)
 
       if (j < 3) {
-        f1 <- likelihood(th1, data) + prior(th1, py1, py2, pc1, pc2, t1, t2)
-        acc <- exp(f1 - f0) *
-          (dgamma(th0[j], shape = scale[j], rate = scale[j]/th1[j]) /
-             dgamma(th1[j], shape = scale[j], rate = scale[j]/th0[j]))
+        pr1 <- prior(th1, py1, py2, pc1, pc2, t1, t2)
+        if (!is.na(pr1) && pr1 == -Inf) {
+          ## prior = -Inf -> posterior = -Inf regardless of the likelihood.
+          ## skip the likelihood and the Hastings ratio; acc = 0 (old code:
+          ## 0 * ratio, либо NaN -> 0 via guard when the ratio overflows).
+          ## The RNG order is preserved: runif below is drawn as before.
+          f1 <- -Inf; acc <- 0
+        } else {
+          f1 <- likelihood(th1, data) + pr1
+          acc <- exp(f1 - f0) *
+            (dgamma(th0[j], shape = scale[j], rate = scale[j]/th1[j]) /
+               dgamma(th1[j], shape = scale[j], rate = scale[j]/th0[j]))
+        }
       } else {
         if (th1[3] >= 2 && th1[3] <= NNodes) {
-          f1 <- likelihood(th1, data) + prior(th1, py1, py2, pc1, pc2, t1, t2)
+          if (th1[3] == th0[3]) {
+            ## the rounded t‑move remained in place -> the same state.
+            f1 <- f0; acc <- 1
+          } else {
+            pr1 <- prior(th1, py1, py2, pc1, pc2, t1, t2)
+            if (!is.na(pr1) && pr1 == -Inf) {
+              f1 <- -Inf; acc <- 0
+            } else {
+              f1 <- likelihood(th1, data) + pr1
+              acc <- exp(f1 - f0)
+            }
+          }
         } else {
-          f1 <- -Inf
+          f1 <- -Inf; acc <- 0
         }
-        acc <- exp(f1 - f0)
       }
+      
       if (is.nan(acc)) acc <- 0   # NaN (0 * Inf) -> reject
       if (acc > 1) acc <- 1       # +Inf -> 1 = accept
 

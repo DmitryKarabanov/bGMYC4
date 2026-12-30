@@ -1,0 +1,45 @@
+B-зонд: 2026-12-17 08:01:52 | bGMYC4 4.4.0 
+выбор:
+         fid         role
+ x24_S20_r28  cure_strong
+ x24_S60_r53    cure_weak
+ x24_S20_r01   neutral_up
+ x24_S20_r14   neutral_eq
+ x24_S60_r31 damage_worst
+ x24_S20_r02 neutral_down
+смоук обоих плеч на воркере: OK
+прогон: 60 мин
+
+ВОРОТА (флаги):
+         fid        role arm param ESS_bulk ESS_tail Rhat  gate
+ x24_S20_r28 cure_strong inf     t       NA       NA   NA FALSE
+
+ОТВЕТЫ:
+         fid         role arm k_post     F1 VI_truth    r95 median_mass  U gates_ok         t_med
+ x24_S20_r28  cure_strong  k1     14 0.9517   0.1652 0.1969      0.2294 23     TRUE   14/14/14/14
+ x24_S20_r28  cure_strong inf      2 0.3479   1.7755 0.0000      1.0000  1    FALSE       2/2/2/2
+ x24_S60_r53    cure_weak  k1     37 0.8696   0.4148 0.6762      0.0216 76     TRUE 36.5/37/38/37
+ x24_S60_r53    cure_weak inf     37 0.8696   0.4148 0.8858      0.0390 74     TRUE   37/37/37/37
+ x24_S20_r01   neutral_up  k1     13 0.9486   0.1848 0.8939      0.1305 25     TRUE   13/13/13/13
+ x24_S20_r01   neutral_up inf     13 0.9486   0.1848 0.8063      0.1554 29     TRUE   13/13/13/13
+ x24_S20_r14   neutral_eq  k1     13 0.9761   0.1757 0.5654      0.1608 25     TRUE   13/13/13/13
+ x24_S20_r14   neutral_eq inf     15 0.9810   0.1294 0.4575      0.0889 27     TRUE   15/15/15/15
+ x24_S60_r31 damage_worst  k1     22 0.6285   0.8988 0.6594      0.0382 64     TRUE   22/22/22/22
+ x24_S60_r31 damage_worst inf     38 0.7898   0.4550 0.1207      0.2067 39     TRUE   38/38/38/38
+ x24_S20_r02 neutral_down  k1     16 0.9309   0.1643 0.1796      0.2226 22     TRUE   16/16/16/16
+ x24_S20_r02 neutral_down inf     21 0.9232   0.2240 0.2981      0.1214 22     TRUE   21/21/21/21
+
+ПЕРЕНОС:
+         fid         role  safe d_profile  d_post gap_inf gap_k1
+ x24_S20_r28  cure_strong  TRUE    0.6037  0.6038  0.0000 0.0000
+ x24_S60_r53    cure_weak  TRUE    0.0502  0.0000  0.0013 0.0489
+ x24_S20_r01   neutral_up  TRUE    0.0002  0.0000  0.0000 0.0002
+ x24_S20_r14   neutral_eq  TRUE    0.0000 -0.0049  0.0049 0.0000
+ x24_S60_r31 damage_worst FALSE   -0.3240 -0.1613  0.0022 0.1605
+ x24_S20_r02 neutral_down FALSE    0.0090  0.0077  0.0013 0.0000
+
+критерии: ворота FALSE | нет повреждений среди safe TRUE | лечения сохранили знак FALSE 
+зазоры >0.05 (флаг разбора): TRUE 
+ПЕРЕНОС ЧИСТЫЙ: FALSE 
+
+Сохранено: bprobe_gates/answers/transfer.csv, step_bprobe.txt

@@ -17,6 +17,17 @@ Delimitation_*.csv
 benchmarks/bosmina/*.rds
 benchmarks/bosmina/haplotypes.csv
 benchmarks/bosmina/label_map.csv
+benchmarks/baseline_backup_4.3.1/
+benchmarks/sim/m22d/
+benchmarks/notes/k4_probe_customdata*
+benchmarks/notes/k4_probe_text*
+benchmarks/sim/m22e/
+benchmarks/sim/**/*.rds
+!benchmarks/bosmina/s22e_tier2_pool.csv
+!benchmarks/bosmina/s22e_tier2_pool_py3.csv
+benchmarks/bosmina/*.tree
+benchmarks/bosmina/*.trees
+benchmarks/bosmina/local_run/
 # Documentation build
 doc/
 Meta/
@@ -30,3 +41,10 @@ benchmarks/baseline/*.rds
 !benchmarks/profiling/timings_03.csv
 benchmarks/profiling/*.rds
 !benchmarks/profiling/*.csv
+benchmarks/sim/*.rds
+!benchmarks/sim/*.csv
+benchmarks/bosmina/local_*
+# local_* скрыт всегда, даже там, где есть исключения для csv
+local_*
+/doc/
+/Meta/

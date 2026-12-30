@@ -1,0 +1,30 @@
+ветка: fast-lik (ожидаю fast-lik)
+HEAD: ccf4e11 (ожидаю 89750c6)
+изменённых файлов: 1
+   M .gitignore
+bGMYC4: 4.4.0 (ожидаю 4.4.0)
+библиотека: C:/Users/Professional/AppData/Local/R/win-library/4.5/bGMYC4
+R: R version 4.5.1 (2025-06-13 ucrt)
+RNGkind: Mersenne-Twister / Inversion / Rejection
+BLAS: '' | LAPACK: 3.12.1
+ape: 5.8.1
+функций сверено: 25; расхождений: 0
+.FAST_CAP = 20 (ожидаю 20)
+умолчание likelihood в bgmyc.singlephy: bgmyc.lik
+умолчание likelihood в bgmyc.multiphylo: bgmyc.lik
+умолчание likelihood в bgmyc.chains: bgmyc.lik
+у gibbs likelihood без умолчания: TRUE
+option bgmyc.fast_cap: NULL (ок)
+option bgmyc.fast_table_max: NULL (ок)
+option bgmyc.fast_mem_max: NULL (ок)
+B1_east10.rds: TRUE
+B2_100_hap.rds: TRUE
+B2_MCC_220.rds: TRUE
+B2_MCC_601.rds: TRUE
+guard_default.R: TRUE
+mcc_full.rds: md5 ok
+mcc_collapsed.rds: md5 ok
+trees_collapsed_800.rds: md5 ok
+mcc_comparison.rds: md5 ok
+канарейка: 0.31 с
+ИТОГ: среда готова к К2

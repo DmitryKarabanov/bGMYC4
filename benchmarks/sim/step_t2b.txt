@@ -1,0 +1,2 @@
+
+> on.exit({ sink(type = "message"); sink(); close(con) }, add = TRUE)

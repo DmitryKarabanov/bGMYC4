@@ -1,0 +1,21 @@
+К2 гейты | bGMYC4 4.4.0 | 2026-12-21 08:03:47
+── B1_east10: плечо A (bgmyc.lik) ──
+── B1_east10: плечо B (умолчание) ──
+B1_east10: G1 TRUE | G2 TRUE | G3 TRUE | G4 TRUE | G5 TRUE | G6 TRUE | G7 TRUE | G8 TRUE
+B1_east10: max|dlogpost| = 2.274e-13 | G11: par TRUE threshold_table TRUE probmat TRUE specprobs TRUE summary TRUE rates TRUE
+── B2_100_hap: плечо A (bgmyc.lik) ──
+── B2_100_hap: плечо B (умолчание) ──
+B2_100_hap: G1 TRUE | G2 TRUE | G3 TRUE | G4 TRUE | G5 TRUE | G6 TRUE | G7 TRUE | G8 TRUE
+B2_100_hap: max|dlogpost| = 5.684e-14 | G11: par TRUE threshold_table TRUE probmat TRUE specprobs TRUE summary TRUE rates TRUE
+── B2_MCC_220: плечо A (bgmyc.lik) ──
+── B2_MCC_220: плечо B (умолчание) ──
+B2_MCC_220: G1 TRUE | G2 TRUE | G3 TRUE | G4 TRUE | G5 TRUE | G6 TRUE | G7 TRUE | G8 TRUE
+B2_MCC_220: max|dlogpost| = 5.684e-14 | G11: par TRUE threshold_table TRUE probmat TRUE specprobs TRUE summary TRUE rates TRUE conv TRUE
+B2_MCC_220: ESS[4] отн. = 0.000e+00 (<=1e-8); conv между плечами: max|dRhat| 0.00e+00, max|dESSbulk| 0.00e+00 (наблюдение)
+── B2_MCC_601: плечо A (bgmyc.lik) ──
+── B2_MCC_601: плечо B (умолчание) ──
+B2_MCC_601: G1 TRUE | G2 TRUE | G3 TRUE | G4 TRUE | G5 TRUE | G6 TRUE | G7 TRUE | G8 TRUE
+B2_MCC_601: max|dlogpost| = 4.547e-13 | G11: par TRUE threshold_table TRUE probmat TRUE specprobs TRUE summary TRUE rates TRUE conv TRUE
+B2_MCC_601: ESS[4] отн. = 0.000e+00 (<=1e-8); conv между плечами: max|dRhat| 0.00e+00, max|dESSbulk| 0.00e+00 (наблюдение)
+── G9: guard_default.R (изолированная среда) ──
+G9 guard ALL TRUE: TRUE

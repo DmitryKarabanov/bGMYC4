@@ -53,3 +53,20 @@ test_that("перекрывающиеся кластеры сливаются", 
 test_that("один кончик обрабатывается без ошибки", {
   expect_length(bgmyc.point(mkpm("A"), 0.5), 1)
 })
+
+test_that("Q5: мульти-присоединения дают одно предупреждение и одно message", {
+  labs <- c("A", "B", "C", "D")
+  m <- diag(4); dimnames(m) <- list(labs, labs)
+  for (p in list(c("A","C"), c("B","C"), c("A","D"), c("B","D")))
+    m[p[1], p[2]] <- m[p[2], p[1]] <- 0.9
+  class(m) <- "bgmycprobmat"
+  nw <- 0L; nm <- 0L
+  res <- withCallingHandlers(
+    withCallingHandlers(bgmyc.point(m, 0.5),
+                        message = function(mm){ nm <<- nm + 1L; invokeRestart("muffleMessage") }),
+    warning = function(ww){ nw <<- nw + 1L; invokeRestart("muffleWarning") })
+  expect_equal(nw, 1L)                 # старый код дал бы 2
+  expect_equal(nm, 1L)
+  expect_length(res, 1L)
+  expect_setequal(res[[1]], labs)
+})
