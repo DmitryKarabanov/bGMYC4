@@ -72,6 +72,11 @@
   `bgmyc.fast_mem_max` (e.g. a character string) now fall back to the defaults
   exactly like `bgmyc.fast_cap`, instead of failing with "missing value where
   TRUE/FALSE needed". Documented in `?bgmyc.lik_fast`.
+* `plot.bgmycrates()` no longer clips the rate-ratio traces. The axis ranges
+  `[-1, 3]` (log10) and `[-10, 100]` (raw) are unchanged for data inside them and
+  are widened only when the data fall outside. Columns are addressed by name
+  instead of position, and a result with no finite ratio now reports this instead
+  of failing inside `hist()`.
   
 ## Improvements
 
