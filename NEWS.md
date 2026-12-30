@@ -64,7 +64,15 @@
   silently collapsed to the degenerate partition in which every tip is its own
   lineage. Restore the field with
   `res$mrca <- bgmyc.dataprep(res$tree)$mrca.nodes`.
-
+* `bgmyc.treesample()` no longer leaks its internal `set.seed()`: the caller's
+  RNG state is saved and restored on exit, and a session without a seed stays
+  seedless, including when the call errors before any draw. The diagnostics
+  themselves are unchanged.
+* `bgmyc.lik_fast()`: invalid values of `bgmyc.fast_table_max` /
+  `bgmyc.fast_mem_max` (e.g. a character string) now fall back to the defaults
+  exactly like `bgmyc.fast_cap`, instead of failing with "missing value where
+  TRUE/FALSE needed". Documented in `?bgmyc.lik_fast`.
+  
 ## Improvements
 
 * `bgmyc.point()`: overlapping-membership warnings are now emitted once per call

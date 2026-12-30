@@ -22,6 +22,7 @@
 #'   neutral on small trees and ~23% faster on 600-tip trees, while caps below
 #'   10 are markedly slower on large trees. Bookkeeping lives in one internal
 #'   `.meta` sub-environment, so the cache still holds only threshold entries.
+#'   Invalid or non-positive values of the three options fall back to their defaults.
 #'   The reformulation changes summation order only: samples and acceptance
 #'   are bit-identical, log-posterior differs by at most `1e-12`.
 #' @return Log-likelihood (scalar); `-Inf` for invalid states.

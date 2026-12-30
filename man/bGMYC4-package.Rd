@@ -36,7 +36,7 @@ delimitation for the DNA taxonomy of undescribed insects.
 \item Fujisawa T, Barraclough TG (2013) Delimiting species using single-locus
 data and the generalized mixed Yule coalescent approach: a revised method
 and evaluation on simulated data sets.
-\emph{Systematic Biology} 62(5):707–724. doi:10.1093/sysbio/syt033
+\emph{Systematic Biology} 62(5):707–724. \doi{10.1093/sysbio/syt033}
 }
 }
 \seealso{

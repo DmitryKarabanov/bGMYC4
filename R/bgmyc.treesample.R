@@ -26,14 +26,18 @@ bgmyc.treesample <- function(trees, haplotypes = NULL, median = NULL,
                              ltt_fractions = c(0.02, 0.05, 0.10, 0.20, 0.40),
                              n_pairs = 200L, seed = 42L,
                              vi_threshold = 0.1, lnp = NULL) {
-  # RNG state guard: save and restore .Random.seed 
-  has_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  if (has_seed) {
-    old_seed <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
-    on.exit(assign(".Random.seed", old_seed, envir = globalenv()), add = TRUE)
-  } else {
-    on.exit(rm(".Random.seed", envir = globalenv()), add = TRUE)
-  }
+  ## RNG state guard: restore the caller's stream exactly; a session without
+  ## .Random.seed stays seedless. The removal is conditional: if the call errors
+  ## before the first set.seed(), a blind rm() would warn about a missing object.
+  old_seed <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
+  on.exit({
+    if (is.null(old_seed)) {
+      if (exists(".Random.seed", envir = globalenv(), inherits = FALSE))
+        rm(".Random.seed", envir = globalenv())
+    } else {
+      assign(".Random.seed", old_seed, envir = globalenv())
+    }
+  }, add = TRUE)
   if (inherits(trees, "phylo")) trees <- list(trees)
   ## ape multiPhylo may keep tip labels once in attr(,"TipLabel") and leave
   ## each tree's tip.label NULL. unclass() does not restore them; downstream

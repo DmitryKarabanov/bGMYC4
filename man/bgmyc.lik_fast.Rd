@@ -36,6 +36,7 @@ Measured: the cap trades fallback share against cache pressure; 20 is
 neutral on small trees and ~23\% faster on 600-tip trees, while caps below
 10 are markedly slower on large trees. Bookkeeping lives in one internal
 \code{.meta} sub-environment, so the cache still holds only threshold entries.
+Invalid or non-positive values of the three options fall back to their defaults.
 The reformulation changes summation order only: samples and acceptance
 are bit-identical, log-posterior differs by at most \code{1e-12}.
 }
