@@ -67,10 +67,17 @@ bgmyc.lik_fast <- function(params, data) {
   v <- suppressWarnings(as.numeric(getOption("bgmyc.fast_cap", .FAST_CAP))[1L])
   if (is.na(v) || v <= 0) .FAST_CAP else v
 }
+
 #' @noRd
-.fast_table_max <- function() as.numeric(getOption("bgmyc.fast_table_max", 128 * 1024^2))
+.fast_table_max <- function() {
+  v <- suppressWarnings(as.numeric(getOption("bgmyc.fast_table_max", 128 * 1024^2))[1L])
+  if (is.na(v) || v <= 0) 128 * 1024^2 else v
+}
 #' @noRd
-.fast_mem_max   <- function() as.numeric(getOption("bgmyc.fast_mem_max", 4096 * 1024^2))
+.fast_mem_max   <- function() {
+  v <- suppressWarnings(as.numeric(getOption("bgmyc.fast_mem_max", 4096 * 1024^2))[1L])
+  if (is.na(v) || v <= 0) 4096 * 1024^2 else v
+}
 
 # Bookkeeping: one dot-prefixed sub-env, invisible to ls(); the cache itself
 # keeps the original contract (threshold keys -> list or FALSE).
