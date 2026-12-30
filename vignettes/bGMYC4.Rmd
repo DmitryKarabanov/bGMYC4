@@ -142,15 +142,16 @@ The function returns an object of class `"bgmyctreesample"` with these elements:
 * `thresholds`: cutting every tree at fixed times (`thresholds`, **in
   branch-length units**) gives a number of clusters per tree; the table reports
   its mean and ESS per threshold. The default thresholds (`c(2, 5, 10, 20)`) are
-  meant for deep trees with long branches; `east10` has root heights of only
-  0.07--0.11, so thresholds of 0.005 to 0.04 are used here.
+  meant for deep trees with long branches; `east10` has root heights of only 
+  `r paste(sprintf("%.2f", range(vapply(east10, function(t) max(ape::branching.times(t)), numeric(1)))), collapse = "--")`, 
+  so thresholds of 0.005 to 0.04 are used here.
 * `pairs`: per threshold, a set of targeted tip pairs sampled around nodes whose
   height is within a factor of two of the threshold; for the pairs whose
   probability of falling in one cluster is informative (between 0.05 and 0.95)
   the ESS is reported. The ESS is computed over the informative pairs only, whereas 
   `p_min`, `p_median` and `p_max` describe all sampled pairs; this is why they read 
-  0 and 1 even when many pairs are informative. With ten trees every ESS sits 
-  at its ceiling (about 5), which is a property of the sample size, not a sign 
+  0 and 1 even when many pairs are informative. With ten trees every ESS sits near 
+  its ceiling, which is a property of the sample size, not a sign 
   of good mixing; these ESS values become informative with the hundreds of trees 
   of a real posterior sample.
 * `edges`: negative internal branches and non-monotone branching times. These
@@ -423,11 +424,23 @@ returned object of class `"singlebgmyc"` has
 
 ## Tuning the proposal scale
 
-The default `scale = c(20, 10, 5)` is conservative. On `east10[[1]]` it leaves the
-acceptance rates between 0.5 and 0.7, well above the target of roughly 0.2 to
-0.4, so the chain moves less than it could. The pipeline script tunes the scale 
-with ten short chains (targets 0.30, 0.30, 0.35). After each round `scale[1:2]` 
-is multiplied by `sqrt(target / observed)` and `scale[3]` by the reciprocal factor 
+The default `scale = c(20, 10, 5)` is conservative:
+
+```{r default-accept}
+set.seed(2026)
+acc_def <- as.numeric(suppressMessages(bgmyc.singlephy(
+  tree, mcmc = 10000, burnin = 2000, thinning = 20,
+  py1 = pr$py1, py2 = pr$py2, pc1 = pr$pc1, pc2 = pr$pc2, t1 = pr$t1,
+  scale = c(20, 10, 5)))$accept)[1:3]
+acc_def
+```
+
+On `east10[[1]]` it leaves the acceptance rates at 
+`r paste(sprintf("%.2f", acc_def), collapse = " / ")` (py / pc / t); the rate
+parameters sit well above their target of roughly 0.3, so the chain moves less
+than it could. The pipeline script tunes the scale with ten short chains 
+(targets 0.30, 0.30, 0.35). After each round `scale[1:2]` is multiplied by 
+`sqrt(target / observed)` and `scale[3]` by the reciprocal factor 
 `sqrt(observed / target)`; both factors are clipped to the range 0.5 to 2. 
 The directions differ because `scale` is a precision for the gamma proposals and 
 a step width for the threshold: in both cases a low acceptance means the move is 
@@ -460,7 +473,11 @@ of thumb, for `py` and `pc` the proposal is a mean-preserving gamma draw in whic
 below 0.15 therefore calls for a larger `scale[1]` / `scale[2]`, and above 0.5 for 
 a smaller one. For the threshold the proposal is a rounded random walk with standard 
 deviation `scale[3]`, so the direction is reversed: low acceptance calls for 
-a smaller `scale[3]`, high acceptance for a larger one. The script re-seeds every 
+a smaller `scale[3]`, high acceptance for a larger one. The acceptance reported 
+for `t` includes proposals that round back to the current threshold (always accepted, 
+state unchanged); at `scale[3] = 1` that share is `r sprintf("%.0f%%", 100 * (2 * pnorm(0.5) - 1))`
+of proposals, and at the tuned width it is
+`r sprintf("%.0f%%", 100 * (2 * pnorm(0.5 / sc[3]) - 1))`. The script re-seeds every
 tuning round (`set.seed(par_seed + r)`), while this vignette seeds once before 
 the loop; the rule and the targets are identical, but the tuned sc of a script run 
 with the same base seed differs slightly.
@@ -522,11 +539,13 @@ and posterior 95 % intervals, `contraction = 1 - post/prior`, `edge_mass` is the
 posterior mass within 2.5 % of the prior range at either bound (a chain that
 piles up against a bound), `post_hpd_width` the integer width of the credible
 interval. A small contraction says that the prior still matters: here `py` contracts 
-by only 0.322, while the threshold contracts by 0.911 because one chain is narrow 
-relative to a prior spanning the whole tree. A large `edge_mass` says that a bound 
-is binding (0.063 for `py` here; 0.144 in the pooled four-chain summary below, 
-where the trapped chain sits against `py2`). `informative` is simply `contraction > 0.2`. 
-The ESS of a single chain measures only its mixing, not its correctness.
+by only `r sprintf("%.3f", s1$prior_check$py$contraction)`, while the threshold 
+contracts by `r sprintf("%.3f", s1$prior_check$th$contraction)` because one chain 
+is narrow relative to a prior spanning the whole tree. A large `edge_mass` says that 
+a bound is binding (`r sprintf("%.3f", s1$prior_check$py$edge_mass)` for `py` here; 
+the pooled four-chain summary below shows a larger value, where the trapped chain 
+sits against `py2`). `informative` is simply `contraction > 0.2`. The ESS of a single 
+chain measures only its mixing, not its correctness.
 
 ## `checkrates()`: are the two processes separable?
 
@@ -534,6 +553,7 @@ The ESS of a single chain measures only its mixing, not its correctness.
 cr1 <- checkrates(res1)
 head(cr1, 3)
 median(cr1[, "lambda.coal"] / cr1[, "lambda.div"])
+median(cr1[, "lambda.coal"] / cr1[, "lambda.div.mod"])
 ```
 
 `checkrates(result, dat = NULL)` recomputes the Yule and coalescent branching
@@ -627,17 +647,16 @@ conv$per_chain_ess_bulk[, "threshold"]
 
 The gates fail on this tree, and the failure is instructive. The chains disagree
 because the posterior has a second, degenerate mode in which every tip is its
-own lineage (threshold at `Nnode = 214`), which a chain reaches when `py` stays
-close to its upper bound. In the run shown here three chains agree on two
-well-populated modes of the threshold (at 17--18 and at 26) and one of the four
-sits in the degenerate mode for the whole run. That trapped chain is *well mixed
-inside its mode*: its bulk ESS for the threshold is the largest of the four
-chains, above its own number of retained samples (ESS can exceed the sample size
-under antithetic autocorrelation). A single chain with such an ESS looks
-perfectly healthy and is still wrong. ESS measures mixing within the region a chain visits; only a
-multistart can reveal that the region is the wrong one. This is why every ESS in
-the package is reported next to split-Rhat across chains, and why the single-tree
-protocol is four chains, not one long one.
+own lineage (threshold at `Nnode`, here `r tree$Nnode`), which a chain reaches when `py` stays
+close to its upper bound. In the run shown here the chains split between the well-populated 
+modes of the threshold (see the per-chain table below) and the degenerate mode, which 
+a chain occupies for the whole run. That trapped chain is well mixed inside its mode: 
+its bulk ESS for the threshold is the largest of the four chains, above its own number 
+of retained samples (ESS can exceed the sample size under antithetic autocorrelation). 
+A single chain with such an ESS looks perfectly healthy and is still wrong. 
+ESS measures mixing within the region a chain visits; only a multistart can reveal 
+that the region is the wrong one. This is why every ESS in the package is reported 
+next to split-Rhat across chains, and why the single-tree protocol is four chains, not one long one.
 
 ```{r modes}
 for (i in seq_along(ch$chains)) {
@@ -709,8 +728,9 @@ summary(ch)
 ```
 
 Pooling chains of the same tree is legitimate only once the gates pass; here the
-pooled summary is shown to make the consequence of the trap visible: the pooled
-mean of the threshold is pulled towards `Nnode` by the trapped chain.
+pooled summary is shown to make the consequence of the trap visible: the pooled 
+mean of the threshold is pulled towards `Nnode` by the trapped chain, and the `py` 
+edge mass rises to `r sprintf("%.3f", summary(smp)$prior_check$py$edge_mass)`.
 
 # Pooling over a posterior sample of trees: `bgmyc.multiphylo()`
 
@@ -741,11 +761,10 @@ For a `"multibgmyc"` object `summary()` reports the pooled marginal threshold
 summary, the prior-versus-posterior table of the pooled sample, and a per-tree
 table with the mean and credible interval of the threshold, the acceptance rates
 and the bulk ESS of the three parameters. ESS is a per-tree diagnostic here:
-each chain is short by design, and no Rhat is computed across trees. With the 320 
-retained samples per tree of this demonstration the per-tree ESS stays below 
-the gate of 400 (here 74--386 over the three parameters); a value slightly above 
-the number of retained samples is possible under antithetic autocorrelation, 
-as for `py` on tree 5 (321.8 with 320 samples). The per-tree chains of a production 
+each chain is short by design, and no Rhat is computed across trees. With the `r nrow(mp[[1]]$par)` 
+retained samples per tree of this demonstration the per-tree ESS stays below the gate of 400 
+(see the per-tree table above); a value slightly above the number of retained samples is possible 
+under antithetic autocorrelation. The per-tree chains of a production 
 run should be long enough for the gate, which the 100,000 iterations of the pipeline 
 script deliver.
 
@@ -961,10 +980,10 @@ lengths(pt)[1:5]
 
 The warning is expected whenever members of a cluster are connected only through
 intermediate tips; a message reports merged overlapping clusters when the greedy
-pass produced them. The output is a list of character vectors. At the documented
-cutoff of 0.05 the single-linkage estimate has 17 lineages against 21 for the VI
-median, and the plateau of the sweep (17 clusters between 0.05 and 0.1) lies
-below the median's count: single linkage holds a lineage together through its
+pass produced them. The output is a list of character vectors. At the documented 
+cutoff of 0.05 the single-linkage estimate has `r length(pt)` lineages against 
+`r m$n_clusters` for the VI median, and the plateau of the sweep lies below the 
+median's count: single linkage holds a lineage together through its
 weakest link and therefore merges lineages that are only occasionally separate.
 The two point estimates answer different questions (a lumping rule on marginal
 probabilities against a partition of the posterior); report the cutoff and the
@@ -1020,9 +1039,9 @@ nrow(bgmyc.export(pt, file.path(tempdir(), "point_partition.csv")))
 
 ## Collapse, analyse, expand: the complete cycle on east10
 
-With a haplotype map, the workflow is `collapse -> MCMC -> summaries -> expand
--> export`. On the collapsed tree `east10[[1]]` has 52 tips, so the chain is
-fast; the partition is then expanded to the 215 individuals with the same `cc`
+With a haplotype map, the workflow is `collapse -> MCMC -> summaries -> expand -> export`. 
+On the collapsed tree `east10[[1]]` has `r cc$n_haplotypes` tips, so the chain is fast; 
+the partition is then expanded to the `r length(tree$tip.label)` individuals with the same `cc`
 object and exported. `sc` was tuned on the 215-tip tree and is kept fixed here 
 so that the two runs stay comparable; on 52 tips the acceptance rates shift 
 (printed below), which is precisely the situation in which the script would re-tune.

@@ -96,6 +96,10 @@
   by ~1e-16 because mirrored entries are copied rather than recomputed. The top-K
   path for large pools is unchanged (bit-identical), so pooled results are
   unaffected. Memory: U^2 doubles (8 MB at the default `max_exact = 1000`).
+* Vignette `bGMYC4`: numeric results quoted in prose are computed inline from
+  the run objects instead of being hard-coded, so they cannot drift from the
+  code. The default-scale acceptance and both rate-gap medians are now printed,
+  and the threshold-stay share of the reported acceptance is explained.
 
 # bGMYC4 4.4.0
 
