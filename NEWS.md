@@ -64,12 +64,7 @@
   silently collapsed to the degenerate partition in which every tip is its own
   lineage. Restore the field with
   `res$mrca <- bgmyc.dataprep(res$tree)$mrca.nodes`.
-* `spec.probmat()`, `bgmyc.partitions()` and `bgmyc.spec()` now error when the
-  result object lacks the `mrca` field. Without this guard, truncated objects
-  (e.g. a `singlebgmyc` saved with only `tree` and `par`) silently collapsed
-  every sample to the degenerate partition in which every tip is its own
-  lineage. Restore with `res$mrca <- bgmyc.dataprep(res$tree)$mrca.nodes`.
-  
+
 ## Improvements
 
 * `bgmyc.point()`: overlapping-membership warnings are now emitted once per call

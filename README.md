@@ -35,8 +35,15 @@ into marginal posterior probabilities of species limits and pairwise conspecific
 - **Fast likelihood is now the default.** `bgmyc.singlephy()`, `bgmyc.multiphylo()`
   and `bgmyc.chains()` use `bgmyc.lik_fast()`: the same profile likelihood with
   reordered summation, without materialising the matrix of powered lineage counts.
-  Measured on 50,000-iteration chains: **9.2x** (215 tips), **12.7x** (220 tips),
-  **8.3x** (601 tips); a 100-tree pool ran 628 s -> 60 s.
+  Speedup measured at the sampler level (`bgmyc.gibbs()`, 50,000 iterations,
+  burn-in 5,000, thinning 50, seed 42, per-fixture tuned scale): paired A/B in one
+  session, five AB/BA cycles, warm-up discarded, gc before each arm, drift canary.
+  Median ratios: **9.2x** (215 tips), **12.7x** (220 tips), **8.3x** (601 tips);
+  a 100-tree pool ran 628 s -> 60 s. These are ratios on one machine under that
+  protocol, not a guarantee: the gain depends on the tree, the proposal scale and
+  on how much of a run is spent outside the likelihood (dataprep, post-processing).
+  Protocol and raw numbers: `benchmarks/notes/perf_k2_timing.md`, plus
+  `perf_k2_timing601_repeat.md` for the 601-tip repeat after a canary alarm.
 - **Results do not change.** Protocol B, four fixtures, one seed, default vs
   explicit `bgmyc.lik`: sampled parameters, acceptance rates, threshold tables,
   conspecificity matrices, species probabilities, `summary()` and `checkrates()`
@@ -208,7 +215,8 @@ summary(res)
 | `burnin` | Burn-in | 10–30 % of `mcmc` | The original study discarded 1 000 of 10 000 |
 | `thinning` | Sampling interval | 10–100 | Reduces autocorrelation and RAM |
 | `py1`, `py2` | Yule rate-change prior | `0`, `0.5–1.5` | λ ∝ n^py; values above ~1.5 blur the Yule/coalescent boundary |
-| `pc1`, `pc2` | Coalescent rate-change prior | `0`, `1.0–2.0` | `pc = 1`: constant Ne; `< 1` → growing populations (deficit of recent coalescences); `> 1` → declining populations or subdivision (excess) || `t1`, `t2` | Threshold prior (number of species) | `2`, `min(Nnode, …)` | `t2` above `Nnode = ntips − 1` is unreachable; the prior is truncated and a warning is issued |
+| `pc1`, `pc2` | Coalescent rate-change prior | `0`, `1.0–2.0` | `pc = 1`: constant Ne; `< 1` → growing populations (deficit of recent coalescences); `> 1` → declining populations or subdivision (excess) |
+| `t1`, `t2` | Threshold prior (number of species) | `2`, `min(Nnode, …)` | `t2` above `Nnode = ntips − 1` is unreachable; the prior is truncated and a warning is issued |
 | `scale` | Proposal widths (py, pc, t) | `c(20, 10, 5)` | Tune via acceptance rates; aim for ~0.2–0.4 on long chains |
 | `ppcutoff` | Threshold for **lumping** tips into species in `bgmyc.point()` | `0.05` (value used in the original bGMYC documentation), `0.01` | Single linkage; see "Choosing ppcutoff" below. Do **not** round the matrix before calling `bgmyc.point()` |
 
@@ -261,7 +269,8 @@ retained samples, which is why long chains and large tree sets remain fast.
 - **Acceptance rates** are reported per chain (target ≈ 0.2–0.4 for long chains).
 - **ESS** via a built-in base-R Geyer estimator (matches `posterior`; target > 400).
 - **Split-R̂**: run several independent chains with `bgmyc.chains()` and summarise them with
-  `bgmyc.convergence()` (target R̂ < 1.05).
+  `bgmyc.convergence()` (target R̂<1.05, gate R̂ < 1.01 the default of `bgmyc.convergence()`
+  and of the pipeline scrip).
 
 > ⚠️ **R̂ is not computed across different trees.** Each posterior tree defines its own
 > *conditional* posterior, so a cross-tree R̂ is not a valid convergence statistic.

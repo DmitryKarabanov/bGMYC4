@@ -365,6 +365,8 @@ if (ask_yn("Auto-tune proposal scale? (y/n, 10 short chains, ~2 min)", "y")) {
                 tune_r, tune_acc[1], tune_acc[2], tune_acc[3],
                 paste(format(round(tune_scale, 4), trim = TRUE), collapse = " / ")))
     # safety: limit per-round scale change to a factor of 2
+    # py/pc: scale is a precision -> raise it when acceptance is low (narrower move)
+    # t: scale is a step width -> lower it when acceptance is low (narrower move)
     fac12 <- sqrt(tune_target[1:2] / pmax(tune_acc[1:2], 0.05))
     tune_scale[1:2] <- tune_scale[1:2] * pmin(pmax(fac12, 0.5), 2.0)
     fac3 <- sqrt(pmax(tune_acc[3], 0.05) / tune_target[3])
@@ -437,12 +439,14 @@ repeat {
   cat("  Inspect traces and histograms in the Viewer pane.\n")
   par_names <- c("py", "pc", "th")
   for (i in seq_along(acc)) {
+    low_hint  <- if (i < 3L) "increase" else "decrease"
+    high_hint <- if (i < 3L) "decrease" else "increase"
     if (acc[i] < 0.15)
-      cat(sprintf("  Hint: %s acceptance is LOW (%.3f) -> decrease scale[%d] (now %.4g), or re-run auto-tune.\n",
-                  par_names[i], acc[i], i, par_scale[i]))
+      cat(sprintf("  Hint: %s acceptance is LOW (%.3f) -> %s scale[%d] (now %.4g), or re-run auto-tune.\n",
+                  par_names[i], acc[i], low_hint, i, par_scale[i]))
     if (acc[i] > 0.50)
-      cat(sprintf("  Hint: %s acceptance is HIGH (%.3f) -> increase scale[%d] (now %.4g), or re-run auto-tune.\n",
-                  par_names[i], acc[i], i, par_scale[i]))
+      cat(sprintf("  Hint: %s acceptance is HIGH (%.3f) -> %s scale[%d] (now %.4g), or re-run auto-tune.\n",
+                  par_names[i], acc[i], high_hint, i, par_scale[i]))
   }
   if (any(ess < 400))  cat("  Hint: ESS < 400 -> increase mcmc or reduce thinning.\n")
   cat(sprintf("  posterior medians: py %.3f | pc %.3f | threshold %d\n",

@@ -358,10 +358,14 @@ The cache of `bgmyc.lik_fast()` is bounded by three options: `bgmyc.fast_cap`
 (the alphabet cap, at most `cap * n` distinct lineage counts per threshold,
 default 20), `bgmyc.fast_table_max` (default 128 MiB per table) and
 `bgmyc.fast_mem_max` (default 4 GiB per cache). Ineligible thresholds fall back
-to `bgmyc.lik()` bit-for-bit. `gmyc.5parameter.lik()` keeps the experimental
-variant with all five parameters free (`py`, `pc`, `lambda_y`, `lambda_c`, `t`);
-it is not used by the sampler because the free-rate likelihood surface is flat
-and the profile version was found to be empirically better.
+to `bgmyc.lik()` bit-for-bit. The cache is created by the sampler, not by 
+`bgmyc.dataprep()`: without `data$.fastcache`, `bgmyc.lik_fast()` simply calls 
+`bgmyc.lik()`, which is why the chunk above attaches a cache explicitly. Invalid 
+or non-positive values of the three options fall back to their defaults. 
+`gmyc.5parameter.lik()` keeps the experimental variant with all five parameters 
+free (`py`, `pc`, `lambda_y`, `lambda_c`, `t`); it is not used by the sampler 
+because the free-rate likelihood surface is flat and the profile version was 
+found to be empirically better.
 
 ```{r lik5}
 gmyc.5parameter.lik(c(1, 0.5, 20, 600, 26), dat)
@@ -421,10 +425,14 @@ returned object of class `"singlebgmyc"` has
 
 The default `scale = c(20, 10, 5)` is conservative. On `east10[[1]]` it leaves the
 acceptance rates between 0.5 and 0.7, well above the target of roughly 0.2 to
-0.4, so the chain moves less than it could. The pipeline script tunes the scale
-with ten short chains: after each round the width of a parameter is multiplied by
-the square root of the ratio of target to observed acceptance, with the per-round
-change limited to a factor between 0.5 and 2 (targets 0.30, 0.30, 0.35).
+0.4, so the chain moves less than it could. The pipeline script tunes the scale 
+with ten short chains (targets 0.30, 0.30, 0.35). After each round `scale[1:2]` 
+is multiplied by `sqrt(target / observed)` and `scale[3]` by the reciprocal factor 
+`sqrt(observed / target)`; both factors are clipped to the range 0.5 to 2. 
+The directions differ because `scale` is a precision for the gamma proposals and 
+a step width for the threshold: in both cases a low acceptance means the move is 
+too wide, but for `py` / `pc` it is narrowed by increasing `scale`, and for `t` 
+by decreasing it.
 
 ```{r tune}
 sc     <- c(20, 10, 5)
@@ -446,11 +454,16 @@ sc[1:2] <- round(sc[1:2], 4)
 ```
 
 The tuned scale is now used in every run below. Acceptance is a property of
-tree, priors and scale together, so tune again when any of them changes. As a
-rule of thumb: acceptance below 0.15 calls for a smaller `scale`, above 0.5 for a
-larger one. The script re-seeds every tuning round (`set.seed(par_seed + r)`), while 
-this vignette seeds once before the loop; the rule and the targets are identical, 
-but the tuned sc of a script run with the same base seed differs slightly.
+tree, priors and scale together, so tune again when any of them changes. As a rule 
+of thumb, for `py` and `pc` the proposal is a mean-preserving gamma draw in which 
+`scale` acts as a precision: the larger it is, the narrower the move. Acceptance 
+below 0.15 therefore calls for a larger `scale[1]` / `scale[2]`, and above 0.5 for 
+a smaller one. For the threshold the proposal is a rounded random walk with standard 
+deviation `scale[3]`, so the direction is reversed: low acceptance calls for 
+a smaller `scale[3]`, high acceptance for a larger one. The script re-seeds every 
+tuning round (`set.seed(par_seed + r)`), while this vignette seeds once before 
+the loop; the rule and the targets are identical, but the tuned sc of a script run 
+with the same base seed differs slightly.
 
 # One chain: diagnostics with `plot()`, `summary()` and `checkrates()`
 
@@ -476,11 +489,14 @@ plot(res1)
 
 `plot()` for a `"singlebgmyc"` object draws the traces of `py`, `pc`, the
 threshold and the log-posterior (2 x 2 panel). After the burn-in the traces
-should oscillate around a stable mean without trends; a sticky staircase means
-`scale` is too large, a lazy smooth curve that it is too small, a line glued to
-a prior bound that the bound deserves a second thought. The `burnin` and
-`thinning` arguments of `plot.singlebgmyc()` re-filter the *retained* samples and
-should be left at their defaults (a warning is issued otherwise).
+should oscillate around a stable mean without trends. For `py` and `pc`, where
+`scale` is a precision, a sticky staircase with rare jumps means `scale` is too
+small (wide moves, mostly rejected) and a lazy smooth curve that it is too
+large; for the threshold, where `scale` is a step width, the reading is
+reversed. A line glued to a prior bound means that the bound deserves a second
+thought. The `burnin` and `thinning` arguments of `plot.singlebgmyc()` re-filter
+the *retained* samples and should be left at their defaults (a warning is
+issued otherwise).
 
 ## `summary()`: posterior and ESS
 
@@ -529,8 +545,14 @@ that the coalescent runs about an order of magnitude faster than the Yule
 process; the package convention is a gap of at least 10 between the median
 `lambda.coal / lambda.div` and 1. Below 10 the threshold is indistinct and the
 delimitation is exploratory. A threshold without multi-tip lineages gives
-`lambda.coal = NA`. For a single-tree result `dat` reuses an existing
-preparation, which avoids re-running `bgmyc.dataprep()`:
+`lambda.coal = NA`. Note the two denominators: `lambda.div` is the Yule rate 
+constant, while `lambda.div.mod = lambda.div * t^(py - 1)` is the speciation rate 
+at the threshold, that is, at the last speciation event. The gap quoted in the 
+text is the conservative `lambda.coal / lambda.div`, whereas `plot()` draws 
+`lambda.coal / lambda.div.mod`. The two differ by the factor `t^(py - 1)`, which 
+exceeds 1 when `py > 1`, so the median shown in the figure is the smaller of the 
+two. For a single-tree result `dat` reuses an existing preparation, which avoids 
+re-running `bgmyc.dataprep()`:
 
 ```{r rates-dat}
 identical(checkrates(res1, dat = bgmyc.dataprep(tree)), cr1)
